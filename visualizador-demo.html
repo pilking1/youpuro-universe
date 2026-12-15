@@ -144,7 +144,7 @@
         card.tabIndex=offset===0?0:-1;
       });
       Array.prototype.forEach.call(dots.children,function(dot,i){dot.setAttribute("aria-current",i===index?"true":"false")});
-      status.innerHTML="<strong>"+String(index+1).padStart(2,"0")+"</strong> / "+String(cards.length).padStart(2,"0")+" · "+cards[index].dataset.title;
+      status.textContent=String(index+1).padStart(2,"0")+" / "+String(cards.length).padStart(2,"0")+" · "+cards[index].dataset.title;
     }
     function go(next,auto){
       if(!cards.length)return;
@@ -170,21 +170,21 @@
         var sub=document.createElement("div");sub.className="card-sub";sub.textContent="Colección oficial · Wallpaper";
         var badge=document.createElement("span");badge.className="card-index";badge.textContent="0"+(i+1);
         info.appendChild(kicker);info.appendChild(title);info.appendChild(sub);
-        poster.appendChild(img);poster.appendChild(shine);poster.appendChild(info);poster.appendChild(badge);card.appendChild(poster);
+        img.addEventListener("error",function(){img.remove();poster.classList.add("no-image")},{once:true});poster.appendChild(img);poster.appendChild(shine);poster.appendChild(info);poster.appendChild(badge);card.appendChild(poster);
         track.appendChild(card);cards.push(card);
-        card.addEventListener("click",function(e){if(Math.abs(dragDelta)>8){e.preventDefault();dragDelta=0}});
+        card.addEventListener("click",function(e){if(suppressClick){e.preventDefault();suppressClick=false}});
         var dot=document.createElement("button");dot.className="dot";dot.type="button";dot.setAttribute("aria-label","Mostrar fondo "+(i+1));dot.addEventListener("click",function(){go(i,false)});dots.appendChild(dot);
       });
       renderPosition();schedule();
     }
-    var dragDelta=0;
+    var dragDelta=0,suppressClick=false;
     document.getElementById("prev").addEventListener("click",function(){go(index-1,false)});
     document.getElementById("next").addEventListener("click",function(){go(index+1,false)});
     pauseButton.addEventListener("click",function(){paused=!paused;pauseButton.setAttribute("aria-pressed",String(paused));pauseButton.textContent=paused?"▶":"Ⅱ";pauseButton.setAttribute("aria-label",paused?"Reanudar reproducción automática":"Pausar reproducción automática");schedule()});
     stage.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();go(index+1,false)}else if(e.key==="ArrowLeft"){e.preventDefault();go(index-1,false)}});
-    stage.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;drag={x:e.clientX,y:e.clientY};startX=e.clientX;dragDelta=0;stop();if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId)});
+    stage.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;drag={x:e.clientX,y:e.clientY};startX=e.clientX;dragDelta=0;suppressClick=false;stop();if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId)});
     stage.addEventListener("pointermove",function(e){if(!drag)return;dragDelta=e.clientX-startX});
-    function release(){if(!drag)return;var dx=dragDelta;drag=null;if(Math.abs(dx)>38)go(index+(dx<0?1:-1),false);else schedule();dragDelta=0}
+    function release(){if(!drag)return;var dx=dragDelta;drag=null;if(Math.abs(dx)>38){suppressClick=true;go(index+(dx<0?1:-1),false);setTimeout(function(){suppressClick=false},350)}else schedule();dragDelta=0}
     stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
     stage.addEventListener("mouseenter",function(){hovered=true;stop()});stage.addEventListener("mouseleave",function(){hovered=false;schedule()});
     stage.addEventListener("focusin",function(){focused=true;stop()});stage.addEventListener("focusout",function(){focused=false;schedule()});
