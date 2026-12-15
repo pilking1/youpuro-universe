@@ -320,6 +320,7 @@
 
   $("#year").textContent = new Date().getFullYear();
   if (searchInput) searchInput.value = query;
+  if (query) { searchPanel.classList.remove("hidden"); $("#search-toggle").setAttribute("aria-expanded", "true"); }
   if (!catalog.characters.some(character => character.id === activeFilter)) activeFilter = "all";
 
   // Registrar sin esperar a load: init() realiza una petición de red asíncrona.
