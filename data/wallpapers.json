@@ -2,11 +2,433 @@
   "version": 1,
   "updatedAt": "2026-12-15",
   "characters": [
-    {"id":"weilis","name":"Weilis","description":"Música, moda y universo pop alternativo.","accent":"violet"},
-    {"id":"pyrapuro","name":"Pyrapuro","description":"Noticias, humor y aventuras.","accent":"gold"},
-    {"id":"embajador","name":"Embajador del Multiverso","description":"Dimensiones, portales y realidades paralelas.","accent":"violet"},
-    {"id":"pexvell","name":"Pexvell","description":"Gaming, streaming y música electrónica.","accent":"violet"},
-    {"id":"zeltraunia","name":"Zeltraunia Eztélion 7","description":"Mundos desconocidos y ciencia ficción.","accent":"gold"}
+    {
+      "id": "weilis",
+      "name": "Weilis",
+      "description": "Música, moda y universo pop alternativo.",
+      "accent": "violet"
+    },
+    {
+      "id": "pyrapuro",
+      "name": "Pyrapuro",
+      "description": "Noticias, humor y aventuras.",
+      "accent": "gold"
+    },
+    {
+      "id": "embajador",
+      "name": "Embajador del Multiverso",
+      "description": "Dimensiones, portales y realidades paralelas.",
+      "accent": "violet"
+    },
+    {
+      "id": "pexvell",
+      "name": "Pexvell",
+      "description": "Gaming, streaming y música electrónica.",
+      "accent": "violet"
+    },
+    {
+      "id": "zeltraunia",
+      "name": "Zeltraunia Eztélion 7",
+      "description": "Mundos desconocidos y ciencia ficción.",
+      "accent": "gold"
+    }
   ],
-  "wallpapers": []
+  "wallpapers": [
+    {
+      "id": "weilis-001",
+      "character": "weilis",
+      "title": "Weilis — 01",
+      "image": "https://i.postimg.cc/wtky2Kvc/125998031-1797280485022417.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-002",
+      "character": "weilis",
+      "title": "Weilis — 02",
+      "image": "https://i.postimg.cc/YhS3m3dX/134812689-1797320336492762.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-003",
+      "character": "weilis",
+      "title": "Weilis — 03",
+      "image": "https://i.postimg.cc/TyQ1mrNG/166241157-1797278851264121.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-004",
+      "character": "weilis",
+      "title": "Weilis — 04",
+      "image": "https://i.postimg.cc/ctCn6DdR/282031905-1797280646221147.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-005",
+      "character": "weilis",
+      "title": "Weilis — 05",
+      "image": "https://i.postimg.cc/XrL4DnfX/330243288-1797268429574304.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-006",
+      "character": "weilis",
+      "title": "Weilis — 06",
+      "image": "https://i.postimg.cc/D4SS78g2/378059301-1797280124349104.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-007",
+      "character": "weilis",
+      "title": "Weilis — 07",
+      "image": "https://i.postimg.cc/jwZfxVYx/386945395-1797281015865637.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-008",
+      "character": "weilis",
+      "title": "Weilis — 08",
+      "image": "https://i.postimg.cc/fVDMKV9b/397974761-1797277724944357.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-009",
+      "character": "weilis",
+      "title": "Weilis — 09",
+      "image": "https://i.postimg.cc/k6fSJrPF/420388514-1797280885636950.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-010",
+      "character": "weilis",
+      "title": "Weilis — 10",
+      "image": "https://i.postimg.cc/RN0RnRgY/44294408-1797319556277010.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-011",
+      "character": "weilis",
+      "title": "Weilis — 11",
+      "image": "https://i.postimg.cc/3y2CHbww/456374647-1797318933393635.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-012",
+      "character": "weilis",
+      "title": "Weilis — 12",
+      "image": "https://i.postimg.cc/Cd2Zmshp/474365025-1797280028967030.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-013",
+      "character": "weilis",
+      "title": "Weilis — 13",
+      "image": "https://i.postimg.cc/B8fHNcCQ/487562003-1797318780101327.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-014",
+      "character": "weilis",
+      "title": "Weilis — 14",
+      "image": "https://i.postimg.cc/t1FtHmgJ/494569529-1797286458376333.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-015",
+      "character": "weilis",
+      "title": "Weilis — 15",
+      "image": "https://i.postimg.cc/MvGDjD93/661790737-1797319103484820.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-016",
+      "character": "weilis",
+      "title": "Weilis — 16",
+      "image": "https://i.postimg.cc/FYNhZYLF/662310971-1797276752062349.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-017",
+      "character": "weilis",
+      "title": "Weilis — 17",
+      "image": "https://i.postimg.cc/qtr62Bk4/683531413-1797280395394230.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-018",
+      "character": "weilis",
+      "title": "Weilis — 18",
+      "image": "https://i.postimg.cc/YvHCsXJr/704315780-1797278610662579.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-019",
+      "character": "weilis",
+      "title": "Weilis — 19",
+      "image": "https://i.postimg.cc/hf7XwQvV/717355792-1797279934095121.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-020",
+      "character": "weilis",
+      "title": "Weilis — 20",
+      "image": "https://i.postimg.cc/qzfJNbBR/789473916-1797277513277181.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-021",
+      "character": "weilis",
+      "title": "Weilis — 21",
+      "image": "https://i.postimg.cc/BP9rnzTV/800925106-1797268014313892.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-022",
+      "character": "weilis",
+      "title": "Weilis — 22",
+      "image": "https://i.postimg.cc/pmzn95tt/816763892-1797280576370028.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-023",
+      "character": "weilis",
+      "title": "Weilis — 23",
+      "image": "https://i.postimg.cc/CRSwNRqx/835292806-1797268871305894.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-024",
+      "character": "weilis",
+      "title": "Weilis — 24",
+      "image": "https://i.postimg.cc/ZWH4DJ8V/904229863-1797268187223069.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-025",
+      "character": "weilis",
+      "title": "Weilis — 25",
+      "image": "https://i.postimg.cc/s1MxQGpw/930768355-1797279550701181.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-026",
+      "character": "weilis",
+      "title": "Weilis — 26",
+      "image": "https://i.postimg.cc/Z0XRrYHB/963023067-1797278277215781.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-027",
+      "character": "weilis",
+      "title": "Weilis — 27",
+      "image": "https://i.postimg.cc/MMdB6kJ5/96748480-1797280739853880.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-028",
+      "character": "weilis",
+      "title": "Weilis — 28",
+      "image": "https://i.postimg.cc/zVPkwgMV/974114053-1797319393158720.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-029",
+      "character": "weilis",
+      "title": "Weilis — 29",
+      "image": "https://i.postimg.cc/KkwZrQns/975657932-1797277942938618.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-030",
+      "character": "weilis",
+      "title": "Weilis — 30",
+      "image": "https://i.postimg.cc/Mn2n8ZfV/978346981-1797279825900346.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-031",
+      "character": "weilis",
+      "title": "Weilis — 31",
+      "image": "https://i.postimg.cc/KK5kfXzD/997692039-1797280292524296.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-032",
+      "character": "weilis",
+      "title": "Weilis — 32",
+      "image": "https://i.postimg.cc/MnKhHVBj/file-0000000068188212abb1da735a431586.png",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    },
+    {
+      "id": "weilis-033",
+      "character": "weilis",
+      "title": "Weilis — 33",
+      "image": "https://i.postimg.cc/hXPHvTmP/file-0000000088d082128ecb8966860bbf64.png",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "colección",
+        "universo pop"
+      ]
+    }
+  ]
 }
