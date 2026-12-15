@@ -153,6 +153,127 @@
       (favoriteItems.length === 1 ? " guardado" : " guardados");
     $("#favorites-empty").classList.toggle("hidden", favoriteItems.length > 0);
     renderFilters();
+    renderThreeD();
+  }
+
+
+  // Carrusel 3D integrado: reutiliza el catálogo y el visor nativo de la app.
+  const threeDTrack = $("#three-d-track");
+  const threeDStage = $("#three-d-stage");
+  const threeDDots = $("#three-d-dots");
+  const threeDCount = $("#three-d-count");
+  let threeDItems = [];
+  let threeDIndex = 0;
+  let threeDTimer = null;
+  let threeDPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let threeDPointerStart = null;
+
+  function renderThreeD() {
+    if (!threeDTrack) return;
+    threeDItems = (catalog?.wallpapers || []).filter(item => item.image);
+    if (!threeDItems.length) {
+      threeDTrack.innerHTML = '<p class="muted">Pronto llegarán nuevas imágenes a esta dimensión.</p>';
+      threeDDots.innerHTML = "";
+      threeDCount.textContent = "0 fondos";
+      return;
+    }
+    threeDIndex = ((threeDIndex % threeDItems.length) + threeDItems.length) % threeDItems.length;
+    threeDTrack.innerHTML = threeDItems.map((item, index) =>
+      '<button class="three-d-card" type="button" data-three-d-index="' + index +
+      '" aria-label="Abrir ' + esc(item.title) + '">' +
+      '<img src="' + esc(item.thumbnail || item.image) + '" alt="' + esc(item.title) +
+      '" loading="' + (Math.abs(index - threeDIndex) < 3 ? "eager" : "lazy") +
+      '" decoding="async"><span class="three-d-label"><strong>' + esc(item.title) +
+      '</strong><small>' + esc(characterName(item.character)) + '</small></span></button>'
+    ).join("");
+    threeDDots.innerHTML = threeDItems.map((item, index) =>
+      '<button type="button" data-three-d-dot="' + index + '" aria-label="Ir a imagen ' +
+      (index + 1) + '" aria-current="' + (index === threeDIndex ? "true" : "false") + '"></button>'
+    ).join("");
+    threeDCount.textContent = threeDItems.length + (threeDItems.length === 1 ? " fondo" : " fondos");
+    updateThreeD();
+  }
+
+  function updateThreeD() {
+    if (!threeDTrack || !threeDItems.length) return;
+    const cards = threeDTrack.querySelectorAll(".three-d-card");
+    cards.forEach((card, index) => {
+      let offset = index - threeDIndex;
+      const total = threeDItems.length;
+      if (offset > total / 2) offset -= total;
+      if (offset < -total / 2) offset += total;
+      const distance = Math.abs(offset);
+      card.style.transform = "translateX(" + (offset * 63) + "%) translateZ(" +
+        (-distance * 155) + "px) rotateY(" + (offset * -28) + "deg) scale(" +
+        Math.max(.62, 1 - distance * .16) + ")";
+      card.style.opacity = distance > 2 ? "0" : String(1 - distance * .19);
+      card.style.zIndex = String(10 - distance);
+      card.style.pointerEvents = distance > 2 ? "none" : "auto";
+      card.classList.toggle("is-active", offset === 0);
+      card.setAttribute("aria-hidden", distance > 2 ? "true" : "false");
+      card.tabIndex = distance > 2 ? -1 : 0;
+    });
+    threeDDots.querySelectorAll("button").forEach((dot, index) =>
+      dot.setAttribute("aria-current", index === threeDIndex ? "true" : "false")
+    );
+  }
+
+  function moveThreeD(step) {
+    if (!threeDItems.length) return;
+    threeDIndex = (threeDIndex + step + threeDItems.length) % threeDItems.length;
+    updateThreeD();
+  }
+
+  function stopThreeDAutoplay() {
+    if (threeDTimer) window.clearInterval(threeDTimer);
+    threeDTimer = null;
+  }
+
+  function startThreeDAutoplay() {
+    stopThreeDAutoplay();
+    if (threeDPaused || threeDItems.length < 2 || document.hidden) return;
+    threeDTimer = window.setInterval(() => moveThreeD(1), 5000);
+  }
+
+  if (threeDTrack) {
+    threeDTrack.addEventListener("click", event => {
+      const card = event.target.closest("[data-three-d-index]");
+      if (card) openWallpaper(threeDItems[Number(card.dataset.threeDIndex)]?.id);
+    });
+    $("#three-d-prev").addEventListener("click", () => { moveThreeD(-1); startThreeDAutoplay(); });
+    $("#three-d-next").addEventListener("click", () => { moveThreeD(1); startThreeDAutoplay(); });
+    threeDDots.addEventListener("click", event => {
+      const dot = event.target.closest("[data-three-d-dot]");
+      if (!dot) return;
+      threeDIndex = Number(dot.dataset.threeDDot);
+      updateThreeD();
+      startThreeDAutoplay();
+    });
+    $("#three-d-pause").addEventListener("click", event => {
+      threeDPaused = !threeDPaused;
+      event.currentTarget.textContent = threeDPaused ? "▶ Reanudar" : "Ⅱ Pausar";
+      event.currentTarget.setAttribute("aria-pressed", String(threeDPaused));
+      startThreeDAutoplay();
+    });
+    threeDStage.addEventListener("pointerdown", event => {
+      threeDPointerStart = event.clientX;
+    });
+    threeDStage.addEventListener("pointerup", event => {
+      if (threeDPointerStart === null) return;
+      const delta = event.clientX - threeDPointerStart;
+      threeDPointerStart = null;
+      if (Math.abs(delta) > 45) {
+        moveThreeD(delta < 0 ? 1 : -1);
+        startThreeDAutoplay();
+      }
+    });
+    threeDStage.addEventListener("pointercancel", () => { threeDPointerStart = null; });
+    threeDStage.addEventListener("mouseenter", stopThreeDAutoplay);
+    threeDStage.addEventListener("mouseleave", startThreeDAutoplay);
+    threeDStage.addEventListener("focusin", stopThreeDAutoplay);
+    threeDStage.addEventListener("focusout", startThreeDAutoplay);
+    document.addEventListener("visibilitychange", startThreeDAutoplay);
+    startThreeDAutoplay();
   }
 
   const portalTrigger = $("#portal-trigger");
