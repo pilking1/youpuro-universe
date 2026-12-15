@@ -65,11 +65,13 @@
 @keyframes cf-ring{0%,100%{opacity:.55;transform:translateX(-50%) scale(1,.2)}50%{opacity:1;transform:translateX(-50%) scale(1.07,.22)}}
 @keyframes cf-sweep{0%{transform:translateX(0) skewX(-18deg)}20%,100%{transform:translateX(560%) skewX(-18deg)}}
 @keyframes cf-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cf-shell-sweep{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes cf-line-flow{from{background-position:0 0}to{background-position:300% 0}}
 .coverflow-section{max-width:1440px}
 .coverflow-intro{max-width:660px;color:#aeb4c2;font-size:13px;line-height:1.7;margin:-7px 0 16px}
 .coverflow-shell{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 8px;padding:18px 16px 14px;border:1px solid #b767ff55;border-radius:20px;background:radial-gradient(ellipse at 8% 0%,#952aff30,transparent 42%),radial-gradient(ellipse at 100% 100%,#ff25b31a,transparent 45%),linear-gradient(145deg,#100b20,#080711 58%,#12091d);box-shadow:0 18px 48px #0009,inset 0 1px #ffffff14}
-.coverflow-shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#bc6fff12 48%,transparent 72%);background-size:220% 100%;animation:premiereSweep 15s ease-in-out infinite}
-.coverflow-shell:after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#5b20ff,#e52cff,#fff,#8d35ff,#5b20ff);background-size:200% 100%;animation:ledflow 5s linear infinite;box-shadow:0 0 18px #a83cff}
+.coverflow-shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#bc6fff12 48%,transparent 72%);background-size:220% 100%;animation:cf-shell-sweep 15s ease-in-out infinite}
+.coverflow-shell:after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#5b20ff,#e52cff,#fff,#8d35ff,#5b20ff);background-size:200% 100%;animation:cf-line-flow 5s linear infinite;box-shadow:0 0 18px #a83cff}
 .coverflow-stage{--cf-w:clamp(245px,30vw,360px);--cf-top:28px;position:relative;height:calc(var(--cf-w)*.625 + 270px);margin:0 -16px;overflow:hidden;perspective:1450px;perspective-origin:50% 36%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:0}
 .coverflow-shell:not(.is-ready) .coverflow-stage{opacity:0;transform:translateY(28px)}
 .coverflow-shell.is-ready .coverflow-stage{opacity:1;transform:none;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
