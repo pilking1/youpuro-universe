@@ -17,7 +17,7 @@
       <span class="brand-mark">YU</span>
       <span><strong>YOUPURO <i>UNIVERSE</i></strong><small>WALLPAPERS · YOUR UNIVERSE</small></span>
     </a>
-    <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" title="Buscar">⌕</button>
+    <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" aria-expanded="false" title="Buscar">⌕</button>
   </header>
   <main>
     <section class="hero">
@@ -42,9 +42,9 @@
       <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
     </section>
     <section class="section" id="explorar">
-      <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count">0 fondos</span></div>
+      <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count" aria-live="polite">0 fondos</span></div>
       <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todos</button></nav>
-      <div class="gallery" id="gallery" aria-live="polite"></div>
+      <div class="gallery" id="gallery"></div>
       <p class="empty-state hidden" id="empty-state">No encontramos fondos con esa búsqueda.</p>
     </section>
     <section class="section favorites-section" id="favoritos">
