@@ -1,27 +1,330 @@
 (() => {
-  const CATALOG_URL="/data/wallpapers.json", $=s=>document.querySelector(s);
-  const gallery=$("#gallery"),filters=$("#filters"),favoritesGallery=$("#favorites-gallery"),dialog=$("#wallpaper-dialog");
-  let catalog=window.FALLBACK_CATALOG,activeFilter="all",query="",selected=null;
-  let favorites=new Set(JSON.parse(localStorage.getItem("yu-favorites")||"[]"));
-  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const characterName=id=>catalog.characters.find(c=>c.id===id)?.name||id;
-  const initials=name=>String(name).split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-  const art=item=>item.image?'<img src="'+esc(item.thumbnail||item.image)+'" alt="'+esc(item.title)+'" loading="lazy">':'<div class="art-placeholder"><b>'+esc(initials(characterName(item.character)))+'</b><small>YOUPURO UNIVERSE</small></div>';
-  function card(item){let saved=favorites.has(item.id);return '<article class="wallpaper-card" data-id="'+esc(item.id)+'"><div class="artwork">'+art(item)+'</div><div class="card-meta"><div><strong>'+esc(item.title)+'</strong><small>'+esc(characterName(item.character))+'</small></div><button class="heart '+(saved?'saved':'')+'" data-heart="'+esc(item.id)+'" aria-label="Alternar favorito">'+(saved?'♥':'♡')+'</button></div></article>';}
-  function renderFilters(){filters.innerHTML='<button class="filter '+(activeFilter==="all"?'active':'')+'" data-filter="all">Todos</button>'+catalog.characters.map(c=>'<button class="filter '+(activeFilter===c.id?'active':'')+'" data-filter="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('');}
-  function filtered(){return catalog.wallpapers.filter(w=>(activeFilter==="all"||w.character===activeFilter)&&(`${w.title} ${characterName(w.character)} ${(w.tags||[]).join(" ")}`).toLowerCase().includes(query.toLowerCase()));}
-  function render(){let items=filtered();gallery.innerHTML=items.map(card).join('');$("#wallpaper-count").textContent=catalog.wallpapers.length+" fondos";$("#empty-state").classList.toggle("hidden",items.length>0);let favs=catalog.wallpapers.filter(w=>favorites.has(w.id));favoritesGallery.innerHTML=favs.map(card).join('');$("#favorite-count").textContent=favorites.size+" guardados";$("#favorites-empty").classList.toggle("hidden",favs.length>0);renderFilters();}
-  function toast(msg){let el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2300);}
-  function toggleFavorite(id){favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("yu-favorites",JSON.stringify([...favorites]));render();if(selected?.id===id)updateDialogFavorite();}
-  function updateDialogFavorite(){$("#dialog-favorite").textContent=favorites.has(selected?.id)?"♥ Guardado":"♡ Favorito";}
-  function openWallpaper(id){selected=catalog.wallpapers.find(w=>w.id===id);if(!selected)return;$("#dialog-art").innerHTML=art(selected);$("#dialog-character").textContent=characterName(selected.character);$("#dialog-title").textContent=selected.title;$("#dialog-resolution").textContent=selected.resolution||"Resolución no especificada";$("#download-note").textContent="";updateDialogFavorite();dialog.showModal();}
-  async function downloadSelected(){if(!selected?.image){toast("Este fondo todavía no tiene una imagen asignada.");return;}let url=selected.download||selected.image;try{let response=await fetch(url);if(!response.ok)throw Error();let blob=await response.blob(),objectUrl=URL.createObjectURL(blob),a=document.createElement("a");a.href=objectUrl;a.download=(selected.title||"youpuro-wallpaper").replace(/[^a-z0-9-_]/gi,"-")+".jpg";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(objectUrl);$("#download-note").textContent="Descarga iniciada.";}catch{window.open(url,"_blank","noopener");$("#download-note").textContent="La imagen se abrió en otra pestaña. Mantén pulsada la imagen para guardarla.";}}
-  filters.addEventListener("click",e=>{let b=e.target.closest("[data-filter]");if(b){activeFilter=b.dataset.filter;render();}});
-  document.addEventListener("click",e=>{let h=e.target.closest("[data-heart]");if(h){e.stopPropagation();toggleFavorite(h.dataset.heart);return;}let c=e.target.closest(".wallpaper-card");if(c)openWallpaper(c.dataset.id);});
-  $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.toggle("hidden");$("#search-input").focus();});
-  $("#search-input").addEventListener("input",e=>{query=e.target.value;render();});
-  $("#close-dialog").addEventListener("click",()=>dialog.close());$("#dialog-favorite").addEventListener("click",()=>selected&&toggleFavorite(selected.id));$("#download-button").addEventListener("click",downloadSelected);dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
-  $("#year").textContent=new Date().getFullYear();
-  async function init(){try{let response=await fetch(CATALOG_URL,{cache:"no-store"});if(response.ok){let remote=await response.json();if(Array.isArray(remote.characters)&&Array.isArray(remote.wallpapers))catalog=remote;}}catch(e){console.info("Usando catálogo de respaldo.");}render();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(console.warn));}
+  "use strict";
+
+  const CATALOG_URL = "/data/wallpapers.json";
+  const $ = selector => document.querySelector(selector);
+  const gallery = $("#gallery");
+  const filters = $("#filters");
+  const favoritesGallery = $("#favorites-gallery");
+  const dialog = $("#wallpaper-dialog");
+  const searchPanel = $("#search-panel");
+  const searchInput = $("#search-input");
+
+  let catalog = window.FALLBACK_CATALOG;
+  let activeFilter = "all";
+  let query = "";
+  let selected = null;
+
+  function readFavorites() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("yu-favorites") || "[]");
+      return new Set(Array.isArray(stored)
+        ? stored.filter(id => typeof id === "string")
+        : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  let favorites = readFavorites();
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  const normalize = value => String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+
+  function validCatalog(data) {
+    if (!data || !Array.isArray(data.characters) || !Array.isArray(data.wallpapers)) return null;
+
+    const characters = data.characters.filter(character =>
+      character && typeof character.id === "string" &&
+      character.id.trim() && typeof character.name === "string"
+    );
+    const characterIds = new Set(characters.map(character => character.id));
+    const seen = new Set();
+
+    const wallpapers = data.wallpapers.filter(wallpaper => {
+      if (!wallpaper || typeof wallpaper.id !== "string" ||
+          !wallpaper.id.trim() || seen.has(wallpaper.id) ||
+          typeof wallpaper.title !== "string" ||
+          !characterIds.has(wallpaper.character)) return false;
+
+      if (wallpaper.image &&
+          !(wallpaper.image.startsWith("https://") || wallpaper.image.startsWith("/"))) return false;
+      if (wallpaper.thumbnail &&
+          !(wallpaper.thumbnail.startsWith("https://") || wallpaper.thumbnail.startsWith("/"))) return false;
+
+      seen.add(wallpaper.id);
+      return true;
+    });
+
+    return { ...data, characters, wallpapers };
+  }
+
+  const characterName = id =>
+    catalog.characters.find(character => character.id === id)?.name || id;
+
+  const initials = name => String(name).split(/\s+/).slice(0, 2)
+    .map(part => part[0] || "").join("").toUpperCase();
+
+  function art(item) {
+    if (!item.image) {
+      return '<div class="art-placeholder"><b>' +
+        esc(initials(characterName(item.character))) +
+        '</b><small>YOUPURO UNIVERSE</small></div>';
+    }
+    return '<img src="' + esc(item.thumbnail || item.image) +
+      '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">';
+  }
+
+  function card(item) {
+    const saved = favorites.has(item.id);
+    return '<article class="wallpaper-card" data-id="' + esc(item.id) + '">' +
+      '<div class="artwork" data-open="' + esc(item.id) +
+      '" role="button" tabindex="0" aria-label="Ver fondo ' + esc(item.title) + '">' +
+      art(item) + '</div><div class="card-meta"><div><strong>' +
+      esc(item.title) + '</strong><small>' + esc(characterName(item.character)) +
+      '</small></div><button class="heart ' + (saved ? "saved" : "") +
+      '" data-heart="' + esc(item.id) + '" aria-label="' +
+      (saved ? "Quitar de favoritos" : "Añadir a favoritos") +
+      '" aria-pressed="' + saved + '">' + (saved ? "♥" : "♡") +
+      '</button></div></article>';
+  }
+
+  function renderFilters() {
+    filters.innerHTML =
+      '<button class="filter ' + (activeFilter === "all" ? "active" : "") +
+      '" data-filter="all" aria-pressed="' + (activeFilter === "all") + '">Todos</button>' +
+      catalog.characters.map(character =>
+        '<button class="filter ' + (activeFilter === character.id ? "active" : "") +
+        '" data-filter="' + esc(character.id) + '" aria-pressed="' +
+        (activeFilter === character.id) + '">' + esc(character.name) + '</button>'
+      ).join("");
+  }
+
+  function filtered() {
+    return catalog.wallpapers.filter(wallpaper => {
+      const matchesCharacter =
+        activeFilter === "all" || wallpaper.character === activeFilter;
+      const searchable = normalize(
+        wallpaper.title + " " + characterName(wallpaper.character) + " " +
+        (wallpaper.tags || []).join(" ")
+      );
+      return matchesCharacter && searchable.includes(normalize(query));
+    });
+  }
+
+  function render() {
+    const items = filtered();
+    gallery.innerHTML = items.map(card).join("");
+    $("#wallpaper-count").textContent =
+      items.length + (items.length === 1 ? " fondo" : " fondos");
+
+    const emptyState = $("#empty-state");
+    emptyState.textContent = query
+      ? "No encontramos fondos con esa búsqueda."
+      : activeFilter !== "all"
+        ? "Todavía no hay fondos disponibles para este personaje."
+        : "Todavía no hay fondos en esta colección.";
+    emptyState.classList.toggle("hidden", items.length > 0);
+
+    const availableIds = new Set(catalog.wallpapers.map(item => item.id));
+    favorites = new Set([...favorites].filter(id => availableIds.has(id)));
+    const favoriteItems = catalog.wallpapers.filter(item => favorites.has(item.id));
+    favoritesGallery.innerHTML = favoriteItems.map(card).join("");
+    $("#favorite-count").textContent = favoriteItems.length +
+      (favoriteItems.length === 1 ? " guardado" : " guardados");
+    $("#favorites-empty").classList.toggle("hidden", favoriteItems.length > 0);
+    renderFilters();
+  }
+
+  function toast(message) {
+    const element = $("#toast");
+    element.textContent = message;
+    element.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => element.classList.remove("show"), 2300);
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem("yu-favorites", JSON.stringify([...favorites]));
+    } catch {
+      toast("No se pudieron guardar los favoritos en este dispositivo.");
+    }
+  }
+
+  function toggleFavorite(id) {
+    favorites.has(id) ? favorites.delete(id) : favorites.add(id);
+    saveFavorites();
+    render();
+    if (selected?.id === id) updateDialogFavorite();
+  }
+
+  function updateDialogFavorite() {
+    $("#dialog-favorite").textContent =
+      favorites.has(selected?.id) ? "♥ Guardado" : "♡ Favorito";
+  }
+
+  function openWallpaper(id) {
+    selected = catalog.wallpapers.find(item => item.id === id);
+    if (!selected) return;
+
+    $("#dialog-art").innerHTML = art(selected);
+    $("#dialog-character").textContent = characterName(selected.character);
+    $("#dialog-title").textContent = selected.title;
+    $("#dialog-resolution").textContent =
+      selected.resolution || "Resolución no especificada";
+    $("#download-note").textContent = "";
+    updateDialogFavorite();
+
+    if (!dialog.open) {
+      history.pushState({ ...(history.state || {}), yuDialog: true }, "", "#wallpaper-preview");
+      dialog.showModal();
+    }
+  }
+
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+  }
+
+  dialog.addEventListener("close", () => {
+    if (history.state?.yuDialog) history.back();
+  });
+  window.addEventListener("popstate", () => {
+    if (dialog.open) dialog.close();
+  });
+
+  function fileExtension(url, mimeType) {
+    const byMime = {
+      "image/png": ".png", "image/webp": ".webp",
+      "image/jpeg": ".jpg", "image/avif": ".avif"
+    };
+    if (byMime[mimeType]) return byMime[mimeType];
+
+    try {
+      const match = new URL(url, location.href).pathname.match(/\.(png|webp|jpe?g|avif)$/i);
+      if (match) return "." + match[1].toLowerCase().replace("jpeg", "jpg");
+    } catch {}
+    return ".jpg";
+  }
+
+  async function downloadSelected() {
+    if (!selected?.image) {
+      toast("Este fondo todavía no tiene una imagen asignada.");
+      return;
+    }
+
+    const url = selected.download || selected.image;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("No se pudo descargar la imagen.");
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      const safeName = (selected.title || "youpuro-wallpaper")
+        .replace(/[^a-z0-9-_]/gi, "-");
+
+      anchor.href = objectUrl;
+      anchor.download = safeName + fileExtension(url, blob.type);
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+      $("#download-note").textContent = "Descarga iniciada.";
+    } catch {
+      window.open(url, "_blank", "noopener,noreferrer");
+      $("#download-note").textContent =
+        "La imagen se abrió en otra pestaña. Mantén pulsada la imagen para guardarla.";
+    }
+  }
+
+  filters.addEventListener("click", event => {
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
+    activeFilter = button.dataset.filter;
+    render();
+    filters.querySelector('[data-filter="' + CSS.escape(activeFilter) + '"]')?.focus();
+  });
+
+  document.addEventListener("click", event => {
+    const heart = event.target.closest("[data-heart]");
+    if (heart) {
+      event.stopPropagation();
+      toggleFavorite(heart.dataset.heart);
+      return;
+    }
+    const target = event.target.closest("[data-open]");
+    if (target) openWallpaper(target.dataset.open);
+  });
+
+  document.addEventListener("keydown", event => {
+    const target = event.target.closest("[data-open]");
+    if (!target || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    openWallpaper(target.dataset.open);
+  });
+
+  $("#search-toggle").addEventListener("click", () => {
+    const opening = searchPanel.classList.contains("hidden");
+    searchPanel.classList.toggle("hidden", !opening);
+    $("#search-toggle").setAttribute("aria-expanded", String(opening));
+    if (opening) {
+      searchInput.focus();
+    } else {
+      searchInput.value = "";
+      query = "";
+      render();
+    }
+  });
+
+  searchInput.addEventListener("input", event => {
+    query = event.target.value;
+    render();
+  });
+
+  $("#close-dialog").addEventListener("click", closeDialog);
+  $("#dialog-favorite").addEventListener("click", () => {
+    if (selected) toggleFavorite(selected.id);
+  });
+  $("#download-button").addEventListener("click", downloadSelected);
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) closeDialog();
+  });
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-link").forEach(item =>
+        item.classList.toggle("active", item === link)
+      );
+    });
+  });
+
+  $("#year").textContent = new Date().getFullYear();
+
+  // Registrar sin esperar a load: init() realiza una petición de red asíncrona.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js")
+      .catch(error => console.warn("No se pudo registrar el Service Worker:", error));
+  }
+
+  async function init() {
+    try {
+      const response = await fetch(CATALOG_URL, { cache: "no-store" });
+      if (response.ok) {
+        const remoteCatalog = validCatalog(await response.json());
+        if (remoteCatalog) catalog = remoteCatalog;
+      }
+    } catch {
+      console.info("Usando catálogo de respaldo.");
+    }
+    render();
+  }
+
   init();
 })();
