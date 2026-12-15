@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15",
+  "characters": [
+    {"id":"weilis","name":"Weilis","description":"Música, moda y universo pop alternativo.","accent":"violet"},
+    {"id":"pyrapuro","name":"Pyrapuro","description":"Noticias, humor y aventuras.","accent":"gold"},
+    {"id":"embajador","name":"Embajador del Multiverso","description":"Dimensiones, portales y realidades paralelas.","accent":"violet"},
+    {"id":"pexvell","name":"Pexvell","description":"Gaming, streaming y música electrónica.","accent":"violet"},
+    {"id":"zeltraunia","name":"Zeltraunia Eztélion 7","description":"Mundos desconocidos y ciencia ficción.","accent":"gold"}
+  ],
+  "wallpapers": []
+}
