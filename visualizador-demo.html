@@ -1,198 +1,62 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080610">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Prueba 3D | YouPuro Universe</title>
-  <style>
-    :root{color-scheme:dark;--bg:#080610;--violet:#9b5cff;--violet2:#5425a8;--green:#b7ff36;--text:#f7f2ff;--muted:#a69bb9}
-    *{box-sizing:border-box}
-    html{min-height:100%;background:var(--bg)}
-    body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 38%,#211039 0,#10091e 38%,#080610 75%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    button,a{-webkit-tap-highlight-color:transparent}
-    a{color:inherit;text-decoration:none}
-    .demo{width:min(100%,1100px);margin:auto;padding:26px 18px 38px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
-    .brand{font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#d8c5ff}
-    .brand b{color:var(--green)}
-    .back{border:1px solid #ffffff24;border-radius:999px;padding:8px 13px;color:#d9cdec;font-size:12px}
-    .eyebrow{display:flex;align-items:center;gap:9px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.24em;text-transform:uppercase}
-    .eyebrow:before{content:"";width:25px;height:1px;background:var(--green);box-shadow:0 0 10px var(--green)}
-    h1{margin:8px 0 4px;font-size:clamp(28px,6vw,48px);line-height:1.04;letter-spacing:-.045em}
-    h1 span{color:#c49aff;text-shadow:0 0 25px #9b5cff70}
-    .intro{max-width:560px;margin:0;color:var(--muted);font-size:13px}
-    .showcase{position:relative;margin:15px -18px 0;padding:8px 0 0;isolation:isolate}
-    .showcase:before{content:"";position:absolute;z-index:-2;left:8%;right:8%;top:23%;height:44%;border-radius:50%;background:#8b35ff30;filter:blur(55px);pointer-events:none}
-    .stage{position:relative;height:clamp(340px,78vw,510px);max-height:510px;overflow:hidden;perspective:1150px;perspective-origin:50% 42%;touch-action:pan-y;outline:none}
-    .stage:focus-visible{outline:2px solid var(--green);outline-offset:-4px;border-radius:20px}
-    .stage-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-    .stage-bg:before{content:"";position:absolute;left:50%;top:8%;width:min(72vw,570px);height:min(72vw,570px);transform:translateX(-50%);border:1px solid #b98aff35;border-radius:50%;box-shadow:0 0 70px #8d44ff18,inset 0 0 65px #8d44ff13}
-    .stage-bg:after{content:"";position:absolute;left:50%;bottom:8%;width:85%;height:22%;transform:translateX(-50%);background:radial-gradient(ellipse,#9b5cff35 0,transparent 70%);filter:blur(13px)}
-    .beam{position:absolute;left:50%;top:-10%;width:1px;height:78%;background:linear-gradient(transparent,#c6a1ff65,transparent);box-shadow:0 0 25px 5px #a45cff25;transform:rotate(15deg);pointer-events:none}
-    .floor{position:absolute;left:50%;bottom:5%;width:100%;height:24%;transform:translateX(-50%);background:repeating-linear-gradient(90deg,transparent 0 9.8%,#a56bff12 10%,transparent 10.2%),linear-gradient(transparent,#8d45ff0d);mask-image:linear-gradient(transparent,#000);pointer-events:none}
-    .floor:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#b88aff80,transparent);box-shadow:0 0 18px #a45cff}
-    .particles{position:absolute;inset:0;pointer-events:none}
-    .particles i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#d6b8ff;box-shadow:0 0 10px 2px #a65cff;opacity:.65;animation:float var(--t) ease-in-out infinite alternate}
-    @keyframes float{to{transform:translate3d(var(--dx),-24px,0);opacity:1}}
-    .track{position:absolute;inset:0;transform-style:preserve-3d}
-    .card{position:absolute;left:50%;top:48%;width:clamp(190px,48vw,290px);height:clamp(270px,65vw,390px);max-height:76%;border:1px solid #d9c2ff50;border-radius:17px;overflow:hidden;background:#160d24;box-shadow:0 22px 65px #000b,0 0 22px #8f4cff22;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;transition:filter .35s,border-color .35s;cursor:pointer}
-    .card.active{border-color:#c9a0ff;box-shadow:0 25px 75px #000c,0 0 30px #9b5cff55,0 0 2px 1px #d9c2ff}
-    .poster{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#653c91,#171023 70%)}
-    .poster img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}
-    .poster:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08061000 40%,#08061025 58%,#080610f2 100%)}
-    .shine{position:absolute;z-index:2;inset:-40% -80%;background:linear-gradient(110deg,transparent 42%,#fff2 49%,#fff5 50%,transparent 57%);transform:translateX(-70%) rotate(8deg);pointer-events:none;opacity:0}
-    .active .shine{animation:shine 5.2s ease-in-out infinite}
-    @keyframes shine{0%,55%{transform:translateX(-70%) rotate(8deg);opacity:0}68%{opacity:.7}100%{transform:translateX(70%) rotate(8deg);opacity:0}}
-    .card-info{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:18px 17px 16px;text-shadow:0 2px 12px #000}
-    .card-kicker{font-size:9px;letter-spacing:.19em;font-weight:900;color:var(--green);text-transform:uppercase}
-    .card-title{margin:4px 0 0;font-size:22px;font-weight:900;line-height:1.1}
-    .card-sub{margin-top:5px;color:#d3c8e3;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-    .card-index{position:absolute;z-index:3;right:13px;top:13px;padding:5px 8px;border:1px solid #ffffff55;border-radius:5px;background:#08061070;font-size:9px;letter-spacing:.12em}
-    .controls{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:18px;margin:-2px auto 0}
-    .arrow{width:42px;height:42px;border:1px solid #b98aff65;border-radius:50%;background:#170d29;color:#f4eaff;font-size:25px;line-height:1;cursor:pointer;box-shadow:0 0 20px #8c42ff20}
-    .arrow:active{transform:scale(.94)}
-    .dots{display:flex;align-items:center;justify-content:center;gap:8px}
-    .dot{width:6px;height:6px;padding:0;border:0;border-radius:99px;background:#76648d;cursor:pointer;transition:width .25s,background .25s}
-    .dot[aria-current="true"]{width:22px;background:var(--green);box-shadow:0 0 12px #b7ff3670}
-    .pause{min-width:42px;height:36px;border:1px solid #ffffff28;border-radius:999px;background:#ffffff08;color:#d7c8ed;font-size:11px;cursor:pointer}
-    .progress{height:2px;max-width:390px;margin:17px auto 0;background:#ffffff18;overflow:hidden}
-    .progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--violet),var(--green));box-shadow:0 0 10px var(--violet)}
-    .progress span.run{animation:progress 5s linear forwards}
-    @keyframes progress{to{width:100%}}
-    .below{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:520px;margin:20px auto 0}
-    .status{color:#9f91b3;font-size:11px}
-    .status strong{color:#e9ddff}
-    .explore{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid #b7ff3680;border-radius:999px;background:linear-gradient(110deg,#a5f52a1b,#9b5cff20);color:#efffd4;font-size:11px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 25px #9b5cff18}
-    .explore:after{content:"↗";font-size:15px}
-    .hint{text-align:center;margin:20px 0 0;color:#786b8c;font-size:10px;letter-spacing:.08em}
-    .error{max-width:520px;margin:35px auto;padding:20px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08;color:#d9cdec;text-align:center}
-    .error strong{display:block;margin-bottom:5px;color:#fff}
-    .loading{display:grid;place-items:center;height:300px;color:#c7b2e5;font-size:12px;letter-spacing:.12em}
-    @media(min-width:700px){.demo{padding-top:34px}.showcase{margin-top:8px}.card{width:290px;height:390px}.stage{height:510px}}
-    @media(max-width:420px){.demo{padding-left:14px;padding-right:14px}.top{margin-bottom:20px}.stage{height:390px}.card{width:205px;height:292px}.controls{gap:13px}.arrow{width:38px;height:38px}.below{padding:0 10px}.explore{padding:10px 13px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080610">
+<meta name="robots" content="noindex,nofollow">
+<title>Explorador 3D | YouPuro Universe</title>
+<style>
+:root{color-scheme:dark;--bg:#080610;--violet:#a56aff;--green:#b7ff36;--text:#f7f2ff;--muted:#a69bb9}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at 50% 5%,#281044 0,#10091d 36%,#080610 75%)}button,input,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,100%);margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;font-weight:950;letter-spacing:.2em}.brand b{color:var(--green)}.back{font-size:12px;color:#d8c9eb;border:1px solid #ffffff25;border-radius:30px;padding:8px 13px}
+.hero{text-align:center;padding:36px 0 10px}.eyebrow{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.25em;text-transform:uppercase}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.03;letter-spacing:-.05em;margin:9px 0}.hero h1 span{color:#c49aff;text-shadow:0 0 24px #9b5cff80}.hero p{color:var(--muted);font-size:13px;max-width:560px;margin:0 auto}
+.portal-wrap{display:grid;place-items:center;padding:20px 0 28px}.portal{position:relative;width:min(66vw,270px);aspect-ratio:1;border:0;border-radius:50%;padding:0;cursor:pointer;background:transparent;isolation:isolate;touch-action:manipulation;filter:drop-shadow(0 0 24px #9b5cff55);transition:transform .25s}.portal:focus-visible{outline:2px solid var(--green);outline-offset:10px}.portal:active{transform:scale(.96)}.portal-core{position:absolute;inset:13%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#d9b8ff 0,#8c40e8 12%,#35105f 39%,#090510 72%);box-shadow:inset 0 0 30px #e8cfff90,0 0 35px #a75bff90,0 0 90px #6c26c8aa}.portal-core:before{content:"";position:absolute;inset:-25%;border-radius:50%;border:3px solid #d9baff;box-shadow:0 0 12px #fff,0 0 35px #ad66ff,inset 0 0 25px #fff8;animation:spin 12s linear infinite}.portal-core:after{content:"";position:absolute;inset:8%;border-radius:50%;border:1px solid #e6ceffb0;box-shadow:0 0 20px #c18aff;animation:spin 8s linear infinite reverse}.portal-img{position:absolute;inset:15%;width:70%;height:70%;object-fit:cover;border-radius:50%;opacity:.72;mix-blend-mode:screen;filter:saturate(1.25);mask-image:radial-gradient(circle,#000 35%,transparent 74%);transition:opacity .3s}.portal-label{position:absolute;z-index:3;inset:0;display:grid;place-items:center;text-align:center;font-size:10px;font-weight:950;letter-spacing:.22em;text-shadow:0 2px 12px #000,0 0 14px #a56aff;text-transform:uppercase;pointer-events:none}.portal-label span{display:block;color:var(--green);font-size:8px;margin-top:5px}.orbit{position:absolute;inset:3%;border:1px solid #c59aff65;border-radius:50%;transform:rotateX(68deg) rotate(-18deg);box-shadow:0 0 16px #a56aff35;pointer-events:none}.orbit.two{inset:-5%;transform:rotateX(72deg) rotate(52deg);border-color:#b7ff3650}.portal.ripple .portal-core{animation:ripple .85s cubic-bezier(.16,.7,.2,1)}.portal.ripple .portal-img{animation:flash .85s ease}.ripple-wave{position:absolute;inset:0;border:2px solid #d9baff;border-radius:50%;opacity:0;pointer-events:none}.portal.ripple .ripple-wave{animation:wave .9s ease-out}@keyframes spin{to{transform:rotate(360deg)}}@keyframes ripple{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(.88);filter:brightness(1.8)}65%{transform:scale(1.08);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}@keyframes wave{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.55);opacity:0}}@keyframes flash{0%,100%{opacity:.72}40%{opacity:1}}
+.portal-caption{font-size:10px;letter-spacing:.13em;color:#a99abf;text-align:center;margin-top:10px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 17px}.section-title{font-size:17px;font-weight:900}.count{font-size:11px;color:var(--muted)}.search{width:100%;max-width:360px;display:flex;align-items:center;gap:9px;padding:0 14px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff09}.search input{width:100%;height:44px;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:13px}.search input::placeholder{color:#8f829f}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.wall-card{position:relative;min-width:0;aspect-ratio:3/4;border:1px solid #b98aff42;border-radius:14px;overflow:hidden;background:#170d26;box-shadow:0 12px 30px #0008,0 0 18px #8c42ff18;cursor:pointer;transform:translateZ(0);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;touch-action:manipulation}.wall-card:active{transform:translateY(5px) scale(.96);box-shadow:0 4px 12px #000b,inset 0 5px 18px #0008}.wall-card:focus-visible{outline:2px solid var(--green);outline-offset:3px}.wall-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s,filter .35s}.wall-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#080610ed)}.wall-card:hover img{transform:scale(1.045);filter:saturate(1.12)}.wall-info{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:10px}.wall-info b{display:block;font-size:clamp(10px,2.2vw,14px);line-height:1.2}.wall-info small{display:block;color:#c6b6d9;font-size:9px;margin-top:4px}.wall-card .num{position:absolute;z-index:2;top:8px;right:8px;background:#080610a8;border:1px solid #ffffff35;border-radius:5px;padding:3px 6px;font-size:9px}
+.empty{display:none;min-height:350px;padding:40px 15px;text-align:center;align-content:center;justify-items:center;border:1px solid #ffffff18;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#35164b55,transparent 65%)}.empty.show{display:grid}.sad-face{position:relative;width:116px;height:116px;border:3px solid #b98aff;border-radius:50%;box-shadow:0 0 28px #9b5cff55,inset 0 0 24px #9b5cff25;margin-bottom:24px}.eye{position:absolute;top:38px;width:9px;height:13px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #b7ff36}.eye.left{left:32px}.eye.right{right:32px}.mouth{position:absolute;left:34px;bottom:24px;width:44px;height:22px;border:3px solid #e5d5ff;border-color:#e5d5ff transparent transparent;border-radius:50%;transform:rotate(180deg)}.empty h2{font-size:clamp(18px,4vw,25px);margin:0 0 8px}.empty p{max-width:390px;color:#b9abc9;font-size:13px;margin:0 0 20px}.home-btn{border:1px solid #b7ff3680;border-radius:30px;background:linear-gradient(110deg,#a5f52a20,#9b5cff25);color:#efffd4;padding:11px 18px;font-size:12px;font-weight:900;cursor:pointer}.lightbox{position:fixed;z-index:20;inset:0;display:none;place-items:center;padding:20px;background:#05030beF;backdrop-filter:blur(14px)}.lightbox.open{display:grid}.lightbox img{max-width:min(90vw,560px);max-height:82vh;object-fit:contain;border-radius:15px;box-shadow:0 0 55px #9b5cff55}.close{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#ffffff12;color:white;font-size:24px;cursor:pointer}.light-title{position:absolute;bottom:20px;color:#eee;font-size:12px}
+.loading,.load-error{text-align:center;padding:35px;color:#c8b6dc;font-size:12px}.hidden{display:none!important}
+@media(max-width:560px){.wrap{padding:17px 13px 45px}.hero{padding-top:29px}.grid{gap:9px}.wall-card{border-radius:10px}.wall-info{padding:7px}.wall-info small{font-size:8px}.toolbar{align-items:flex-start;flex-direction:column}.search{max-width:none}.portal{width:min(68vw,240px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
-  <main class="demo">
-    <header class="top">
-      <div class="brand">YOUPURO <b>UNIVERSE</b></div>
-      <a class="back" href="./">← Volver a la aplicación</a>
-    </header>
-    <div class="eyebrow">Experiencia inmersiva · prototipo</div>
-    <h1>Explora en <span>otra dimensión.</span></h1>
-    <p class="intro">Una nueva forma de descubrir los fondos de pantalla del universo YouPuro, con profundidad 3D, luces y movimiento cinematográfico.</p>
-    <section class="showcase" aria-label="Carrusel 3D de fondos destacados">
-      <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Fondos destacados. Usa las flechas izquierda y derecha para navegar.">
-        <div class="stage-bg"><div class="beam"></div><div class="floor"></div><div class="particles" aria-hidden="true">
-          <i style="--x:9%;--y:24%;--t:5s;--dx:13px"></i><i style="--x:18%;--y:66%;--t:7s;--dx:-9px"></i><i style="--x:30%;--y:15%;--t:6s;--dx:16px"></i><i style="--x:72%;--y:22%;--t:8s;--dx:-15px"></i><i style="--x:84%;--y:59%;--t:5s;--dx:11px"></i><i style="--x:94%;--y:32%;--t:7s;--dx:-12px"></i>
-        </div></div>
-        <div class="track" id="track"><div class="loading">CARGANDO UNIVERSO…</div></div>
-      </div>
-      <div class="controls" aria-label="Controles del carrusel">
-        <button class="arrow" id="prev" type="button" aria-label="Fondo anterior">‹</button>
-        <div class="dots" id="dots" aria-label="Elegir fondo"></div>
-        <button class="arrow" id="next" type="button" aria-label="Fondo siguiente">›</button>
-        <button class="pause" id="pause" type="button" aria-pressed="false" aria-label="Pausar reproducción automática">Ⅱ</button>
-      </div>
-      <div class="progress" aria-hidden="true"><span id="progress"></span></div>
-    </section>
-    <div class="below">
-      <div class="status" id="status" aria-live="polite">Preparando colección…</div>
-      <a class="explore" id="explore" href="./?character=weilis">Explorar colección</a>
-    </div>
-    <p class="hint">DESLIZA · ARRASTRA · USA LAS FLECHAS</p>
-    <div class="error" id="error" hidden><strong>No se pudo cargar la colección.</strong>Comprueba tu conexión e inténtalo de nuevo.</div>
-  </main>
-  <script>
-  (function(){
-    "use strict";
-    var stage=document.getElementById("stage");
-    var track=document.getElementById("track");
-    var dots=document.getElementById("dots");
-    var status=document.getElementById("status");
-    var progress=document.getElementById("progress");
-    var pauseButton=document.getElementById("pause");
-    var errorBox=document.getElementById("error");
-    var cards=[],index=0,timer=null,paused=false,hovered=false,focused=false,visible=true;
-    var duration=5000,raf=null,drag=null,startX=0,reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function modulo(n){return (n%cards.length+cards.length)%cards.length}
-    function stop(){if(timer){clearTimeout(timer);timer=null}progress.classList.remove("run");void progress.offsetWidth}
-    function canPlay(){return !paused&&!hovered&&!focused&&visible&&!reduceMotion&&cards.length>1}
-    function schedule(){stop();if(!canPlay())return;progress.classList.add("run");timer=setTimeout(function(){go(index+1,true)},duration)}
-    function renderPosition(){
-      if(!cards.length)return;
-      var width=cards[0].offsetWidth||220;
-      cards.forEach(function(card,i){
-        var offset=i-index;
-        if(offset>cards.length/2)offset-=cards.length;
-        if(offset< -cards.length/2)offset+=cards.length;
-        var distance=Math.abs(offset),side=offset<0?-1:1;
-        var x=offset*width*.72;
-        var z=distance===0?70:Math.max(-230,-105-distance*36);
-        var rotate=offset===0?0:-side*(distance===1?43:54);
-        var scale=offset===0?1:Math.max(.68,1-distance*.13);
-        var opacity=distance>2?0:distance===0?1:.78;
-        card.style.transform="translate(-50%,-50%) translate3d("+x+"px,0,"+z+"px) rotateY("+rotate+"deg) scale("+scale+")";
-        card.style.opacity=opacity;
-        card.style.zIndex=String(20-distance);
-        card.style.filter=distance===0?"brightness(1) saturate(1.08)":"brightness(.62) saturate(.82)";
-        card.classList.toggle("active",offset===0);
-        card.setAttribute("aria-hidden",offset===0?"false":"true");
-        card.tabIndex=offset===0?0:-1;
-      });
-      Array.prototype.forEach.call(dots.children,function(dot,i){dot.setAttribute("aria-current",i===index?"true":"false")});
-      status.textContent=String(index+1).padStart(2,"0")+" / "+String(cards.length).padStart(2,"0")+" · "+cards[index].dataset.title;
-    }
-    function go(next,auto){
-      if(!cards.length)return;
-      index=mod(next);renderPosition();
-      if(auto){schedule()}else{schedule()}
-    }
-    function build(data){
-      var list=(data.wallpapers||[]).filter(function(item){return item&&item.image&&item.character==="weilis"}).slice(0,7);
-      if(!list.length)throw new Error("No hay imágenes disponibles");
-      track.innerHTML="";
-      list.forEach(function(item,i){
-        var card=document.createElement("a");
-        card.className="card";
-        card.href="./?character="+encodeURIComponent(item.character);
-        card.dataset.title=item.title||"Weilis";
-        card.setAttribute("aria-label","Ver colección de "+(item.title||"Weilis"));
-        var poster=document.createElement("div");poster.className="poster";
-        var img=document.createElement("img");img.src=item.image;img.alt=item.title||"Fondo de pantalla de Weilis";img.loading=i<3?"eager":"lazy";img.decoding="async";img.draggable=false;
-        var shine=document.createElement("i");shine.className="shine";
-        var info=document.createElement("div");info.className="card-info";
-        var kicker=document.createElement("div");kicker.className="card-kicker";kicker.textContent="YOUPURO UNIVERSE";
-        var title=document.createElement("div");title.className="card-title";title.textContent="Weilis";
-        var sub=document.createElement("div");sub.className="card-sub";sub.textContent="Colección oficial · Wallpaper";
-        var badge=document.createElement("span");badge.className="card-index";badge.textContent="0"+(i+1);
-        info.appendChild(kicker);info.appendChild(title);info.appendChild(sub);
-        img.addEventListener("error",function(){img.remove();poster.classList.add("no-image")},{once:true});poster.appendChild(img);poster.appendChild(shine);poster.appendChild(info);poster.appendChild(badge);card.appendChild(poster);
-        track.appendChild(card);cards.push(card);
-        card.addEventListener("click",function(e){if(suppressClick){e.preventDefault();suppressClick=false}});
-        var dot=document.createElement("button");dot.className="dot";dot.type="button";dot.setAttribute("aria-label","Mostrar fondo "+(i+1));dot.addEventListener("click",function(){go(i,false)});dots.appendChild(dot);
-      });
-      renderPosition();schedule();
-    }
-    var dragDelta=0,suppressClick=false;
-    document.getElementById("prev").addEventListener("click",function(){go(index-1,false)});
-    document.getElementById("next").addEventListener("click",function(){go(index+1,false)});
-    pauseButton.addEventListener("click",function(){paused=!paused;pauseButton.setAttribute("aria-pressed",String(paused));pauseButton.textContent=paused?"▶":"Ⅱ";pauseButton.setAttribute("aria-label",paused?"Reanudar reproducción automática":"Pausar reproducción automática");schedule()});
-    stage.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();go(index+1,false)}else if(e.key==="ArrowLeft"){e.preventDefault();go(index-1,false)}});
-    stage.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;drag={x:e.clientX,y:e.clientY};startX=e.clientX;dragDelta=0;suppressClick=false;stop();if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId)});
-    stage.addEventListener("pointermove",function(e){if(!drag)return;dragDelta=e.clientX-startX});
-    function release(){if(!drag)return;var dx=dragDelta;drag=null;if(Math.abs(dx)>38){suppressClick=true;go(index+(dx<0?1:-1),false);setTimeout(function(){suppressClick=false},350)}else schedule();dragDelta=0}
-    stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
-    stage.addEventListener("mouseenter",function(){hovered=true;stop()});stage.addEventListener("mouseleave",function(){hovered=false;schedule()});
-    stage.addEventListener("focusin",function(){focused=true;stop()});stage.addEventListener("focusout",function(){focused=false;schedule()});
-    document.addEventListener("visibilitychange",function(){visible=!document.hidden;schedule()});
-    window.addEventListener("resize",renderPosition);
-    if("IntersectionObserver" in window){var observer=new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;schedule()},{threshold:.15});observer.observe(stage)}
-    fetch("./data/wallpapers.json",{cache:"no-cache"}).then(function(response){if(!response.ok)throw new Error("HTTP "+response.status);return response.json()}).then(build).catch(function(){errorBox.hidden=false;track.innerHTML="";status.textContent="Colección no disponible";document.getElementById("explore").hidden=true});
-  })();
-  </script>
+<main class="wrap">
+<header class="top"><div class="brand">YOUPURO <b>UNIVERSE</b></div><a class="back" href="./">← Volver a la aplicación</a></header>
+<section class="hero"><div class="eyebrow">Un universo · infinitas posibilidades</div><h1>Entra en <span>otra dimensión.</span></h1><p>Toca el portal para abrir una ventana aleatoria a nuestra colección. Explora, descubre y encuentra tu próximo fondo.</p></section>
+<section class="portal-wrap" aria-label="Portal dimensional">
+<button class="portal" id="portal" type="button" aria-label="Abrir el portal y descubrir una imagen aleatoria">
+<span class="orbit"></span><span class="orbit two"></span><span class="portal-core"><img class="portal-img" id="portalImg" alt="" hidden></span><span class="portal-label">YOU<strong>PURO</strong><span>TOCA PARA DESCUBRIR</span></span><span class="ripple-wave"></span>
+</button><div class="portal-caption">PORTAL DE DESCUBRIMIENTO ALEATORIO</div>
+</section>
+<div class="toolbar"><div><div class="section-title">Explora el universo</div><div class="count" id="count" aria-live="polite">Cargando colección…</div></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar personajes, fondos o palabras…" autocomplete="off" aria-label="Buscar fondos de pantalla"></label></div>
+<div id="grid" class="grid" aria-live="polite"><div class="loading">CARGANDO COLECCIÓN…</div></div>
+<section class="empty" id="empty" aria-live="polite">
+<div class="sad-face" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth"></i></div>
+<h2>Parece que no hay nadie aquí excepto nosotros.</h2>
+<p>No encontramos nada con esa búsqueda. Quizás esa imagen todavía no ha llegado a este universo.</p>
+<button class="home-btn" id="home" type="button">← Volver al inicio</button>
+</section>
+<div class="load-error hidden" id="loadError">No se pudo cargar la colección. Comprueba tu conexión e inténtalo de nuevo.</div>
+</main>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada del fondo"><button class="close" id="close" aria-label="Cerrar">×</button><img id="largeImg" alt=""><div class="light-title" id="lightTitle"></div></div>
+<script>
+(function(){
+"use strict";
+var all=[],grid=document.getElementById("grid"),empty=document.getElementById("empty"),search=document.getElementById("search"),count=document.getElementById("count"),portal=document.getElementById("portal"),portalImg=document.getElementById("portalImg"),lightbox=document.getElementById("lightbox"),largeImg=document.getElementById("largeImg"),lightTitle=document.getElementById("lightTitle"),lastRandom=-1;
+var names={weilis:"Weilis",pyrapuro:"Pyrapuro",embajador:"Embajador del Multiverso",pexvell:"Pexvell",zeltraunia:"Zeltraunia Eztélion 7"};
+function searchable(item){return [item.title,item.character,names[item.character],item.description].concat(item.tags||[],item.keywords||[]).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function openImage(item){largeImg.src=item.image;largeImg.alt=item.title||"Fondo de pantalla";lightTitle.textContent=item.title||names[item.character]||"YouPuro Universe";lightbox.classList.add("open");document.body.style.overflow="hidden"}
+function closeImage(){lightbox.classList.remove("open");document.body.style.overflow="";largeImg.src=""}
+function render(list){grid.innerHTML="";list.forEach(function(item,i){var card=document.createElement("button");card.type="button";card.className="wall-card";card.setAttribute("aria-label","Ampliar "+(item.title||"fondo"));var img=document.createElement("img");img.src=item.image;img.alt=item.title||"Fondo de pantalla";img.loading=i<6?"eager":"lazy";img.decoding="async";var num=document.createElement("span");num.className="num";num.textContent=String(i+1).padStart(2,"0");var info=document.createElement("span");info.className="wall-info";var title=document.createElement("b");title.textContent=item.title||names[item.character]||"Wallpaper";var sub=document.createElement("small");sub.textContent=names[item.character]||"Colección";info.appendChild(title);info.appendChild(sub);card.appendChild(img);card.appendChild(num);card.appendChild(info);card.addEventListener("click",function(){openImage(item)});grid.appendChild(card)});count.textContent=list.length+" "+(list.length===1?"fondo disponible":"fondos disponibles");grid.classList.toggle("hidden",!list.length);empty.classList.toggle("show",!list.length)}
+function filter(){var q=search.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();var found=all.filter(function(item){return !q||searchable(item).includes(q)});render(found)}
+portal.addEventListener("click",function(){if(!all.length)return;var next;if(all.length===1)next=0;else{do{next=Math.floor(Math.random()*all.length)}while(next===lastRandom)}lastRandom=next;var item=all[next];portal.classList.remove("ripple");void portal.offsetWidth;portal.classList.add("ripple");portalImg.hidden=false;portalImg.src=item.image;portalImg.alt="Vista aleatoria: "+(item.title||"YouPuro Universe");window.setTimeout(function(){portal.classList.remove("ripple")},950);openImage(item)});
+search.addEventListener("input",filter);
+document.getElementById("home").addEventListener("click",function(){search.value="";filter();window.scrollTo({top:0,behavior:"smooth"});search.blur()});
+document.getElementById("close").addEventListener("click",closeImage);lightbox.addEventListener("click",function(e){if(e.target===lightbox)closeImage()});document.addEventListener("keydown",function(e){if(e.key==="Escape")closeImage()});
+fetch("./data/wallpapers.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(data){all=(data.wallpapers||[]).filter(function(x){return x&&x.image});render(all)}).catch(function(){grid.classList.add("hidden");document.getElementById("loadError").classList.remove("hidden");count.textContent="Colección no disponible"});
+})();
+</script>
 </body>
 </html>
