@@ -31,6 +31,12 @@
       "name": "Zeltraunia Eztélion 7",
       "description": "Mundos desconocidos y ciencia ficción.",
       "accent": "gold"
+    },
+    {
+      "id": "interguene",
+      "name": "Interguene",
+      "description": "Investigación, vigilancia y contención de anomalías dimensionales.",
+      "accent": "green"
     }
   ],
   "wallpapers": [
