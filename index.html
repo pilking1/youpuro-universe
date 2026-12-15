@@ -90,6 +90,31 @@
       <p class="gallery3d-hint">También puedes deslizar con el dedo o tocar una tarjeta para verla en grande.</p>
       <p class="muted hidden" id="gallery3d-empty">La galería se está preparando. Vuelve a intentarlo en unos segundos.</p>
     </section>
+    <section class="section coverflow-section" id="visualizador-coverflow">
+      <div class="section-heading">
+        <div><p class="eyebrow">CINE NEÓN · EXPERIENCIA INMERSIVA</p><h2>Visualizador 3D</h2></div>
+        <span class="count" id="coverflow-count">Preparando colección</span>
+      </div>
+      <p class="coverflow-intro">Una galería cinematográfica en profundidad. Arrastra las imágenes, deja que giren solas o elige una para abrirla.</p>
+      <div class="coverflow-shell" id="coverflow-shell">
+        <div class="coverflow-stage" id="coverflow-stage" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Visualizador 3D de fondos de pantalla">
+          <div class="coverflow-backdrop"><i></i><i></i></div>
+          <div class="coverflow-beam"></div>
+          <div class="coverflow-floor"></div>
+          <div class="coverflow-particles" aria-hidden="true"></div>
+          <div class="coverflow-track" id="coverflow-track"></div>
+        </div>
+        <div class="coverflow-controls">
+          <button class="coverflow-control" id="coverflow-prev" type="button" aria-label="Fondo anterior">‹</button>
+          <div class="coverflow-dots" id="coverflow-dots" aria-label="Elegir fondo"></div>
+          <button class="coverflow-control" id="coverflow-next" type="button" aria-label="Fondo siguiente">›</button>
+        </div>
+        <div class="coverflow-progress"><i id="coverflow-progress"></i></div>
+        <div class="coverflow-footer"><span id="coverflow-position">01 / 12</span><button class="coverflow-shuffle" id="coverflow-shuffle" type="button">✦ SORPRÉNDEME</button><span>YOUPURO UNIVERSE</span></div>
+      </div>
+      <p class="coverflow-hint">Desliza con el dedo · Usa las flechas · Toca la tarjeta central para abrir el fondo</p>
+      <p class="muted hidden" id="coverflow-empty">Todavía no hay fondos disponibles para este visualizador.</p>
+    </section>
     <section class="search-panel hidden" id="search-panel">
       <label class="sr-only" for="search-input">Buscar fondos</label>
       <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
@@ -119,7 +144,7 @@
   </main>
   <footer><span class="footer-logo">YOUPURO <i>UNIVERSE</i></span><p>Un universo creativo. Fondos gratuitos para todos.</p><small>© <span id="year"></span> YouPuro Universe</small></footer>
   <nav class="bottom-nav" aria-label="Navegación principal">
-    <a href="#" class="nav-link active"><span>⌂</span>Inicio</a><a href="#galeria-3d" class="nav-link"><span>◈</span>3D</a><a href="#explorar" class="nav-link"><span>✧</span>Explorar</a><a href="#favoritos" class="nav-link"><span>♡</span>Favoritos</a>
+    <a href="#" class="nav-link active"><span>⌂</span>Inicio</a><a href="#galeria-3d" class="nav-link"><span>◈</span>3D</a><a href="#visualizador-coverflow" class="nav-link"><span>✧</span>Cine</a><a href="#explorar" class="nav-link"><span>✧</span>Explorar</a><a href="#favoritos" class="nav-link"><span>♡</span>Favoritos</a>
   </nav>
   <dialog id="wallpaper-dialog" class="wallpaper-dialog">
     <button class="close-button" id="close-dialog" aria-label="Cerrar">×</button>
