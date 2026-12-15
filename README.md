@@ -39,7 +39,7 @@ Edita `data/wallpapers.json` y añade objetos al arreglo `wallpapers`:
 - Se aceptan direcciones HTTPS o rutas locales que comiencen por `/`.
 - Los fondos deben ser propios o contar con permiso de distribución.
 
-Actualmente el catálogo contiene 33 fondos de Weilis y 18 fondos de Pyrapuro. Los demás personajes ya están definidos y pueden recibir sus propias colecciones.
+Actualmente el catálogo contiene 69 fondos: 33 de Weilis, 19 de Pyrapuro, 14 de Pexvell, 2 del Embajador del Multiverso y 1 de Interguene. También están definidos Zeltraunia Eztélion 7 y los demás espacios para ampliar el universo.
 
 ## Funcionamiento offline
 
