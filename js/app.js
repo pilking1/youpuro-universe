@@ -192,6 +192,7 @@
     ).join("");
     threeDCount.textContent = threeDItems.length + (threeDItems.length === 1 ? " fondo" : " fondos");
     updateThreeD();
+    startThreeDAutoplay();
   }
 
   function updateThreeD() {
@@ -236,6 +237,8 @@
   }
 
   if (threeDTrack) {
+    $("#three-d-pause").textContent = threeDPaused ? "▶ Reanudar" : "Ⅱ Pausar";
+    $("#three-d-pause").setAttribute("aria-pressed", String(threeDPaused));
     threeDTrack.addEventListener("click", event => {
       const card = event.target.closest("[data-three-d-index]");
       if (card) openWallpaper(threeDItems[Number(card.dataset.threeDIndex)]?.id);
