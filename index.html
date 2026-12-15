@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d18">
+  <meta name="description" content="YouPuro Universe: fondos de pantalla gratuitos de los personajes y mundos del universo YouPuro.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <title>YouPuro Universe</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="YouPuro Universe, inicio">
+      <span class="brand-mark">YU</span>
+      <span><strong>YOUPURO <i>UNIVERSE</i></strong><small>WALLPAPERS · YOUR UNIVERSE</small></span>
+    </a>
+    <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" title="Buscar">⌕</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-copy-block">
+        <p class="eyebrow"><span class="live-dot"></span> UN UNIVERSO DE PERSONAJES</p>
+        <h1>ELIGE TU<br><span>OTRA REALIDAD.</span></h1>
+        <p class="hero-copy">Fondos de pantalla épicos. Personajes extraordinarios. Un universo que evoluciona contigo.</p>
+        <a class="primary-button" href="#explorar"><span class="button-icon">✦</span> EXPLORAR UNIVERSO <span>↗</span></a>
+        <div class="hero-meta"><span>01 — COLECCIONES ORIGINALES</span><span>ACTUALIZACIONES FRECUENTES</span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-ring ring-a"></div><div class="visual-ring ring-b"></div>
+        <div class="visual-core"><span>YU</span><small>UNIVERSE</small></div>
+        <div class="visual-spark spark-a">✦</div><div class="visual-spark spark-b">✧</div>
+        <div class="visual-label">BEYOND<br>IMAGINATION</div>
+      </div>
+      <div class="hero-bottom-line"><span>YOUPURO UNIVERSE</span><span>WALLPAPERS / MULTIVERSE / CHARACTERS</span></div>
+    </section>
+    <section class="search-panel hidden" id="search-panel">
+      <label class="sr-only" for="search-input">Buscar fondos</label>
+      <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
+    </section>
+    <section class="section" id="explorar">
+      <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count">0 fondos</span></div>
+      <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todos</button></nav>
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+      <p class="empty-state hidden" id="empty-state">No encontramos fondos con esa búsqueda.</p>
+    </section>
+    <section class="section favorites-section" id="favoritos">
+      <div class="section-heading"><div><p class="eyebrow">TU COLECCIÓN</p><h2>Favoritos</h2></div><span class="count" id="favorite-count">0 guardados</span></div>
+      <div class="gallery compact-gallery" id="favorites-gallery"></div>
+      <p class="muted" id="favorites-empty">Todavía no has guardado fondos. Toca el corazón de una imagen para añadirla aquí.</p>
+    </section>
+  </main>
+  <footer><span class="footer-logo">YOUPURO <i>UNIVERSE</i></span><p>Un universo creativo. Fondos gratuitos para todos.</p><small>© <span id="year"></span> YouPuro Universe</small></footer>
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a href="#" class="nav-link active"><span>⌂</span>Inicio</a><a href="#explorar" class="nav-link"><span>✧</span>Explorar</a><a href="#favoritos" class="nav-link"><span>♡</span>Favoritos</a>
+  </nav>
+  <dialog id="wallpaper-dialog" class="wallpaper-dialog">
+    <button class="close-button" id="close-dialog" aria-label="Cerrar">×</button>
+    <div class="dialog-art" id="dialog-art"></div>
+    <div class="dialog-info"><p class="eyebrow" id="dialog-character"></p><h2 id="dialog-title"></h2><p class="muted" id="dialog-resolution"></p>
+      <div class="dialog-actions"><button class="primary-button" id="download-button">Descargar fondo ↓</button><button class="secondary-button" id="dialog-favorite">♡ Favorito</button></div><p class="download-note" id="download-note"></p>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/js/catalog.js" defer></script><script src="/js/app.js" defer></script>
+</body>
+</html>
