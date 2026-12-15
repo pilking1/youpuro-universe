@@ -155,6 +155,42 @@
     renderFilters();
   }
 
+  const portalTrigger = $("#portal-trigger");
+  const portalRandomImage = $("#portal-random-image");
+  if (portalTrigger) {
+    portalTrigger.addEventListener("click", () => {
+      const candidates = (catalog?.wallpapers || []).filter(item => item.image);
+      if (!candidates.length) {
+        toast("Este portal todavía no tiene destinos disponibles.");
+        return;
+      }
+      const randomItem = candidates[Math.floor(Math.random() * candidates.length)];
+      portalRandomImage.src = randomItem.image;
+      portalRandomImage.alt = randomItem.title || "Fondo aleatorio";
+      portalRandomImage.hidden = false;
+      portalRandomImage.classList.remove("revealed");
+      portalTrigger.classList.remove("portal-ripple");
+      void portalTrigger.offsetWidth;
+      portalRandomImage.classList.add("revealed");
+      portalTrigger.classList.add("portal-ripple");
+      window.setTimeout(() => openWallpaper(randomItem.id), 720);
+      window.setTimeout(() => portalTrigger.classList.remove("portal-ripple"), 950);
+    });
+  }
+
+  const emptyHome = $("#empty-home");
+  if (emptyHome) {
+    emptyHome.addEventListener("click", () => {
+      query = "";
+      activeFilter = "all";
+      if (searchInput) searchInput.value = "";
+      searchPanel.classList.add("hidden");
+      $("#search-toggle").setAttribute("aria-expanded", "false");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   function toast(message) {
     const element = $("#toast");
     element.textContent = message;
