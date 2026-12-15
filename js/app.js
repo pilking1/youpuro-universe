@@ -9,6 +9,11 @@
   const dialog = $("#wallpaper-dialog");
   const searchPanel = $("#search-panel");
   const searchInput = $("#search-input");
+  const gallery3dRing = $("#gallery3d-ring");
+  const gallery3dStage = $("#gallery3d-stage");
+  let gallery3dItems = [];
+  let gallery3dIndex = 0;
+  let gallery3dPointerStart = null;
 
   let catalog = window.FALLBACK_CATALOG;
   const initialParams = new URLSearchParams(location.search);
@@ -153,6 +158,64 @@
       (favoriteItems.length === 1 ? " guardado" : " guardados");
     $("#favorites-empty").classList.toggle("hidden", favoriteItems.length > 0);
     renderFilters();
+  }
+
+  function render3DGallery() {
+    if (!gallery3dRing) return;
+    const pool = catalog.wallpapers.filter(item => item.image);
+    if (!pool.length) {
+      $("#gallery3d-empty")?.classList.remove("hidden");
+      $("#gallery3d-count").textContent = "0 fondos";
+      gallery3dRing.innerHTML = "";
+      return;
+    }
+
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    gallery3dItems = shuffled.slice(0, Math.min(9, shuffled.length));
+    gallery3dIndex = 0;
+    $("#gallery3d-empty")?.classList.add("hidden");
+    $("#gallery3d-count").textContent = pool.length + (pool.length === 1 ? " fondo disponible" : " fondos disponibles");
+
+    const angle = 360 / gallery3dItems.length;
+    gallery3dRing.innerHTML = gallery3dItems.map((item, index) =>
+      '<button class="gallery3d-card" type="button" data-open="' + esc(item.id) +
+      '" aria-label="Abrir ' + esc(item.title) + '" style="--card-angle:' + (index * angle) + 'deg">' +
+      '<img src="' + esc(item.thumbnail || item.image) + '" alt="' + esc(item.title) +
+      '" loading="eager" decoding="async">' +
+      '<span class="gallery3d-card-shade"></span><span class="gallery3d-card-info"><strong>' +
+      esc(item.title) + '</strong><small>' + esc(characterName(item.character)) +
+      '</small></span></button>'
+    ).join("");
+    update3DGallery();
+  }
+
+  function update3DGallery() {
+    if (!gallery3dRing || !gallery3dItems.length) return;
+    const angle = 360 / gallery3dItems.length;
+    gallery3dRing.style.transform = "rotateY(" + (-gallery3dIndex * angle) + "deg)";
+    gallery3dRing.querySelectorAll(".gallery3d-card").forEach((card, index) => {
+      const distance = Math.abs(index - gallery3dIndex);
+      card.classList.toggle("is-front", index === gallery3dIndex);
+      card.setAttribute("aria-hidden", distance > 2 ? "true" : "false");
+    });
+  }
+
+  function move3DGallery(direction) {
+    if (!gallery3dItems.length) return;
+    gallery3dIndex = (gallery3dIndex + direction + gallery3dItems.length) % gallery3dItems.length;
+    update3DGallery();
+  }
+
+  function randomize3DGallery() {
+    render3DGallery();
+    if (gallery3dItems.length > 1) {
+      gallery3dIndex = Math.floor(Math.random() * gallery3dItems.length);
+      update3DGallery();
+    }
   }
 
   function toast(message) {
@@ -301,6 +364,24 @@
     render();
   });
 
+  $("#gallery3d-prev")?.addEventListener("click", () => move3DGallery(-1));
+  $("#gallery3d-next")?.addEventListener("click", () => move3DGallery(1));
+  $("#gallery3d-random")?.addEventListener("click", randomize3DGallery);
+  if (gallery3dStage) {
+    gallery3dStage.addEventListener("pointerdown", event => {
+      gallery3dPointerStart = event.clientX;
+    }, { passive: true });
+    gallery3dStage.addEventListener("pointerup", event => {
+      if (gallery3dPointerStart === null) return;
+      const delta = event.clientX - gallery3dPointerStart;
+      gallery3dPointerStart = null;
+      if (Math.abs(delta) > 35) move3DGallery(delta < 0 ? 1 : -1);
+    }, { passive: true });
+    gallery3dStage.addEventListener("pointercancel", () => {
+      gallery3dPointerStart = null;
+    });
+  }
+
   $("#close-dialog").addEventListener("click", closeDialog);
   $("#dialog-favorite").addEventListener("click", () => {
     if (selected) toggleFavorite(selected.id);
@@ -340,6 +421,7 @@
       console.info("Usando catálogo de respaldo.");
     }
     render();
+    render3DGallery();
   }
 
   init();
