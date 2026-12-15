@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://youpuro-universe.pages.dev/sitemap.xml
