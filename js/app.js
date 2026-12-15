@@ -11,8 +11,9 @@
   const searchInput = $("#search-input");
 
   let catalog = window.FALLBACK_CATALOG;
-  let activeFilter = "all";
-  let query = "";
+  const initialParams = new URLSearchParams(location.search);
+  let activeFilter = initialParams.get("character") || "all";
+  let query = initialParams.get("q") || "";
   let selected = null;
 
   function readFavorites() {
@@ -35,7 +36,10 @@
   const normalize = value => String(value ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es");
+    .toLocaleLowerCase("es")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
 
   function validCatalog(data) {
     if (!data || !Array.isArray(data.characters) || !Array.isArray(data.wallpapers)) return null;
@@ -107,14 +111,23 @@
   }
 
   function filtered() {
+    const terms = normalize(query).split(" ").filter(Boolean);
     return catalog.wallpapers.filter(wallpaper => {
       const matchesCharacter =
         activeFilter === "all" || wallpaper.character === activeFilter;
-      const searchable = normalize(
-        wallpaper.title + " " + characterName(wallpaper.character) + " " +
-        (wallpaper.tags || []).join(" ")
-      );
-      return matchesCharacter && searchable.includes(normalize(query));
+      const character = catalog.characters.find(item => item.id === wallpaper.character);
+      const searchable = normalize([
+        wallpaper.title,
+        characterName(wallpaper.character),
+        character?.description,
+        (wallpaper.tags || []).join(" "),
+        (wallpaper.keywords || []).join(" "),
+        wallpaper.description,
+        "fondo de pantalla wallpaper wallpapers móvil celular smartphone android",
+        "youpuro universe"
+      ].filter(Boolean).join(" "));
+      const matchesQuery = terms.every(term => searchable.includes(term));
+      return matchesCharacter && matchesQuery;
     });
   }
 
@@ -306,6 +319,9 @@
   });
 
   $("#year").textContent = new Date().getFullYear();
+  if (searchInput) searchInput.value = query;
+  if (query) { searchPanel.classList.remove("hidden"); $("#search-toggle").setAttribute("aria-expanded", "true"); }
+  if (!catalog.characters.some(character => character.id === activeFilter)) activeFilter = "all";
 
   // Registrar sin esperar a load: init() realiza una petición de red asíncrona.
   if ("serviceWorker" in navigator) {
