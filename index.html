@@ -55,7 +55,7 @@
         <a class="primary-button" href="#explorar"><span class="button-icon">✦</span> EXPLORAR UNIVERSO <span>↗</span></a>
         <div class="hero-meta"><span>01 — COLECCIONES ORIGINALES</span><span>ACTUALIZACIONES FRECUENTES</span></div>
       </div>
-      <div class="hero-visual portal-scene" aria-hidden="true">
+      <button class="hero-visual portal-scene portal-trigger" id="portal-trigger" type="button" aria-label="Abrir el portal y descubrir un fondo aleatorio">
         <div class="portal-stars"></div>
         <div class="portal-planet"></div>
         <div class="portal-orbit orbit-one"></div>
@@ -67,8 +67,19 @@
         <div class="portal-platform"></div>
         <div class="portal-wordmark"><strong>YU</strong><small>YOUPURO UNIVERSE</small></div>
         <div class="portal-coordinate">GATE 01 <span>● ONLINE</span></div>
-      </div>
+        <img class="portal-random-image" id="portal-random-image" alt="" hidden>
+        <span class="portal-touch-label">TOCA EL PORTAL</span>
+      </button>
       <div class="hero-bottom-line"><span>YOUPURO UNIVERSE</span><span>WALLPAPERS / MULTIVERSE / CHARACTERS</span></div>
+    </section>
+    <section class="section three-d-section" id="galeria-3d" aria-label="Galería 3D">
+      <div class="section-heading"><div><p class="eyebrow">EXPLORADOR DIMENSIONAL</p><h2>Galería 3D</h2><p class="section-subtitle">Descubre los fondos en una experiencia tridimensional.</p></div><span class="count" id="three-d-count">Cargando universo…</span></div>
+      <div class="three-d-stage" id="three-d-stage">
+        <button class="three-d-arrow three-d-prev" id="three-d-prev" type="button" aria-label="Imagen anterior">‹</button>
+        <div class="three-d-track" id="three-d-track" aria-live="polite"></div>
+        <button class="three-d-arrow three-d-next" id="three-d-next" type="button" aria-label="Imagen siguiente">›</button>
+      </div>
+      <div class="three-d-controls"><div class="three-d-dots" id="three-d-dots" aria-label="Elegir imagen"></div><button class="three-d-pause" id="three-d-pause" type="button" aria-pressed="false">Ⅱ Pausar</button></div>
     </section>
     <section class="search-panel hidden" id="search-panel">
       <label class="sr-only" for="search-input">Buscar fondos</label>
@@ -78,7 +89,12 @@
       <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count" aria-live="polite">0 fondos</span></div>
       <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todos</button></nav>
       <div class="gallery" id="gallery"></div>
-      <p class="empty-state hidden" id="empty-state">No encontramos fondos con esa búsqueda.</p>
+      <section class="empty-state hidden" id="empty-state" aria-live="polite">
+        <div class="empty-face" aria-hidden="true"><i class="empty-eye left"></i><i class="empty-eye right"></i><i class="empty-mouth"></i></div>
+        <h3>Parece que no hay nadie aquí excepto nosotros.</h3>
+        <p>No encontramos fondos con esa búsqueda. Quizás esa imagen todavía no ha llegado a este universo.</p>
+        <button class="empty-home" id="empty-home" type="button">← VOLVER AL INICIO</button>
+      </section>
     </section>
     <section class="section favorites-section" id="favoritos">
       <div class="section-heading"><div><p class="eyebrow">TU COLECCIÓN</p><h2>Favoritos</h2></div><span class="count" id="favorite-count">0 guardados</span></div>
