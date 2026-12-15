@@ -4,14 +4,20 @@
   "short_name": "YouPuro",
   "description": "Fondos de pantalla gratuitos del universo YouPuro.",
   "lang": "es",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#07080b",
   "theme_color": "#07080b",
   "categories": ["entertainment", "photography"],
   "icons": [
-    {"src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
