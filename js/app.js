@@ -39,7 +39,7 @@
     .toLocaleLowerCase("es")
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 
   function validCatalog(data) {
     if (!data || !Array.isArray(data.characters) || !Array.isArray(data.wallpapers)) return null;
