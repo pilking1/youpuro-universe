@@ -141,3 +141,36 @@
 .universe-world-card:hover .world-enter b{transform:translate(3px,-3px)}
 @media(max-width:760px){.universe-worlds-grid{grid-template-columns:1fr;gap:12px}.universe-world-card{min-height:225px;padding:19px}.world-symbol{top:35px;width:65px;height:65px;font-size:24px}.world-name{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.universe-world-card,.world-enter b{transition:none}}
+
+
+/* Acceso desplegable a los otros mundos, situado entre las dos experiencias 3D. */
+.universe-portal-links{position:relative;max-width:1120px;margin:30px auto;padding:0 24px}
+.universe-links-details{position:relative;overflow:hidden;border:1px solid #a75bdf55;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#8738bd28,transparent 66%),linear-gradient(120deg,#100c19,#090a10 70%);box-shadow:0 14px 38px #0006}
+.universe-links-details>summary{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:25px 18px 23px;list-style:none;text-align:center;cursor:pointer}
+.universe-links-details>summary::-webkit-details-marker{display:none}
+.universe-links-details>summary:focus-visible{outline:3px solid #c7ff65;outline-offset:-5px;border-radius:14px}
+.universe-links-kicker{color:#c49aff;font:800 9px 'Courier New',monospace;letter-spacing:2.5px}
+.universe-links-title{color:#fff;font-size:clamp(18px,3vw,25px);font-weight:850;letter-spacing:.01em}
+.universe-links-subtitle{color:#aeb4c2;font-size:12px;line-height:1.6}
+.universe-links-action{display:inline-flex;align-items:center;gap:9px;margin-top:5px;padding:10px 16px;border:1px solid #b66aff88;border-radius:30px;background:#8b35d622;color:#e7ceff;font:800 9px 'Courier New',monospace;letter-spacing:1.3px;box-shadow:0 0 20px #a34dff20;transition:background .25s,box-shadow .25s}
+.universe-links-details>summary:hover .universe-links-action{background:#8b35d644;box-shadow:0 0 24px #a34dff44}
+.universe-links-plus{display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid #c49aff88;border-radius:50%;font-size:16px;line-height:1;transition:transform .35s}
+.universe-links-details[open] .universe-links-plus{transform:rotate(45deg)}
+.universe-links-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 18px 19px;animation:universe-panel-in .35s ease both}
+@keyframes universe-panel-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.universe-world-card{--world-accent:#b98aff;position:relative;isolation:isolate;min-height:250px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:11px;overflow:hidden;padding:19px;border:1px solid color-mix(in srgb,var(--world-accent),transparent 55%);border-radius:13px;background:linear-gradient(145deg,#171020,#090a10 72%);color:#fff;text-decoration:none;box-shadow:0 16px 38px #0006;transition:transform .3s,border-color .3s,box-shadow .3s}
+.universe-world-card:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 82% 14%,color-mix(in srgb,var(--world-accent),transparent 75%),transparent 48%),linear-gradient(145deg,transparent 35%,#0008);opacity:.9}
+.universe-world-card:after{content:"";position:absolute;z-index:-1;right:-35px;top:40px;width:145px;height:145px;border:1px solid color-mix(in srgb,var(--world-accent),transparent 55%);border-radius:50%;box-shadow:0 0 35px color-mix(in srgb,var(--world-accent),transparent 75%),inset 0 0 35px color-mix(in srgb,var(--world-accent),transparent 88%);opacity:.65}
+.universe-world-card:hover{transform:translateY(-5px);border-color:var(--world-accent);box-shadow:0 22px 48px #0009,0 0 25px color-mix(in srgb,var(--world-accent),transparent 84%)}
+.world-youpuro{--world-accent:#b88aff}
+.world-flexing{--world-accent:#c7ff65;background:linear-gradient(145deg,#14200d,#090c09 72%)}
+.world-gueneponense{--world-accent:#e6bd72;background:linear-gradient(145deg,#21190d,#0b0a08 72%)}
+.world-index{font:700 9px 'Courier New',monospace;letter-spacing:1.5px;color:var(--world-accent)}
+.world-symbol{position:absolute;right:19px;top:47px;display:grid;place-items:center;width:65px;height:65px;border:1px solid color-mix(in srgb,var(--world-accent),transparent 28%);border-radius:50%;color:var(--world-accent);font:900 24px 'Arial Narrow',sans-serif;letter-spacing:-2px;text-shadow:0 0 18px var(--world-accent);box-shadow:0 0 28px color-mix(in srgb,var(--world-accent),transparent 84%),inset 0 0 20px color-mix(in srgb,var(--world-accent),transparent 90%)}
+.world-name{font-size:clamp(18px,2vw,23px);font-weight:950;letter-spacing:.045em}
+.world-description{max-width:330px;color:#b7b8c3;font-size:11px;line-height:1.65}
+.world-enter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:5px;padding-top:11px;border-top:1px solid #ffffff20;color:var(--world-accent);font:800 9px 'Courier New',monospace;letter-spacing:1.2px}
+.world-enter b{font-size:16px;transition:transform .25s}
+.universe-world-card:hover .world-enter b{transform:translate(3px,-3px)}
+@media(max-width:760px){.universe-portal-links{margin:22px auto;padding:0 15px}.universe-links-details>summary{padding:22px 13px}.universe-links-panel{grid-template-columns:1fr;padding:0 12px 13px;gap:11px}.universe-world-card{min-height:205px;padding:17px}.world-symbol{top:32px;width:58px;height:58px;font-size:22px}.world-name{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.universe-world-card,.world-enter b,.universe-links-plus{transition:none}.universe-links-panel{animation:none}}
