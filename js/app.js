@@ -209,6 +209,13 @@
       card.inert = !visible;
       card.tabIndex = visible ? 0 : -1;
     });
+    focusFront3DGallery();
+  }
+
+  function focusFront3DGallery() {
+    if (!gallery3dRing || !gallery3dRing.contains(document.activeElement)) return;
+    const front = gallery3dRing.querySelector(".gallery3d-card.is-front");
+    front?.focus({ preventScroll: true });
   }
 
   function move3DGallery(direction) {
