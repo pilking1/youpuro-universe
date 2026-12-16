@@ -860,3 +860,12 @@ body > footer { flex-shrink:0; }
   background: #24212c;
   color: #fff;
 }
+
+
+/* Las tarjetas permanecen en el DOM para que el cambio de posición se anime. */
+.home-3d-card.is-hidden {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%,-47%) translateZ(-90px) scale(.35);
+}

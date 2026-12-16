@@ -9,6 +9,7 @@
   const preview = document.getElementById('gallery-preview');
 
   let cards = [];
+  let rendered = [];
   let current = 0;
   let autoTimer = null;
   let pointerStartX = null;
@@ -16,27 +17,45 @@
   let suppressClick = false;
 
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
 
   function scheduleAutoAdvance() {
     clearTimeout(autoTimer);
     if (cards.length < 2 || document.hidden) return;
-    autoTimer = setTimeout(() => {
-      move(1);
-    }, 3000);
+    autoTimer = setTimeout(() => move(1), 3000);
   }
 
   function collect() {
-    cards = Array.from(preview.querySelectorAll('.wallpaper-card'))
+    const nextCards = Array.from(preview.querySelectorAll('.wallpaper-card'))
       .filter(card => card.querySelector('.artwork img'));
+    const changed = nextCards.length !== cards.length ||
+      nextCards.some((card, index) => card !== cards[index]);
+    cards = nextCards;
     current = cards.length ? current % cards.length : 0;
+    if (changed) buildCards();
     render();
     scheduleAutoAdvance();
+  }
+
+  function buildCards() {
+    rendered = cards.map(source => {
+      const image = source.querySelector('.artwork img');
+      const opener = source.querySelector('[data-open]');
+      const title = source.querySelector('.card-meta strong')?.textContent || 'Fondo YouPuro';
+      const character = source.querySelector('.card-meta small')?.textContent || 'YouPuro Universe';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'home-3d-card is-hidden';
+      button.setAttribute('aria-label', 'Ver ' + title);
+      button.dataset.open = opener?.dataset.open || '';
+      button.innerHTML = '<img alt=""><span></span>';
+      button.querySelector('img').src = image.currentSrc || image.src;
+      button.querySelector('img').alt = title;
+      button.querySelector('span').innerHTML = escapeHTML(character) + '<b>' + escapeHTML(title) + '</b>';
+      return button;
+    });
+    stage.replaceChildren(...rendered);
   }
 
   function render() {
@@ -47,33 +66,16 @@
       return;
     }
 
-    const offsets = cards.length === 1
-      ? [0]
-      : cards.length === 2
-        ? [-1, 1]
-        : cards.length === 3
-          ? [-1, 0, 1]
-          : cards.length === 4
-            ? [-2, -1, 1, 2]
-            : [-2, -1, 0, 1, 2];
-
-    stage.innerHTML = offsets.map(offset => {
-      const index = (current + offset + cards.length) % cards.length;
-      const source = cards[index];
-      const image = source.querySelector('.artwork img');
-      const opener = source.querySelector('[data-open]');
-      const title = source.querySelector('.card-meta strong')?.textContent || 'Fondo YouPuro';
-      const character = source.querySelector('.card-meta small')?.textContent || 'YouPuro Universe';
-      const cls = offset === 0
-        ? 'is-center'
-        : offset < 0
-          ? 'is-left-' + Math.abs(offset)
-          : 'is-right-' + offset;
-
-      return `<button type='button' class='home-3d-card ${cls}' data-open='${escapeHTML(opener?.dataset.open || '')}' aria-label='Ver ${escapeHTML(title)}'>` +
-        `<img src='${escapeHTML(image.currentSrc || image.src)}' alt='${escapeHTML(title)}' loading='lazy' decoding='async'>` +
-        `<span>${escapeHTML(character)}<b>${escapeHTML(title)}</b></span></button>`;
-    }).join('');
+    rendered.forEach((button, index) => {
+      let offset = (index - current + cards.length) % cards.length;
+      if (offset > cards.length / 2) offset -= cards.length;
+      const visible = Math.abs(offset) <= 2;
+      const cls = !visible ? 'is-hidden' : offset === 0 ? 'is-center' :
+        offset < 0 ? 'is-left-' + Math.abs(offset) : 'is-right-' + offset;
+      button.className = 'home-3d-card ' + cls;
+      button.tabIndex = visible ? 0 : -1;
+      button.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
 
     count.textContent = cards.length + (cards.length === 1 ? ' imagen' : ' imágenes');
     position.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
@@ -104,14 +106,11 @@
     const deltaY = event.clientY - pointerStartY;
     pointerStartX = null;
     pointerStartY = null;
-
     if (Math.abs(deltaX) > 38 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
       suppressClick = true;
       move(deltaX < 0 ? 1 : -1);
       setTimeout(() => { suppressClick = false; }, 350);
-    } else {
-      scheduleAutoAdvance();
-    }
+    } else scheduleAutoAdvance();
   }, { passive: true });
 
   stage.addEventListener('pointercancel', () => {
