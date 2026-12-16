@@ -9,12 +9,6 @@
   const dialog = $("#wallpaper-dialog");
   const searchPanel = $("#search-panel");
   const searchInput = $("#search-input");
-  const gallery3dRing = $("#gallery3d-ring");
-  const gallery3dStage = $("#gallery3d-stage");
-  let gallery3dItems = [];
-  let gallery3dIndex = 0;
-  let gallery3dPointerStart = null;
-  let gallery3dSuppressClick = false;
 
   let catalog = validCatalog(window.FALLBACK_CATALOG) || { version: 1, characters: [], wallpapers: [] };
   const initialParams = new URLSearchParams(location.search);
@@ -165,76 +159,6 @@
       (favoriteItems.length === 1 ? " guardado" : " guardados");
     $("#favorites-empty").classList.toggle("hidden", favoriteItems.length > 0);
     renderFilters();
-  }
-
-  function render3DGallery() {
-    if (!gallery3dRing) return;
-    const pool = catalog.wallpapers.filter(item => item.image);
-    if (!pool.length) {
-      $("#gallery3d-empty")?.classList.remove("hidden");
-      $("#gallery3d-count").textContent = "0 fondos";
-      gallery3dRing.innerHTML = "";
-      return;
-    }
-
-    const shuffled = [...pool];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    gallery3dItems = shuffled.slice(0, Math.min(9, shuffled.length));
-    gallery3dIndex = 0;
-    $("#gallery3d-empty")?.classList.add("hidden");
-    $("#gallery3d-count").textContent = pool.length + (pool.length === 1 ? " fondo disponible" : " fondos disponibles");
-
-    const angle = 360 / gallery3dItems.length;
-    gallery3dRing.innerHTML = gallery3dItems.map((item, index) =>
-      '<button class="gallery3d-card" type="button" data-open="' + esc(item.id) +
-      '" aria-label="Abrir ' + esc(item.title) + '" style="--card-angle:' + (index * angle) + 'deg">' +
-      '<img src="' + esc(item.thumbnail || item.image) + '" alt="' + esc(item.title) +
-      '" loading="eager" decoding="async">' +
-      '<span class="gallery3d-card-shade"></span><span class="gallery3d-card-info"><strong>' +
-      esc(item.title) + '</strong><small>' + esc(characterName(item.character)) +
-      '</small></span></button>'
-    ).join("");
-    update3DGallery();
-  }
-
-  function update3DGallery() {
-    if (!gallery3dRing || !gallery3dItems.length) return;
-    const count = gallery3dItems.length;
-    const angle = 360 / count;
-    gallery3dRing.style.transform = "rotateY(" + (-gallery3dIndex * angle) + "deg)";
-    gallery3dRing.querySelectorAll(".gallery3d-card").forEach((card, index) => {
-      const rawDistance = Math.abs(index - gallery3dIndex);
-      const distance = Math.min(rawDistance, count - rawDistance);
-      const visible = distance <= Math.min(2, Math.floor((count - 1) / 2));
-      const front = index === gallery3dIndex;
-      card.classList.toggle("is-front", front);
-      card.setAttribute("aria-hidden", String(!visible));
-      card.inert = !visible;
-      card.tabIndex = visible ? 0 : -1;
-    });
-    focusFront3DGallery();
-  }
-
-  function focusFront3DGallery() {
-    if (!gallery3dRing || !gallery3dRing.contains(document.activeElement)) return;
-    const front = gallery3dRing.querySelector(".gallery3d-card.is-front");
-    front?.focus({ preventScroll: true });
-  }
-
-  function move3DGallery(direction) {
-    if (!gallery3dItems.length) return;
-    gallery3dIndex = (gallery3dIndex + direction + gallery3dItems.length) % gallery3dItems.length;
-    update3DGallery();
-  }
-
-  function randomize3DGallery() {
-    if (gallery3dItems.length > 1) {
-      gallery3dIndex = Math.floor(Math.random() * gallery3dItems.length);
-      update3DGallery();
-    }
   }
 
   // Visualizador Coverflow adaptado del proyecto Cine neón a los fondos del catálogo.
@@ -782,55 +706,6 @@
     query = event.target.value;
     render();
   });
-
-  $("#gallery3d-prev")?.addEventListener("click", () => move3DGallery(-1));
-  $("#gallery3d-next")?.addEventListener("click", () => move3DGallery(1));
-  $("#gallery3d-random")?.addEventListener("click", randomize3DGallery);
-  if (gallery3dStage) {
-    gallery3dStage.addEventListener("pointerdown", event => {
-      if (event.button > 0 || event.target.closest(".gallery3d-controls")) return;
-      gallery3dPointerStart = {
-        id: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        dragging: false
-      };
-    });
-    gallery3dStage.addEventListener("pointermove", event => {
-      if (!gallery3dPointerStart || event.pointerId !== gallery3dPointerStart.id) return;
-      const dx = event.clientX - gallery3dPointerStart.x;
-      const dy = event.clientY - gallery3dPointerStart.y;
-      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (!gallery3dPointerStart.dragging) {
-          gallery3dPointerStart.dragging = true;
-          try { gallery3dStage.setPointerCapture(event.pointerId); } catch {}
-        }
-        event.preventDefault();
-      }
-    });
-    const finish3DPointer = event => {
-      if (!gallery3dPointerStart || event.pointerId !== gallery3dPointerStart.id) return;
-      const drag = gallery3dPointerStart;
-      gallery3dPointerStart = null;
-      if (drag.dragging) {
-        const delta = event.clientX - drag.x;
-        if (Math.abs(delta) > 35) move3DGallery(delta < 0 ? 1 : -1);
-        gallery3dSuppressClick = true;
-        window.setTimeout(() => { gallery3dSuppressClick = false; }, 500);
-      }
-    };
-    gallery3dStage.addEventListener("pointerup", finish3DPointer);
-    gallery3dStage.addEventListener("pointercancel", () => {
-      gallery3dPointerStart = null;
-    });
-    gallery3dStage.addEventListener("lostpointercapture", () => {
-      gallery3dPointerStart = null;
-    });
-    gallery3dStage.addEventListener("keydown", event => {
-      if (event.key === "ArrowRight") { event.preventDefault(); move3DGallery(1); }
-      else if (event.key === "ArrowLeft") { event.preventDefault(); move3DGallery(-1); }
-    });
-  }
 
   $("#close-dialog").addEventListener("click", closeDialog);
   $("#dialog-favorite").addEventListener("click", () => {
