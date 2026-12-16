@@ -970,3 +970,23 @@ body > footer { flex-shrink:0; }
     100% { transform:translate(calc(-50% - 120px),-47%) rotateY(42deg) scale(.68); opacity:.52; }
   }
 }
+
+
+/* Categorías en una única barra horizontal, también en pantallas grandes. */
+#explorar .filters {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding: 3px 2px 16px;
+}
+#explorar .filters::-webkit-scrollbar { display: none; }
+#explorar .filter { flex: 0 0 auto; }
+.image-unavailable {
+  background: linear-gradient(145deg, #292331, #11141a);
+}
+.image-unavailable small { color: #c4bdcf; }
