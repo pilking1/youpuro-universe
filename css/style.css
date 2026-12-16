@@ -1162,6 +1162,10 @@ body > footer { flex-shrink:0; }
 }
 .gallery-hub-3d .home-3d-card-inner.is-revealed{
   transform:rotateY(360deg);
+  animation:none!important;
+}
+.gallery-hub-3d .home-3d-card-inner.is-turning{
+  animation:home3d-card-turn 1.18s cubic-bezier(.45,.05,.2,1) both!important;
 }
 .gallery-hub-3d .home-3d-card-front{
   backface-visibility:hidden!important;
