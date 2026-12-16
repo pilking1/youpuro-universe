@@ -184,3 +184,8 @@
 .hero-universe-details>.universe-links-panel{position:absolute;top:calc(100% + 13px);left:0;width:min(900px,calc(100vw - 36px));padding:15px;border:1px solid #a855f766;border-radius:16px;background:linear-gradient(145deg,#100b1dF5,#080910F7);box-shadow:0 22px 65px #000c,0 0 35px #9b4dff22;backdrop-filter:blur(18px);z-index:50}
 .hero-universe-details .universe-world-card{min-height:210px}
 @media(max-width:700px){.hero-universe-details{width:100%}.hero-universe-details>summary{justify-content:center;width:100%;box-sizing:border-box}.hero-universe-details>.universe-links-panel{position:relative;top:auto;left:auto;width:100%;box-sizing:border-box;margin-top:12px;grid-template-columns:1fr;padding:11px}.hero-universe-details .universe-world-card{min-height:180px}}
+
+/* Ajuste de escala del acceso desplegable del hero. */
+.hero-universe-details>summary.hero-explore-trigger{padding:10px 15px;font-size:10px;gap:8px;border-radius:7px;min-height:0;line-height:1.2}
+.hero-universe-details .hero-explore-trigger .button-icon{font-size:12px}
+@media(max-width:700px){.hero-universe-details{width:auto;max-width:100%}.hero-universe-details>summary.hero-explore-trigger{width:auto;display:inline-flex;padding:10px 14px;font-size:9px;gap:7px}}
