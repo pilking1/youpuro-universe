@@ -16,6 +16,15 @@
   let query = initialParams.get("q") || "";
   let selected = null;
 
+  function shuffleCatalog() {
+    const shuffled = [...catalog.wallpapers];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    }
+    catalog = { ...catalog, wallpapers: shuffled };
+  }
+
   function readFavorites() {
     try {
       const stored = JSON.parse(localStorage.getItem("yu-favorites") || "[]");
@@ -102,7 +111,7 @@
   function renderFilters() {
     filters.innerHTML =
       '<button class="filter ' + (activeFilter === "all" ? "active" : "") +
-      '" data-filter="all" aria-pressed="' + (activeFilter === "all") + '">Todos</button>' +
+      '" data-filter="all" aria-pressed="' + (activeFilter === "all") + '">Todo</button>' +
       catalog.characters.map(character =>
         '<button class="filter ' + (activeFilter === character.id ? "active" : "") +
         '" data-filter="' + esc(character.id) + '" aria-pressed="' +
@@ -267,6 +276,7 @@
     const button = event.target.closest("[data-filter]");
     if (!button) return;
     activeFilter = button.dataset.filter;
+    shuffleCatalog();
     render();
     filters.querySelector('[data-filter="' + CSS.escape(activeFilter) + '"]')?.focus({ preventScroll: true });
   });
@@ -368,6 +378,7 @@
     } catch {
       console.info("Usando catálogo de respaldo.");
     }
+    shuffleCatalog();
     render();
   }
 
