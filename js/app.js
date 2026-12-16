@@ -362,6 +362,12 @@
   mainMenu.addEventListener("click", event => {
     if (event.target.closest("a")) setMenuOpen(false);
   });
+  // Cerrar el menú al tocar cualquier zona fuera del panel y del botón.
+  document.addEventListener("click", event => {
+    if (menuToggle.getAttribute("aria-expanded") !== "true") return;
+    if (mainMenu.contains(event.target) || menuToggle.contains(event.target)) return;
+    setMenuOpen(false);
+  });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") setMenuOpen(false);
   });
