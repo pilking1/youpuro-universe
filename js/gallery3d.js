@@ -129,8 +129,6 @@
     const item = items[index];
     if (item?.id) {
       document.dispatchEvent(new CustomEvent("yu:open-wallpaper", { detail: { id:item.id } }));
-      const fallback = document.querySelector('[data-open="' + CSS.escape(item.id) + '"]');
-      if (fallback) fallback.click();
     }
   });
 
