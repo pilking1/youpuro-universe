@@ -737,6 +737,25 @@
     openWallpaper(target.dataset.open);
   });
 
+  const menuToggle = $("#menu-toggle");
+  const mainMenu = $("#menu-principal");
+  function setMenuOpen(open) {
+    mainMenu.classList.toggle("is-open", open);
+    mainMenu.setAttribute("aria-hidden", String(!open));
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    menuToggle.textContent = open ? "×" : "☰";
+  }
+  menuToggle.addEventListener("click", () => {
+    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+  mainMenu.addEventListener("click", event => {
+    if (event.target.closest("a")) setMenuOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+
   $("#search-toggle").addEventListener("click", () => {
     const opening = searchPanel.classList.contains("hidden");
     searchPanel.classList.toggle("hidden", !opening);
