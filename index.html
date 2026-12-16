@@ -113,25 +113,20 @@
               </details></div>
       </details>
     </nav>
-    <section class="section gallery3d-section" id="galeria-3d">
-      <div class="section-heading">
-        <div><p class="eyebrow">EXPERIENCIA INMERSIVA</p><h2>Galería 3D</h2></div>
-        <span class="count" id="gallery3d-count">Explora en profundidad</span>
+    <section class="section gallery-hub" id="galerias">
+      <div class="gallery-hub-panel gallery-hub-3d">
+        <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA INMERSIVA</p><h2>Galerías 3D</h2></div><span class="count" id="gallery3d-count">Explora en profundidad</span></div>
+        <p class="gallery3d-intro">Explora los fondos en una dimensión diferente.</p>
+        <div class="gallery3d-stage" id="gallery3d-stage" aria-label="Carrusel tridimensional de fondos. Desliza para girar."><div class="gallery3d-space"><div class="gallery3d-ring" id="gallery3d-ring"></div></div><div class="gallery3d-floor"></div></div>
+        <div class="gallery3d-controls"><button class="secondary-button gallery3d-arrow" id="gallery3d-prev" aria-label="Fondo anterior">←</button><button class="primary-button" id="gallery3d-random">✦ SORPRÉNDEME</button><button class="secondary-button gallery3d-arrow" id="gallery3d-next" aria-label="Fondo siguiente">→</button></div>
+        <p class="gallery3d-hint">Desliza o toca una tarjeta para verla en grande.</p><p class="muted hidden" id="gallery3d-empty">La galería se está preparando.</p>
+        <a class="gallery-more-link" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="gallery3d-intro">Entra en la colección, gira alrededor de los fondos y elige tu próxima realidad.</p>
-      <div class="gallery3d-stage" id="gallery3d-stage" aria-label="Carrusel tridimensional de fondos. Desliza para girar.">
-        <div class="gallery3d-space">
-          <div class="gallery3d-ring" id="gallery3d-ring"></div>
-        </div>
-        <div class="gallery3d-floor"></div>
+      <div class="gallery-hub-panel gallery-hub-images">
+        <div class="section-heading"><div><p class="eyebrow">COLECCIÓN VISUAL</p><h2>Galería de imágenes</h2></div><span class="count" id="home-gallery-count">Fondos destacados</span></div>
+        <div class="gallery home-gallery-preview" id="gallery-preview"></div>
+        <a class="gallery-more-link" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="gallery3d-controls">
-        <button class="secondary-button gallery3d-arrow" id="gallery3d-prev" aria-label="Fondo anterior">←</button>
-        <button class="primary-button" id="gallery3d-random">✦ SORPRÉNDEME</button>
-        <button class="secondary-button gallery3d-arrow" id="gallery3d-next" aria-label="Fondo siguiente">→</button>
-      </div>
-      <p class="gallery3d-hint">También puedes deslizar con el dedo o tocar una tarjeta para verla en grande.</p>
-      <p class="muted hidden" id="gallery3d-empty">La galería se está preparando. Vuelve a intentarlo en unos segundos.</p>
     </section>
     <section class="section coverflow-section" id="visualizador-coverflow">
       <div class="section-heading">
@@ -162,7 +157,7 @@
       <label class="sr-only" for="search-input">Buscar fondos</label>
       <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
     </section>
-    <section class="section" id="explorar">
+    <section class="section home-library-fallback" id="explorar">
       <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count" aria-live="polite">0 fondos</span></div>
       <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todos</button></nav>
       <div class="gallery" id="gallery"></div>
