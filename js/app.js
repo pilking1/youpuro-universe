@@ -162,11 +162,24 @@
 
     const availableIds = new Set(catalog.wallpapers.map(item => item.id));
     favorites = new Set([...favorites].filter(id => availableIds.has(id)));
-    const favoriteItems = catalog.wallpapers.filter(item => favorites.has(item.id));
-    favoritesGallery.innerHTML = favoriteItems.map(card).join("");
-    $("#favorite-count").textContent = favoriteItems.length +
-      (favoriteItems.length === 1 ? " guardado" : " guardados");
-    $("#favorites-empty").classList.toggle("hidden", favoriteItems.length > 0);
+
+    // La galería principal y la biblioteca no contienen el panel de Favoritos.
+    // Actualizarlo solo cuando sus elementos existen evita detener render()
+    // antes de dibujar las pestañas de personajes.
+    if (favoritesGallery) {
+      const favoriteItems = catalog.wallpapers.filter(item => favorites.has(item.id));
+      favoritesGallery.innerHTML = favoriteItems.map(card).join("");
+      const favoriteCount = $("#favorite-count");
+      const favoritesEmpty = $("#favorites-empty");
+      if (favoriteCount) {
+        favoriteCount.textContent = favoriteItems.length +
+          (favoriteItems.length === 1 ? " guardado" : " guardados");
+      }
+      if (favoritesEmpty) {
+        favoritesEmpty.classList.toggle("hidden", favoriteItems.length > 0);
+      }
+    }
+
     renderFilters();
   }
 
