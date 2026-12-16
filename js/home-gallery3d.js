@@ -26,13 +26,13 @@
     const inner = rendered[current]?.querySelector('.home-3d-card-inner');
     if (!inner) return;
     inner.classList.remove('is-revealed', 'is-turning');
+    revealedCards.add(current);
     void inner.offsetWidth;
     inner.classList.add('is-turning');
     turnTimer = setTimeout(() => {
       inner.classList.remove('is-turning');
       inner.classList.add('is-revealed');
-      revealedCards.add(current);
-    }, 1250);
+    }, 1180);
   }
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
