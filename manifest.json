@@ -17,15 +17,15 @@
   ],
   "icons": [
     {
-      "src": "/assets/icons/youpuro-universe-icon-512-2.png",
+      "src": "https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/icons/icon.svg",
+      "src": "https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ],
