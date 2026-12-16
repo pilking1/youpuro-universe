@@ -778,7 +778,8 @@
       const response = await fetch(CATALOG_URL, { cache: "no-store" });
       if (response.ok) {
         const remoteCatalog = validCatalog(await response.json());
-        if (remoteCatalog) catalog = remoteCatalog;
+        // No reemplazar el respaldo completo por una respuesta vacía o incompleta.
+        if (remoteCatalog && remoteCatalog.wallpapers.length > 0) catalog = remoteCatalog;
       }
     } catch {
       console.info("Usando catálogo de respaldo.");
