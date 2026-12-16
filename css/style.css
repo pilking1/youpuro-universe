@@ -506,14 +506,14 @@
 
 
 /* Espacio de trabajo de escritorio: dos experiencias 3D a la izquierda y biblioteca a la derecha. */
-@media (min-width: 1100px) {
+@media (min-width: 901px) {
   body { padding-bottom: 0; }
   .search-panel:not(.hidden) { position: fixed; top: 88px; right: clamp(22px, 3vw, 48px); z-index: 12; width: min(420px, 42vw); padding: 14px; border: 1px solid #7542a5; border-radius: 12px; background: #101219f5; box-shadow: 0 18px 50px #000b; }
   .search-panel:not(.hidden) input { width: 100%; }
 
   main {
     display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(390px, .96fr);
+    grid-template-columns: minmax(0, 1.04fr) minmax(340px, .96fr);
     grid-template-areas:
       "hero hero"
       "gallery3d explore"
@@ -619,7 +619,7 @@
   .gallery3d-section, .coverflow-section { padding-inline: clamp(34px, 3vw, 54px); }
 }
 
-@media (min-width: 1100px) and (max-height: 760px) {
+@media (min-width: 901px) and (max-height: 760px) {
   #explorar { max-height: calc(100vh - 96px); }
   .gallery3d-stage { height: 290px; }
   .coverflow-stage { height: 330px; }
