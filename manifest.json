@@ -14,6 +14,12 @@
   "categories": ["entertainment", "photography"],
   "icons": [
     {
+      "src": "/assets/icons/youpuro-universe-icon-512-2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/assets/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
