@@ -9,7 +9,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function collect(){
 const next=Array.from(gallery.querySelectorAll('.wallpaper-card')).map(card=>{const im=card.querySelector('.artwork img');if(!im)return null;return{id:card.dataset.id||'',src:im.currentSrc||im.src,fullSrc:im.dataset.fullSrc||im.src,alt:im.alt||'Fondo YouPuro',title:card.querySelector('.card-meta strong')?.textContent||'Fondo YouPuro',character:card.querySelector('.card-meta small')?.textContent||'YouPuro Universe'};}).filter(Boolean);
 if(next.map(x=>x.id+'|'+x.src).join('||')===items.map(x=>x.id+'|'+x.src).join('||'))return;
-items=next;active=Math.min(active,Math.max(0,items.length-1));build();render();
+// Mezcla aleatoria independiente para el visualizador cilindrico.
+for(let i=next.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[next[i],next[j]]=[next[j],next[i]];}
+items=next;active=items.length?Math.floor(Math.random()*items.length):0;build();render();
 }
 function build(){
 stage.replaceChildren();if(!items.length)return;
