@@ -790,3 +790,49 @@ body > footer { flex-shrink:0; }
       "favorites seo" !important;
   }
 }
+
+/* Galería 3D de portada: carrusel manual, sin autoplay. */
+.gallery-hub { display:grid!important; grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr)!important; align-items:stretch; gap:clamp(14px,1.8vw,26px); }
+.gallery-hub-panel { min-width:0; }
+.home-gallery-preview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(6px,.8vw,11px); align-content:start; }
+.home-gallery-preview .card-meta { gap:4px; }
+.home-gallery-preview .card-meta strong { font-size:clamp(9px,.8vw,12px); }
+.gallery-hub-3d { min-height:100%; }
+.home-3d-stage { position:relative; flex:1; min-height:310px; height:clamp(310px,30vw,410px); overflow:hidden; perspective:1100px; perspective-origin:50% 46%; isolation:isolate; touch-action:pan-y; }
+.home-3d-card { position:absolute; left:50%; top:47%; width:clamp(128px,14vw,190px); height:clamp(205px,22vw,285px); padding:0; border:1px solid #c69aff88; border-radius:13px; overflow:hidden; background:#11101a; box-shadow:0 18px 45px #000b,0 0 24px #a34dff30; cursor:pointer; transform-style:preserve-3d; transition:transform .38s ease,opacity .38s ease,filter .38s ease; backface-visibility:hidden; }
+.home-3d-card img { display:block;width:100%;height:100%;object-fit:cover; }
+.home-3d-card>span { position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:4px;padding:22px 10px 11px;text-align:left;color:#ddd4ed;font-size:9px;background:linear-gradient(transparent,#08070df2); }
+.home-3d-card>span b { color:#fff;font-size:12px; }
+.home-3d-card.is-center { z-index:5;transform:translate(-50%,-47%) translateZ(75px) scale(1.04);opacity:1; }
+.home-3d-card.is-left-1 { z-index:4;transform:translate(calc(-50% - 83px),-47%) rotateY(28deg) scale(.88);opacity:.88; }
+.home-3d-card.is-right-1 { z-index:4;transform:translate(calc(-50% + 83px),-47%) rotateY(-28deg) scale(.88);opacity:.88; }
+.home-3d-card.is-left-2 { z-index:2;transform:translate(calc(-50% - 145px),-47%) rotateY(42deg) scale(.72);opacity:.52;filter:brightness(.65); }
+.home-3d-card.is-right-2 { z-index:2;transform:translate(calc(-50% + 145px),-47%) rotateY(-42deg) scale(.72);opacity:.52;filter:brightness(.65); }
+.home-3d-card:focus-visible,.home-3d-controls button:focus-visible { outline:3px solid var(--green);outline-offset:4px; }
+.home-3d-controls { display:flex;align-items:center;justify-content:center;gap:22px;margin-top:8px; }
+.home-3d-controls button { width:40px;height:40px;border:1px solid #a76aff88;border-radius:50%;background:#21152f;color:#fff;font-size:25px;line-height:1;cursor:pointer; }
+.home-3d-controls button:hover { background:#49266b;color:var(--green); }
+.home-3d-controls span { min-width:68px;text-align:center;color:#c6b4df;font:700 10px 'Courier New',monospace;letter-spacing:1px; }
+.home-3d-hint { margin:12px 0 0;color:#9da2b0;font-size:10px;line-height:1.5;text-align:center; }
+.home-3d-empty { display:grid;place-items:center;height:100%;min-height:260px;color:#aeb4c2;font-size:12px; }
+@media(max-width:900px) {
+  .gallery-hub { grid-template-columns:minmax(0,1fr)!important; }
+  .home-3d-stage { height:340px; }
+  .home-3d-card { width:155px;height:240px; }
+  .home-3d-card.is-left-1 { transform:translate(calc(-50% - 78px),-47%) rotateY(28deg) scale(.86); }
+  .home-3d-card.is-right-1 { transform:translate(calc(-50% + 78px),-47%) rotateY(-28deg) scale(.86); }
+  .home-3d-card.is-left-2 { transform:translate(calc(-50% - 135px),-47%) rotateY(42deg) scale(.7); }
+  .home-3d-card.is-right-2 { transform:translate(calc(-50% + 135px),-47%) rotateY(-42deg) scale(.7); }
+}
+@media(max-width:600px) {
+  .gallery-hub { padding-inline:14px!important; }
+  .gallery-hub-panel { padding:15px 12px; }
+  .home-gallery-preview { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  .home-3d-stage { height:320px;min-height:300px; }
+  .home-3d-card { width:148px;height:225px; }
+  .home-3d-card.is-left-1 { transform:translate(calc(-50% - 72px),-47%) rotateY(28deg) scale(.84); }
+  .home-3d-card.is-right-1 { transform:translate(calc(-50% + 72px),-47%) rotateY(-28deg) scale(.84); }
+  .home-3d-card.is-left-2 { transform:translate(calc(-50% - 120px),-47%) rotateY(42deg) scale(.68); }
+  .home-3d-card.is-right-2 { transform:translate(calc(-50% + 120px),-47%) rotateY(-42deg) scale(.68); }
+}
+@media(prefers-reduced-motion:reduce) { .home-3d-card,.home-3d-controls button { transition:none!important; } }
