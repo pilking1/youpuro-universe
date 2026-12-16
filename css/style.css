@@ -836,3 +836,27 @@ body > footer { flex-shrink:0; }
   .home-3d-card.is-right-2 { transform:translate(calc(-50% + 120px),-47%) rotateY(-42deg) scale(.68); }
 }
 @media(prefers-reduced-motion:reduce) { .home-3d-card,.home-3d-controls button { transition:none!important; } }
+
+/* Optimización visual del carrusel 3D: profundidad sin efectos luminosos. */
+.home-3d-card {
+  border: 1px solid #34313d;
+  box-shadow: 0 8px 18px #0008;
+}
+.home-3d-card.is-center,
+.home-3d-card.is-left-1,
+.home-3d-card.is-right-1,
+.home-3d-card.is-left-2,
+.home-3d-card.is-right-2 {
+  filter: none;
+}
+.home-3d-card > span {
+  background: linear-gradient(transparent, #08070de8);
+}
+.home-3d-controls button {
+  border-color: #393542;
+  background: #15141b;
+}
+.home-3d-controls button:hover {
+  background: #24212c;
+  color: #fff;
+}
