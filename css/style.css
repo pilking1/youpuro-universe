@@ -353,61 +353,50 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 901px) {
   main {
-    grid-template-columns: minmax(0, 1.05fr) minmax(480px, .95fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "hero hero"
-      "gallery3d explore"
-      "coverflow explore"
+      "gallery3d coverflow"
+      "explore explore"
+      "favorites seo";
+    align-items: start;
+    column-gap: 0;
+  }
+  .hero { grid-area: hero; min-height: clamp(320px, 38vh, 390px); padding-block: 42px 54px; }
+  .hero h1 { font-size: clamp(58px, 5.4vw, 82px); }
+  .gallery3d-section { grid-area: gallery3d; border-right: 1px solid #ffffff18; }
+  .coverflow-section { grid-area: coverflow; border-right: 0; }
+  #explorar { grid-area: explore; border-top: 1px solid #ffffff12; }
+  .favorites-section { grid-area: favorites; border-top: 1px solid #ffffff12; }
+  .seo-character-links { grid-area: seo; border-top: 1px solid #ffffff12; }
+  .gallery3d-stage { height: clamp(290px, 25vw, 360px); }
+  .coverflow-shell { margin-top: 12px; }
+  .coverflow-stage { --cf-w: clamp(190px, 17vw, 250px); height: var(--cf-stage-h, calc(var(--cf-w) * .625 + 235px)); }
+  #explorar .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .favorites-section .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seo-character-links ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hero hero"
+      "gallery3d coverflow"
+      "explore explore"
       "favorites seo";
   }
-  .hero { grid-area: hero; }
-  #galeria-3d { grid-area: gallery3d; }
-  #visualizador-coverflow { grid-area: coverflow; }
-  #explorar {
-    grid-area: explore;
-    position: sticky;
-    top: calc(var(--topbar-h) + 12px);
-    align-self: start;
-    width: 100%;
-    max-height: calc(100dvh - var(--topbar-h) - 28px);
-    overflow-y: auto;
-    overscroll-behavior: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #7542a5 #11131a;
-    border-left: 1px solid #ffffff18;
-    border-bottom: 1px solid #ffffff12;
-    padding: 26px clamp(20px, 2vw, 32px);
-    background: linear-gradient(180deg, #0c0d13 0%, #090a0f 100%);
-  }
-  #explorar .section-heading {
-    margin-bottom: 14px;
-  }
-  #explorar .filters {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 8px 0 14px;
-    background: #0c0d13;
-  }
-  #explorar .gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-  #explorar .artwork { aspect-ratio: 3 / 4; }
+  .hero { min-height: clamp(330px, 37vh, 400px); }
+  .gallery3d-stage { --g3d-w: clamp(155px, 11vw, 190px); --gallery-depth: calc(var(--g3d-w) * 1.55); height: clamp(310px, 23vw, 370px); }
+  .coverflow-stage { --cf-w: clamp(210px, 15vw, 270px); height: var(--cf-stage-h, calc(var(--cf-w) * .625 + 245px)); }
+  #explorar .gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  #explorar .artwork { aspect-ratio: 4 / 5; }
   #explorar .card-meta { padding-top: 8px; }
   #explorar .card-meta strong { font-size: 11px; }
   #explorar .card-meta small { font-size: 9px; }
-
-  .gallery3d-section,
-  .coverflow-section {
-    padding-inline: clamp(24px, 2.6vw, 40px);
-  }
-  .favorites-section { grid-area: favorites; }
-  .seo-character-links { grid-area: seo; }
+  .favorites-section .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 @media (min-width: 901px) and (max-width: 1199px) {
@@ -416,24 +405,10 @@
   .desktop-nav a { font-size: 8px; }
   .hero-copy-block { width: 55%; }
   .portal-scene { right: -2%; opacity: .8; }
-  .gallery3d-stage {
-    --g3d-w: clamp(170px, 19vw, 210px);
-    --gallery-depth: calc(var(--g3d-w) * 1.35);
-    height: clamp(350px, 40vw, 440px);
-  }
+  .gallery3d-stage { --g3d-w: clamp(145px, 17vw, 190px); --gallery-depth: calc(var(--g3d-w) * 1.35); height: clamp(290px, 32vw, 360px); }
   .gallery3d-card { height: calc(var(--g3d-w) * 1.5); }
-  .coverflow-section { border-right: 0; }
+  #explorar .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-
-@media (min-width: 1500px) {
-  #explorar .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (min-width: 901px) and (max-height: 760px) {
-  #explorar { max-height: calc(100dvh - var(--topbar-h) - 20px); }
-  .gallery3d-stage { height: 330px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .wallpaper-card:hover { transform: none; }
 }
