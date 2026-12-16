@@ -54,5 +54,6 @@
       "form_factor": "narrow",
       "label": "Contenido de YouPuro Universe"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }
