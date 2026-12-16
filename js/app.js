@@ -14,6 +14,7 @@
   let gallery3dItems = [];
   let gallery3dIndex = 0;
   let gallery3dPointerStart = null;
+  let gallery3dSuppressClick = false;
 
   let catalog = validCatalog(window.FALLBACK_CATALOG) || { version: 1, characters: [], wallpapers: [] };
   const initialParams = new URLSearchParams(location.search);
@@ -195,12 +196,18 @@
 
   function update3DGallery() {
     if (!gallery3dRing || !gallery3dItems.length) return;
-    const angle = 360 / gallery3dItems.length;
+    const count = gallery3dItems.length;
+    const angle = 360 / count;
     gallery3dRing.style.transform = "rotateY(" + (-gallery3dIndex * angle) + "deg)";
     gallery3dRing.querySelectorAll(".gallery3d-card").forEach((card, index) => {
-      const distance = Math.abs(index - gallery3dIndex);
-      card.classList.toggle("is-front", index === gallery3dIndex);
-      card.setAttribute("aria-hidden", distance > 2 ? "true" : "false");
+      const rawDistance = Math.abs(index - gallery3dIndex);
+      const distance = Math.min(rawDistance, count - rawDistance);
+      const visible = distance <= Math.min(2, Math.floor((count - 1) / 2));
+      const front = index === gallery3dIndex;
+      card.classList.toggle("is-front", front);
+      card.setAttribute("aria-hidden", String(!visible));
+      card.inert = !visible;
+      card.tabIndex = visible ? 0 : -1;
     });
   }
 
@@ -294,12 +301,19 @@
   }
 
   function coverflowMeasure() {
-    if (!coverflowTrack || !coverflowItems.length) return;
-    const card = coverflowTrack.querySelector(".coverflow-card");
-    coverflowWidth = card?.offsetWidth || 300;
-    const height = card?.offsetHeight || 390;
+    if (!coverflowTrack || !coverflowItems.length || !coverflowStage) return;
+    const activeIndex = coverflowMod(Math.round(coverflowPos));
+    const activeId = coverflowItems[activeIndex]?.id;
+    const cards = [...coverflowTrack.querySelectorAll(".coverflow-card")];
+    const card = cards.find(item => item.dataset.coverflowId === activeId) ||
+      cards.find(item => item.offsetWidth && item.offsetHeight) || cards[0];
+    if (!card) return;
+    const width = card.offsetWidth || card.getBoundingClientRect().width || 300;
+    const height = card.offsetHeight || card.getBoundingClientRect().height || 390;
+    coverflowWidth = width;
     coverflowStage.style.setProperty("--coverflow-card-height", height + "px");
-    coverflowStage.style.height = (height + 150) + "px";
+    coverflowStage.style.setProperty("--cf-stage-h", (height + 150) + "px");
+    coverflowStage.style.height = "var(--cf-stage-h)";
   }
 
   function coverflowActivate(index) {
@@ -688,7 +702,7 @@
     if (!button) return;
     activeFilter = button.dataset.filter;
     render();
-    filters.querySelector('[data-filter="' + CSS.escape(activeFilter) + '"]')?.focus();
+    filters.querySelector('[data-filter="' + CSS.escape(activeFilter) + '"]')?.focus({ preventScroll: true });
   });
 
   document.addEventListener("click", event => {
@@ -699,7 +713,14 @@
       return;
     }
     const target = event.target.closest("[data-open]");
-    if (target) openWallpaper(target.dataset.open);
+    if (target) {
+      if (target.classList.contains("gallery3d-card") && gallery3dSuppressClick) {
+        event.preventDefault();
+        gallery3dSuppressClick = false;
+        return;
+      }
+      openWallpaper(target.dataset.open);
+    }
   });
 
   document.addEventListener("keydown", event => {
@@ -732,16 +753,43 @@
   $("#gallery3d-random")?.addEventListener("click", randomize3DGallery);
   if (gallery3dStage) {
     gallery3dStage.addEventListener("pointerdown", event => {
-      gallery3dPointerStart = event.clientX;
-    }, { passive: true });
-    gallery3dStage.addEventListener("pointerup", event => {
-      if (gallery3dPointerStart === null) return;
-      const delta = event.clientX - gallery3dPointerStart;
+      if (event.button > 0 || event.target.closest(".gallery3d-controls")) return;
+      gallery3dPointerStart = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        dragging: false
+      };
+      try { gallery3dStage.setPointerCapture(event.pointerId); } catch {}
+    });
+    gallery3dStage.addEventListener("pointermove", event => {
+      if (!gallery3dPointerStart || event.pointerId !== gallery3dPointerStart.id) return;
+      const dx = event.clientX - gallery3dPointerStart.x;
+      const dy = event.clientY - gallery3dPointerStart.y;
+      if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        gallery3dPointerStart.dragging = true;
+      }
+    });
+    const finish3DPointer = event => {
+      if (!gallery3dPointerStart || event.pointerId !== gallery3dPointerStart.id) return;
+      const drag = gallery3dPointerStart;
       gallery3dPointerStart = null;
-      if (Math.abs(delta) > 35) move3DGallery(delta < 0 ? 1 : -1);
-    }, { passive: true });
+      if (drag.dragging) {
+        const delta = event.clientX - drag.x;
+        if (Math.abs(delta) > 35) move3DGallery(delta < 0 ? 1 : -1);
+        gallery3dSuppressClick = true;
+      }
+    };
+    gallery3dStage.addEventListener("pointerup", finish3DPointer);
     gallery3dStage.addEventListener("pointercancel", () => {
       gallery3dPointerStart = null;
+    });
+    gallery3dStage.addEventListener("lostpointercapture", () => {
+      gallery3dPointerStart = null;
+    });
+    gallery3dStage.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") { event.preventDefault(); move3DGallery(1); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); move3DGallery(-1); }
     });
   }
 
