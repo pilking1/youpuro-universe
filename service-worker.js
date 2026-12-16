@@ -1,6 +1,6 @@
 // YouPuro Universe — Service Worker
 // Red primero; caché como respaldo para una experiencia rápida y tolerante a fallos.
-const CACHE_NAME = "youpuro-universe-v16";
+const CACHE_NAME = "youpuro-universe-v17";
 const NETWORK_TIMEOUT_WITH_CACHE = 4000;
 const NETWORK_TIMEOUT_WITHOUT_CACHE = 10000;
 
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "/css/style.css",
   "/js/catalog.js",
   "/js/app.js",
+  "/js/gallery-cylinder3d.js",
   "/galeria/",
   "/data/wallpapers.json",
   "/assets/icons/icon.svg"
