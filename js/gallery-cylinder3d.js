@@ -13,11 +13,12 @@ items=next;active=Math.min(active,Math.max(0,items.length-1));build();render();
 }
 function build(){
 stage.replaceChildren();if(!items.length)return;
-const card=document.createElement('button');card.type='button';card.className='cylinder-3d-card floating-3d-card';card.innerHTML='<span class="floating-3d-image-wrap"><img alt="" loading="eager" fetchpriority="high"><i aria-hidden="true"></i></span><span class="floating-3d-caption"></span>';stage.append(card);
+const card=document.createElement('button');card.type='button';card.className='cylinder-3d-card floating-3d-card';card.innerHTML='<span class="floating-3d-image-wrap"><img alt="" loading="eager" fetchpriority="high" referrerpolicy="no-referrer"><i aria-hidden="true"></i></span><span class="floating-3d-caption"></span>';stage.append(card);
 const heroImage=card.querySelector('img');
 heroImage.addEventListener('error',()=>{
  const item=items[active];
  if(item?.fullSrc && heroImage.src!==item.fullSrc){heroImage.src=item.fullSrc;return;}
+ if(!heroImage.dataset.referrerRetried){heroImage.dataset.referrerRetried='true';heroImage.referrerPolicy='no-referrer';heroImage.src=heroImage.src;return;}
  const placeholder=document.createElement('span');placeholder.className='floating-3d-fallback';placeholder.textContent='Imagen temporalmente no disponible';heroImage.replaceWith(placeholder);
 });
 card.addEventListener('click',()=>{const original=Array.from(gallery.querySelectorAll('.wallpaper-card')).find(x=>(x.dataset.id||'')===(items[active]?.id||''));if(original)original.click();});
