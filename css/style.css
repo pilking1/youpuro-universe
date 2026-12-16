@@ -508,6 +508,8 @@
 /* Espacio de trabajo de escritorio: dos experiencias 3D a la izquierda y biblioteca a la derecha. */
 @media (min-width: 1100px) {
   body { padding-bottom: 0; }
+  .search-panel:not(.hidden) { position: fixed; top: 88px; right: clamp(22px, 3vw, 48px); z-index: 12; width: min(420px, 42vw); padding: 14px; border: 1px solid #7542a5; border-radius: 12px; background: #101219f5; box-shadow: 0 18px 50px #000b; }
+  .search-panel:not(.hidden) input { width: 100%; }
 
   main {
     display: grid;
