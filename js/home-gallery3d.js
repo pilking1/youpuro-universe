@@ -7,6 +7,7 @@
   const preview = document.getElementById('gallery-preview');
   let cards = [];
   let current = 0;
+  const escapeHTML = value => String(value ?? '').replace(/[&<>\"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;' }[char]));
   function collect() {
     cards = Array.from(preview.querySelectorAll('.wallpaper-card')).filter(card => card.querySelector('.artwork img'));
     current = cards.length ? current % cards.length : 0;
@@ -28,9 +29,9 @@
       const title = source.querySelector('.card-meta strong')?.textContent || 'Fondo YouPuro';
       const character = source.querySelector('.card-meta small')?.textContent || 'YouPuro Universe';
       const cls = offset === 0 ? 'is-center' : offset < 0 ? 'is-left-' + Math.abs(offset) : 'is-right-' + offset;
-      return `<button type='button' class='home-3d-card ${cls}' data-open='${opener.dataset.open}' aria-label='Ver ${title.replace(/&/g, '&amp;').replace(/'/g, '&#39;')}'>` +
-        `<img src='${image.currentSrc || image.src}' alt='${title.replace(/'/g, '&#39;')}' loading='lazy' decoding='async'>` +
-        `<span>${character}<b>${title}</b></span></button>`;
+      return `<button type='button' class='home-3d-card ${cls}' data-open='${escapeHTML(opener.dataset.open)}' aria-label='Ver ${escapeHTML(title)}'>` +
+        `<img src='${escapeHTML(image.currentSrc || image.src)}' alt='${escapeHTML(title)}' loading='lazy' decoding='async'>` +
+        `<span>${escapeHTML(character)}<b>${escapeHTML(title)}</b></span></button>`;
     }).join('');
     count.textContent = cards.length + (cards.length === 1 ? ' imagen' : ' imágenes');
     position.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
