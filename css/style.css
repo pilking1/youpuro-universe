@@ -805,7 +805,6 @@ body > footer { flex-shrink:0; }
   position:relative;
   perspective:1300px;
   perspective-origin:50% 46%;
-  contain:layout paint;
 }
 .gallery-hub-3d .gallery3d-space,
 .gallery-hub-3d .gallery3d-ring {
@@ -860,3 +859,29 @@ body > footer { flex-shrink:0; }
 @media (max-width:600px) {
   .gallery-page .coverflow-stage { --cf-w:clamp(190px,68vw,250px); }
 }
+
+
+/* Galería 3D reconstruida: componente independiente y sin dependencias del CSS anterior. */
+.yu3d-panel{min-width:0;overflow:hidden}
+.yu3d-stage{position:relative;width:100%;height:clamp(320px,31vw,430px);min-height:300px;perspective:1250px;perspective-origin:50% 44%;overflow:hidden;isolation:isolate;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 50% 55%,#8b45c52b 0%,#321b4c16 38%,transparent 72%)}
+.yu3d-stage.is-dragging{cursor:grabbing}
+.yu3d-world{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d}
+.yu3d-ring{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.75,.2,1);will-change:transform}
+.yu3d-card{position:absolute;left:50%;top:48%;width:clamp(145px,15vw,205px);height:clamp(220px,23vw,295px);margin-left:calc(clamp(145px,15vw,205px)/-2);margin-top:calc(clamp(220px,23vw,295px)/-2);padding:0;overflow:hidden;border:1px solid #c69aff88;border-radius:15px;background:#100d19;box-shadow:0 18px 48px #000b,0 0 22px #9b55d833;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;cursor:pointer;transition:filter .5s,opacity .5s}
+.yu3d-card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.yu3d-card::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#080610eF)}
+.yu3d-card-info{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:14px 12px;text-align:left;color:#fff;text-shadow:0 2px 8px #000}
+.yu3d-card-info strong,.yu3d-card-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yu3d-card-info strong{font-size:12px}.yu3d-card-info small{margin-top:4px;color:#d5c5e9;font-size:10px}
+.yu3d-card.is-front{border-color:#e3c5ff;box-shadow:0 22px 58px #000d,0 0 30px #ad62ff88}
+.yu3d-glow{position:absolute;z-index:-1;left:15%;right:15%;bottom:5%;height:20%;border-radius:50%;background:#a34dff25;filter:blur(30px);pointer-events:none}
+.yu3d-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
+.yu3d-controls button{min-width:46px;min-height:42px}
+.yu3d-controls #yu3d-shuffle{min-width:170px}
+.yu3d-stage:focus-visible,.yu3d-card:focus-visible{outline:2px solid #d7aaff;outline-offset:4px}
+@media(max-width:700px){
+ .yu3d-stage{height:340px;min-height:340px;perspective:1050px}
+ .yu3d-card{width:155px;height:240px;margin-left:-77.5px;margin-top:-120px}
+ .yu3d-controls{gap:9px}.yu3d-controls #yu3d-shuffle{min-width:145px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.yu3d-ring,.yu3d-card{transition:none!important}}
