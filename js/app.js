@@ -231,7 +231,6 @@
   }
 
   function randomize3DGallery() {
-    render3DGallery();
     if (gallery3dItems.length > 1) {
       gallery3dIndex = Math.floor(Math.random() * gallery3dItems.length);
       update3DGallery();
