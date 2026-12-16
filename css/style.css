@@ -674,3 +674,75 @@ main { width: 100%; min-width: 0; }
   .nav-dropdown-panel { grid-template-columns: 1fr 1fr; }
   .nav-worlds-panel .universe-links-panel { grid-template-columns: 1fr; }
 }
+
+
+/* Rediseño limpio: menú hamburguesa y universo animado como fondo global. */
+body { isolation:isolate; background:#05060b; padding-bottom:0; }
+body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 50% 45%,#090b14a8 0%,#07080bdc 58%,#05060bf2 100%); }
+.universe-background {
+  position:fixed!important; inset:0!important; z-index:-2!important;
+  width:100vw!important; height:100vh!important; height:100svh!important;
+  max-width:none!important; right:auto!important; top:0!important;
+  opacity:.56!important; pointer-events:none; overflow:hidden;
+  transform:none!important;
+}
+.universe-background .portal-planet { width:clamp(120px,22vw,300px); height:clamp(120px,22vw,300px); left:10%; top:18%; }
+.universe-background .portal-ring { left:36%; top:5%; width:48%; height:90%; }
+.universe-background .portal-energy { left:39%; top:12%; width:43%; height:76%; }
+.universe-background .portal-galaxy { left:40%; top:24%; width:42%; height:50%; }
+.universe-background .portal-platform { display:none; }
+.topbar {
+  position:sticky!important; top:0!important; z-index:100!important;
+  height:72px!important; display:flex!important; justify-content:space-between!important;
+  padding:0 clamp(16px,4vw,48px)!important;
+  background:#07080bd9!important; border-bottom:1px solid #b98aff35!important;
+  backdrop-filter:blur(18px);
+}
+.menu-toggle {
+  width:46px;height:44px;border:1px solid #a76aff77;border-radius:12px;
+  background:#151020d9;color:#fff;font-size:25px;line-height:1;cursor:pointer;
+  box-shadow:0 0 22px #9b4dff22;display:grid;place-items:center;
+}
+.menu-toggle:hover,.menu-toggle[aria-expanded="true"] { background:#321b4d;color:var(--green); }
+.universe-main-nav {
+  display:none!important; position:fixed!important; z-index:99!important;
+  top:82px!important; left:clamp(12px,3vw,32px)!important;
+  width:min(370px,calc(100vw - 24px))!important; max-height:calc(100vh - 100px);
+  overflow-y:auto!important; flex-direction:column!important; align-items:stretch!important;
+  justify-content:flex-start!important; flex-wrap:nowrap!important; gap:5px!important;
+  padding:13px!important; border:1px solid #a76aff77!important; border-radius:16px!important;
+  background:linear-gradient(145deg,#171022f7,#080a12f7)!important;
+  box-shadow:0 24px 75px #000d,0 0 35px #8d42d933!important;
+  backdrop-filter:blur(22px);
+}
+.universe-main-nav.is-open { display:flex!important; }
+.universe-main-nav > a,.universe-main-nav .nav-dropdown > summary {
+  display:flex!important; width:100%; min-height:43px; align-items:center;
+  padding:11px 13px; border-radius:9px; box-sizing:border-box;
+  color:#f0eafa!important; font-size:11px!important; letter-spacing:.1em;
+}
+.universe-main-nav > a:hover,.universe-main-nav .nav-dropdown > summary:hover { background:#a34dff20;color:var(--green)!important; }
+.universe-main-nav .nav-dropdown { width:100%; }
+.universe-main-nav .nav-dropdown-panel {
+  position:static!important; width:100%!important; min-width:0!important;
+  max-height:42vh; overflow:auto; margin:3px 0 7px; box-sizing:border-box;
+  grid-template-columns:1fr 1fr!important; background:#080910!important;
+}
+.universe-main-nav .nav-worlds-panel { width:100%!important; }
+.universe-main-nav .nav-worlds-panel .universe-links-panel { grid-template-columns:1fr!important; }
+.universe-main-nav .nav-worlds-panel .universe-world-card { min-height:125px!important; }
+main { position:relative; z-index:1; display:block!important; width:100%; }
+.section { position:relative; z-index:1; background:#08091065; backdrop-filter:blur(2px); }
+footer { position:relative; z-index:1; background:#07080bd9; }
+.search-panel { position:relative;z-index:5; }
+@media(max-width:600px) {
+  .topbar { height:64px!important; }
+  .universe-background { opacity:.42!important; }
+  .universe-background .portal-ring { left:23%; width:66%; }
+  .universe-background .portal-galaxy { left:30%; width:55%; }
+  .universe-main-nav { top:72px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .universe-background .portal-stars,.universe-background .orbit-two,
+  .universe-background .portal-energy,.universe-background .portal-galaxy { animation:none!important; }
+}
