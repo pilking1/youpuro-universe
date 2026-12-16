@@ -1045,3 +1045,14 @@ body > footer { flex-shrink:0; }
 .floating-3d-card.floating-arrive{animation:universe-card-arrive .55s ease both,universe-float 4.6s ease-in-out .55s infinite}
 @media(max-width:620px){.cylinder-3d-shell{height:430px!important;perspective:1100px!important}.cylinder-3d-card.floating-3d-card{width:min(76vw,300px)!important;height:min(103vw,390px)!important}.cylinder-3d-floor{width:78%!important;bottom:5%!important}}
 @media(prefers-reduced-motion:reduce){.cylinder-3d-card.floating-3d-card,.floating-3d-card.floating-arrive{animation:none!important;transition:none!important}}
+
+/* En móvil, el visualizador 3D abre la página; el catálogo queda debajo. */
+@media(max-width:700px){
+  .gallery-page main{display:flex;flex-direction:column}
+  .gallery-page #galeria-3d-cilindro{order:0;margin-top:12px}
+  .gallery-page .gallery-page-intro{order:1;padding-top:8px}
+  .gallery-page #explorar{order:2}
+  .gallery-page .seo-character-links{order:3}
+  .gallery-page .cylinder-3d-shell{height:420px!important}
+}
+.floating-3d-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#d8c0ff;background:radial-gradient(circle,#542c7655,transparent 65%),#100d19;border-radius:19px;font-size:13px}
