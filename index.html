@@ -56,40 +56,18 @@
   <title>YouPuro Universe | El universo YouPuro</title>
 </head>
 <body>
+  <div class="portal-scene universe-background" aria-hidden="true">
+    <div class="portal-stars"></div><div class="portal-planet"></div>
+    <div class="portal-orbit orbit-one"></div><div class="portal-orbit orbit-two"></div>
+    <div class="portal-ring ring-outer"></div><div class="portal-ring ring-inner"></div>
+    <div class="portal-energy"></div><div class="portal-galaxy"></div>
+  </div>
   <header class="topbar" id="inicio">
-    <a class="brand" href="/" aria-label="YouPuro Universe, inicio">
-      <span class="brand-mark">YU</span>
-      <span><strong>YOUPURO <i>UNIVERSE</i></strong><small>EL UNIVERSO YOUPURO</small></span>
-    </a>
-    
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
     <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" aria-expanded="false" title="Buscar">⌕</button>
   </header>
   <main>
-    <section class="hero">
-      <div class="hero-glow"></div>
-      <div class="hero-copy-block">
-        <p class="eyebrow"><span class="live-dot"></span> UN UNIVERSO DE PERSONAJES</p>
-        <h1>YOUPURO UNIVERSE<br><span>ELIGE TU OTRA REALIDAD.</span></h1>
-        <p class="hero-copy">Fondos de pantalla épicos. Personajes extraordinarios. Un universo que evoluciona contigo.</p>
-    
-        <div class="hero-meta"><span>01 — COLECCIONES ORIGINALES</span><span>ACTUALIZACIONES FRECUENTES</span></div>
-      </div>
-      <div class="hero-visual portal-scene" aria-hidden="true">
-        <div class="portal-stars"></div>
-        <div class="portal-planet"></div>
-        <div class="portal-orbit orbit-one"></div>
-        <div class="portal-orbit orbit-two"></div>
-        <div class="portal-ring ring-outer"></div>
-        <div class="portal-ring ring-inner"></div>
-        <div class="portal-energy"></div>
-        <div class="portal-galaxy"></div>
-        <div class="portal-platform"></div>
-        <div class="portal-wordmark"><strong>YU</strong><small>YOUPURO UNIVERSE</small></div>
-        <div class="portal-coordinate">GATE 01 <span>● ONLINE</span></div>
-      </div>
-      <div class="hero-bottom-line"><span>YOUPURO UNIVERSE</span><span>WALLPAPERS / MULTIVERSE / CHARACTERS</span></div>
-    </section>
-    <nav class="universe-main-nav" id="menu-principal" aria-label="Menú principal">
+    <nav class="universe-main-nav" id="menu-principal" aria-label="Menú principal" aria-hidden="true">
       <a href="#inicio">Inicio</a>
       <details class="nav-dropdown">
         <summary>Personajes <span aria-hidden="true">⌄</span></summary>
