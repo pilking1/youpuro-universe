@@ -92,7 +92,7 @@
     }
     return '<img src="' + esc(item.thumbnail || item.image) +
       '" data-full-src="' + esc(item.image || "") +
-      '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">';
+      '" alt="' + esc(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
   }
 
   function card(item) {
@@ -306,6 +306,12 @@
     if (fullSource && image.src !== fullSource && !image.dataset.fullTried) {
       image.dataset.fullTried = "true";
       image.src = fullSource;
+      return;
+    }
+    if (!image.dataset.referrerRetried) {
+      image.dataset.referrerRetried = "true";
+      image.referrerPolicy = "no-referrer";
+      image.src = image.src;
       return;
     }
     const cardElement = image.closest(".wallpaper-card");
