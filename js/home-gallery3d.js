@@ -7,7 +7,7 @@
   const preview = document.getElementById('gallery-preview');
   let cards = [];
   let current = 0;
-  const escapeHTML = value => String(value ?? '').replace(/[&<>\"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;' }[char]));
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   function collect() {
     cards = Array.from(preview.querySelectorAll('.wallpaper-card')).filter(card => card.querySelector('.artwork img'));
     current = cards.length ? current % cards.length : 0;
