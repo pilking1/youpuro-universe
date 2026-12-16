@@ -20,6 +20,19 @@
   let wrapDirection = 0;
   let turnTimer = null;
 
+  function turnCurrentCard() {
+    clearTimeout(turnTimer);
+    const inner = rendered[current]?.querySelector('.home-3d-card-inner');
+    if (!inner) return;
+    inner.classList.remove('is-revealed', 'is-turning');
+    void inner.offsetWidth;
+    inner.classList.add('is-turning');
+    turnTimer = setTimeout(() => {
+      inner.classList.remove('is-turning');
+      inner.classList.add('is-revealed');
+    }, 1250);
+  }
+
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
@@ -110,6 +123,8 @@
             ? 'is-left-' + Math.abs(offset)
             : 'is-right-' + offset;
 
+      const inner = button.querySelector('.home-3d-card-inner');
+      if (inner && index !== current) inner.classList.remove('is-turning', 'is-revealed');
       button.className = 'home-3d-card ' + cls +
         (index === wrapIndex
           ? (wrapDirection > 0 ? ' is-wrap-next' : wrapDirection < 0 ? ' is-wrap-prev' : '') +
@@ -146,14 +161,7 @@
 
     render();
 
-    clearTimeout(turnTimer);
-    const inner = rendered[current]?.querySelector('.home-3d-card-inner');
-    if (inner) {
-      inner.classList.remove('is-turning');
-      void inner.offsetWidth;
-      inner.classList.add('is-turning');
-      turnTimer = setTimeout(() => inner.classList.remove('is-turning'), 1250);
-    }
+    turnCurrentCard();
 
     if (wrapIndex !== -1) {
       const index = wrapIndex;
@@ -189,12 +197,7 @@
   // Apertura: la tarjeta central enseña primero la portada del universo
   // y gira hacia adelante para revelar la primera imagen de la colección.
   if (cards.length) {
-    requestAnimationFrame(() => {
-      const inner = rendered[current]?.querySelector('.home-3d-card-inner');
-      if (!inner) return;
-      inner.classList.add('is-turning');
-      turnTimer = setTimeout(() => inner.classList.remove('is-turning'), 1250);
-    });
+    requestAnimationFrame(turnCurrentCard);
   }
 
   if (!cards.length) {
