@@ -1185,3 +1185,21 @@ body > footer { flex-shrink:0; }
 .topbar-brand:focus-visible{outline:2px solid var(--green);border-radius:8px}
 @media(max-width:620px){.topbar{height:78px;min-height:78px;gap:9px;padding-left:14px;padding-right:14px}.topbar-brand{max-width:260px}.topbar-brand img{max-width:250px;max-height:66px}}
 @media(max-width:360px){.topbar-brand{max-width:210px}.topbar-brand img{max-width:205px;max-height:60px}}
+
+/* Aura arcoíris temporal al tocar el logotipo. */
+.topbar-brand img{filter:drop-shadow(0 0 7px rgba(173,125,255,.24))}
+.topbar-brand.is-aura img{
+  animation:youPuroLogoAura 1.2s ease-in-out both;
+}
+@keyframes youPuroLogoAura{
+  0%{filter:drop-shadow(0 0 5px rgba(173,125,255,.2));transform:scale(1)}
+  16%{filter:drop-shadow(0 0 9px #ff3b75) drop-shadow(0 0 18px #ff3b75);transform:scale(1.025)}
+  32%{filter:drop-shadow(0 0 10px #ffb52e) drop-shadow(0 0 20px #ffb52e);transform:scale(1.035)}
+  48%{filter:drop-shadow(0 0 10px #fff34d) drop-shadow(0 0 21px #fff34d);transform:scale(1.035)}
+  64%{filter:drop-shadow(0 0 10px #35f08a) drop-shadow(0 0 20px #35f08a);transform:scale(1.03)}
+  80%{filter:drop-shadow(0 0 10px #35cfff) drop-shadow(0 0 20px #35cfff);transform:scale(1.02)}
+  100%{filter:drop-shadow(0 0 7px rgba(173,125,255,.24));transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .topbar-brand.is-aura img{animation-duration:.2s}
+}
