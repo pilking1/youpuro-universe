@@ -778,6 +778,7 @@
         const delta = event.clientX - drag.x;
         if (Math.abs(delta) > 35) move3DGallery(delta < 0 ? 1 : -1);
         gallery3dSuppressClick = true;
+        window.setTimeout(() => { gallery3dSuppressClick = false; }, 500);
       }
     };
     gallery3dStage.addEventListener("pointerup", finish3DPointer);
