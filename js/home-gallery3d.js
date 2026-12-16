@@ -74,7 +74,7 @@
       const visible = Math.abs(offset) <= 2;
       const cls = !visible ? 'is-hidden' : offset === 0 ? 'is-center' :
         offset < 0 ? 'is-left-' + Math.abs(offset) : 'is-right-' + offset;
-      button.className = 'home-3d-card ' + cls + (index === wrapIndex ? (wrapDirection > 0 ? ' is-wrap-next' : wrapDirection < 0 ? ' is-wrap-prev' : '') : '');
+      button.className = 'home-3d-card ' + cls + (index === wrapIndex ? (wrapDirection > 0 ? ' is-wrap-next' : wrapDirection < 0 ? ' is-wrap-prev' : '') + (cards.length > 5 ? ' is-wrap-from-outside' : '') : '');
       button.tabIndex = visible ? 0 : -1;
       button.setAttribute('aria-hidden', visible ? 'false' : 'true');
     });
@@ -90,10 +90,10 @@
     wrapIndex = -1;
     wrapDirection = 0;
     if (cards.length >= 5 && step > 0) {
-      wrapIndex = (previous - 2 + cards.length) % cards.length;
+      wrapIndex = (previous + 3) % cards.length;
       wrapDirection = 1;
     } else if (cards.length >= 5 && step < 0) {
-      wrapIndex = (previous + 2) % cards.length;
+      wrapIndex = (previous - 3 + cards.length) % cards.length;
       wrapDirection = -1;
     }
     render();
