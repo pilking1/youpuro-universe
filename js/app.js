@@ -142,7 +142,7 @@
     gallery.innerHTML = items.map(card).join("");
     const preview = $("#gallery-preview");
     if (preview) {
-      preview.innerHTML = items.slice(0, 6).map(card).join("");
+      preview.innerHTML = items.slice(0, 10).map(card).join("");
       $("#home-gallery-count").textContent =
         items.length + (items.length === 1 ? " imagen disponible" : " imágenes disponibles");
     }
@@ -792,14 +792,17 @@
         y: event.clientY,
         dragging: false
       };
-      try { gallery3dStage.setPointerCapture(event.pointerId); } catch {}
     });
     gallery3dStage.addEventListener("pointermove", event => {
       if (!gallery3dPointerStart || event.pointerId !== gallery3dPointerStart.id) return;
       const dx = event.clientX - gallery3dPointerStart.x;
       const dy = event.clientY - gallery3dPointerStart.y;
-      if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-        gallery3dPointerStart.dragging = true;
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (!gallery3dPointerStart.dragging) {
+          gallery3dPointerStart.dragging = true;
+          try { gallery3dStage.setPointerCapture(event.pointerId); } catch {}
+        }
+        event.preventDefault();
       }
     });
     const finish3DPointer = event => {
