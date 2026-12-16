@@ -186,6 +186,17 @@
   const localCatalog = normalize(window.FALLBACK_CATALOG?.wallpapers);
   applyCatalog(localCatalog.length ? localCatalog : getPreviewItems());
 
+  // Apertura: la tarjeta central enseña primero la portada del universo
+  // y gira hacia adelante para revelar la primera imagen de la colección.
+  if (cards.length) {
+    requestAnimationFrame(() => {
+      const inner = rendered[current]?.querySelector('.home-3d-card-inner');
+      if (!inner) return;
+      inner.classList.add('is-turning');
+      turnTimer = setTimeout(() => inner.classList.remove('is-turning'), 1250);
+    });
+  }
+
   if (!cards.length) {
     stage.innerHTML = "<p class='home-3d-empty'>Cargando colección…</p>";
     if (count) count.textContent = 'Preparando galería';
