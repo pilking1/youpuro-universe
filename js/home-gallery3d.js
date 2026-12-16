@@ -186,8 +186,14 @@
     const nextCards = normalize(items);
     if (!nextCards.length) return false;
 
+    // Mezcla aleatoria independiente para el visualizador de inicio.
+    for (let index = nextCards.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [nextCards[index], nextCards[randomIndex]] = [nextCards[randomIndex], nextCards[index]];
+    }
+
     cards = nextCards;
-    current = current % cards.length;
+    current = Math.floor(Math.random() * cards.length);
     revealedCards.clear();
     buildCards();
     render();
