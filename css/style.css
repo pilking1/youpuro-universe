@@ -990,3 +990,19 @@ body > footer { flex-shrink:0; }
   background: linear-gradient(145deg, #292331, #11141a);
 }
 .image-unavailable small { color: #c4bdcf; }
+
+
+/* Pestañas de personajes visibles junto a la galería principal de portada. */
+.gallery-hub-images .filters {
+  display:flex;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  white-space:nowrap;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  padding:3px 2px 16px;
+}
+.gallery-hub-images .filters::-webkit-scrollbar { display:none; }
+.gallery-hub-images .filter { flex:0 0 auto; }
