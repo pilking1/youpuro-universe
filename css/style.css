@@ -1176,11 +1176,12 @@ body > footer { flex-shrink:0; }
   -webkit-backface-visibility:hidden!important;
 }
 
-/* Logotipo principal enlazado al inicio desde la barra superior. */
-.topbar{gap:14px}
-.topbar-brand{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:100%;max-width:330px;margin:0 auto;outline-offset:4px}
-.topbar-brand img{display:block;width:100%;max-width:300px;max-height:62px;height:auto;object-fit:contain;filter:drop-shadow(0 0 10px #a34dff55);transition:filter .25s,transform .25s}
+
+/* Logotipo original 3D de YouPuro Universe enlazado al inicio. */
+.topbar{gap:14px;min-height:88px}
+.topbar-brand{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:100%;max-width:390px;margin:0 auto;outline-offset:4px}
+.topbar-brand img{display:block;width:100%;max-width:370px;max-height:76px;height:auto;object-fit:contain;filter:drop-shadow(0 0 10px #a34dff55);transition:filter .25s,transform .25s}
 .topbar-brand:hover img{filter:drop-shadow(0 0 15px #ffbd35aa) drop-shadow(0 0 12px #a34dff88);transform:scale(1.025)}
 .topbar-brand:focus-visible{outline:2px solid var(--green);border-radius:8px}
-@media(max-width:620px){.topbar{gap:10px;padding-left:16px;padding-right:16px}.topbar-brand{max-width:220px}.topbar-brand img{max-width:210px;max-height:54px}}
-@media(max-width:360px){.topbar-brand{max-width:175px}.topbar-brand img{max-width:170px}}
+@media(max-width:620px){.topbar{height:78px;min-height:78px;gap:9px;padding-left:14px;padding-right:14px}.topbar-brand{max-width:260px}.topbar-brand img{max-width:250px;max-height:66px}}
+@media(max-width:360px){.topbar-brand{max-width:210px}.topbar-brand img{max-width:205px;max-height:60px}}
