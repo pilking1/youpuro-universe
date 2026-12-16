@@ -1049,7 +1049,7 @@ body > footer { flex-shrink:0; }
 /* En móvil, el visualizador 3D abre la página; el catálogo queda debajo. */
 @media(max-width:700px){
   .gallery-page main{display:flex;flex-direction:column}
-  .gallery-page #galeria-3d-cilindro{order:0;margin-top:12px}
+  .gallery-page #galeria-3d-cilindro{order:-1;margin-top:12px}
   .gallery-page .gallery-page-intro{order:1;padding-top:8px}
   .gallery-page #explorar{order:2}
   .gallery-page .seo-character-links{order:3}
