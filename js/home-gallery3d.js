@@ -19,6 +19,7 @@
   let wrapIndex = -1;
   let wrapDirection = 0;
   let turnTimer = null;
+  const revealedCards = new Set();
 
   function turnCurrentCard() {
     clearTimeout(turnTimer);
@@ -30,6 +31,7 @@
     turnTimer = setTimeout(() => {
       inner.classList.remove('is-turning');
       inner.classList.add('is-revealed');
+      revealedCards.add(current);
     }, 1250);
   }
 
@@ -124,7 +126,10 @@
             : 'is-right-' + offset;
 
       const inner = button.querySelector('.home-3d-card-inner');
-      if (inner && index !== current) inner.classList.remove('is-turning', 'is-revealed');
+      if (inner) {
+        inner.classList.remove('is-turning');
+        inner.classList.toggle('is-revealed', revealedCards.has(index));
+      }
       button.className = 'home-3d-card ' + cls +
         (index === wrapIndex
           ? (wrapDirection > 0 ? ' is-wrap-next' : wrapDirection < 0 ? ' is-wrap-prev' : '') +
@@ -183,6 +188,7 @@
 
     cards = nextCards;
     current = current % cards.length;
+    revealedCards.clear();
     buildCards();
     render();
     scheduleAuto();
