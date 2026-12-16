@@ -1026,3 +1026,22 @@ body > footer { flex-shrink:0; }
 .cylinder-3d-hint{text-align:center;color:#9298a7;font-size:10px;line-height:1.6;margin:13px 0 0}
 @media(max-width:620px){.cylinder-3d-shell{height:340px;perspective:900px}.cylinder-3d-stage{--cyl-card-w:clamp(105px,31vw,145px)}.cylinder-3d-card{top:43%;border-radius:9px}.cylinder-3d-floor{bottom:4%;width:88%}.cylinder-3d-hint{max-width:290px;margin:12px auto 0}}
 @media(prefers-reduced-motion:reduce){.cylinder-3d-card{transition:none}}
+
+
+/* Portada protagonista: tarjeta 3D grande y suspendida. */
+.cylinder-3d-shell{height:clamp(390px,52vw,590px)!important;perspective:1450px!important;perspective-origin:50% 45%!important;overflow:hidden!important;display:grid;place-items:center;isolation:isolate}
+.cylinder-3d-glow{width:min(76vw,760px)!important;height:250px!important;top:60%!important;background:radial-gradient(ellipse,#a34dff55 0%,#59218c24 42%,transparent 72%)!important;filter:blur(30px)!important}
+.cylinder-3d-stage{position:relative!important;width:100%!important;height:100%!important;display:grid;place-items:center;transform:none!important;transform-style:preserve-3d}
+.cylinder-3d-card.floating-3d-card{position:relative!important;left:auto!important;top:auto!important;width:clamp(230px,37vw,370px)!important;height:clamp(310px,45vw,490px)!important;margin:0!important;padding:0!important;border:0!important;border-radius:19px!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;backface-visibility:visible!important;transform-style:preserve-3d;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(35px)!important;transition:transform .35s ease!important;animation:universe-float 4.6s ease-in-out infinite;cursor:pointer}
+.floating-3d-image-wrap{position:absolute!important;inset:0!important;display:block!important;overflow:hidden!important;border:1px solid #d5aaff99;border-radius:19px;background:#100d19;box-shadow:0 34px 55px #000c,0 0 35px #a34dff55,inset 0 0 0 1px #ffffff18}
+.floating-3d-image-wrap img{width:100%!important;height:100%!important;object-fit:cover!important;display:block;pointer-events:none}
+.floating-3d-image-wrap i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffffff25,transparent 28%,transparent 70%,#a34dff18);box-shadow:inset 0 0 35px #0005}
+.cylinder-3d-card.floating-3d-card .floating-3d-caption{position:absolute!important;z-index:2;left:0;right:0;bottom:0;padding:55px 19px 17px!important;text-align:left!important;color:#fff!important;font-size:12px!important;line-height:1.4;background:linear-gradient(transparent,#05040af2)!important;border-radius:0 0 19px 19px}
+.floating-3d-caption b{display:block;margin-top:5px;color:#d9b5ff;font-size:16px}
+.cylinder-3d-card.floating-3d-card.is-front{filter:none!important}
+.cylinder-3d-floor{bottom:5%!important;width:min(60%,520px)!important;height:58px!important;transform:translateX(-50%) rotateX(75deg)!important;background:radial-gradient(ellipse,#b45cff55,#7430a52a 40%,transparent 72%)!important;filter:blur(2px);box-shadow:0 0 55px #a34dff55!important}
+@keyframes universe-float{0%,100%{translate:0 0;filter:drop-shadow(0 20px 23px #0008)}50%{translate:0 -17px;filter:drop-shadow(0 37px 27px #0009)}}
+@keyframes universe-card-arrive{from{opacity:.45;scale:.94;translate:0 18px}to{opacity:1;scale:1;translate:0 0}}
+.floating-3d-card.floating-arrive{animation:universe-card-arrive .55s ease both,universe-float 4.6s ease-in-out .55s infinite}
+@media(max-width:620px){.cylinder-3d-shell{height:430px!important;perspective:1100px!important}.cylinder-3d-card.floating-3d-card{width:min(76vw,300px)!important;height:min(103vw,390px)!important}.cylinder-3d-floor{width:78%!important;bottom:5%!important}}
+@media(prefers-reduced-motion:reduce){.cylinder-3d-card.floating-3d-card,.floating-3d-card.floating-arrive{animation:none!important;transition:none!important}}
