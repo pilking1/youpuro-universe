@@ -777,3 +777,16 @@ body > footer { flex-shrink:0; }
 @media (max-width:600px) {
   .gallery-page .coverflow-stage { --cf-w:clamp(190px,68vw,250px); }
 }
+
+
+/* Diseño provisional tras retirar los dos visualizadores 3D. */
+.gallery-hub { grid-template-columns: minmax(0, 1fr) !important; }
+@media (min-width: 901px) {
+  main {
+    grid-template-areas:
+      "hero hero"
+      "navigation navigation"
+      "explore explore"
+      "favorites seo" !important;
+  }
+}
