@@ -140,6 +140,12 @@
   function render() {
     const items = filtered();
     gallery.innerHTML = items.map(card).join("");
+    const preview = $("#gallery-preview");
+    if (preview) {
+      preview.innerHTML = items.slice(0, 6).map(card).join("");
+      $("#home-gallery-count").textContent =
+        items.length + (items.length === 1 ? " imagen disponible" : " imágenes disponibles");
+    }
     $("#wallpaper-count").textContent =
       items.length + (items.length === 1 ? " fondo" : " fondos");
 
