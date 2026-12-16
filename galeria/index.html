@@ -115,6 +115,23 @@
       <label class="sr-only" for="search-input">Buscar fondos</label>
       <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
     </section>
+    <section class="section gallery-cylinder-section" id="galeria-3d-cilindro" aria-label="Visualizador 3D de la colección">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPERIENCIA INMERSIVA</p><h2>Universo en rotación</h2></div>
+        <span class="count" id="cylinder-3d-count">Preparando colección…</span>
+      </div>
+      <div class="cylinder-3d-shell">
+        <div class="cylinder-3d-glow" aria-hidden="true"></div>
+        <div class="cylinder-3d-stage" id="cylinder-3d-stage" aria-label="Carrusel cilíndrico 3D"></div>
+        <div class="cylinder-3d-floor" aria-hidden="true"></div>
+      </div>
+      <div class="cylinder-3d-controls">
+        <button type="button" data-cylinder-prev aria-label="Girar hacia la izquierda">‹</button>
+        <span id="cylinder-3d-position">01 / 01</span>
+        <button type="button" data-cylinder-next aria-label="Girar hacia la derecha">›</button>
+      </div>
+      <p class="cylinder-3d-hint">Desliza para girar el cilindro o utiliza las flechas. Toca una portada para abrirla.</p>
+    </section>
     <section class="section" id="explorar">
       <div class="section-heading"><div><p class="eyebrow">COLECCIÓN COMPLETA</p><h2>Galería de imágenes</h2></div><span class="count" id="wallpaper-count" aria-live="polite">0 fondos</span></div>
       <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todos</button></nav>
@@ -143,6 +160,6 @@
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/js/catalog.js" defer></script><script src="/js/app.js" defer></script>
+  <script src="/js/catalog.js" defer></script><script src="/js/app.js" defer></script><script src="/js/gallery-cylinder3d.js" defer></script>
 </body>
 </html>
