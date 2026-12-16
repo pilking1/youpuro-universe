@@ -174,3 +174,13 @@
 .universe-world-card:hover .world-enter b{transform:translate(3px,-3px)}
 @media(max-width:760px){.universe-portal-links{margin:22px auto;padding:0 15px}.universe-links-details>summary{padding:22px 13px}.universe-links-panel{grid-template-columns:1fr;padding:0 12px 13px;gap:11px}.universe-world-card{min-height:205px;padding:17px}.world-symbol{top:32px;width:58px;height:58px;font-size:22px}.world-name{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.universe-world-card,.world-enter b,.universe-links-plus{transition:none}.universe-links-panel{animation:none}}
+
+/* Menú de mundos integrado en el botón principal del hero. */
+.hero-universe-details{position:relative;display:inline-block;max-width:100%;z-index:20}
+.hero-universe-details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.hero-universe-details>summary::-webkit-details-marker{display:none}
+.hero-explore-arrow{margin-left:5px;transition:transform .25s}
+.hero-universe-details[open] .hero-explore-arrow{transform:rotate(90deg)}
+.hero-universe-details>.universe-links-panel{position:absolute;top:calc(100% + 13px);left:0;width:min(900px,calc(100vw - 36px));padding:15px;border:1px solid #a855f766;border-radius:16px;background:linear-gradient(145deg,#100b1dF5,#080910F7);box-shadow:0 22px 65px #000c,0 0 35px #9b4dff22;backdrop-filter:blur(18px);z-index:50}
+.hero-universe-details .universe-world-card{min-height:210px}
+@media(max-width:700px){.hero-universe-details{width:100%}.hero-universe-details>summary{justify-content:center;width:100%;box-sizing:border-box}.hero-universe-details>.universe-links-panel{position:relative;top:auto;left:auto;width:100%;box-sizing:border-box;margin-top:12px;grid-template-columns:1fr;padding:11px}.hero-universe-details .universe-world-card{min-height:180px}}
