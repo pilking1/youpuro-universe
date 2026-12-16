@@ -15,7 +15,7 @@
   let gallery3dIndex = 0;
   let gallery3dPointerStart = null;
 
-  let catalog = window.FALLBACK_CATALOG;
+  let catalog = validCatalog(window.FALLBACK_CATALOG) || { version: 1, characters: [], wallpapers: [] };
   const initialParams = new URLSearchParams(location.search);
   let activeFilter = initialParams.get("character") || "all";
   let query = initialParams.get("q") || "";
