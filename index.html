@@ -114,12 +114,20 @@
       </details>
     </nav>
     <section class="section gallery-hub" id="galerias">
-      <div class="gallery-hub-panel gallery-hub-3d">
-        <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA INMERSIVA</p><h2>Galerías 3D</h2></div><span class="count" id="gallery3d-count">Explora en profundidad</span></div>
-        <p class="gallery3d-intro">Explora los fondos en una dimensión diferente.</p>
-        <div class="gallery3d-stage" id="gallery3d-stage" aria-label="Carrusel tridimensional de fondos. Desliza para girar."><div class="gallery3d-space"><div class="gallery3d-ring" id="gallery3d-ring"></div></div><div class="gallery3d-floor"></div></div>
-        <div class="gallery3d-controls"><button class="secondary-button gallery3d-arrow" id="gallery3d-prev" aria-label="Fondo anterior">←</button><button class="primary-button" id="gallery3d-random">✦ SORPRÉNDEME</button><button class="secondary-button gallery3d-arrow" id="gallery3d-next" aria-label="Fondo siguiente">→</button></div>
-        <p class="gallery3d-hint">Desliza o toca una tarjeta para verla en grande.</p><p class="muted hidden" id="gallery3d-empty">La galería se está preparando.</p>
+      <div class="gallery-hub-panel yu3d-panel">
+        <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA INMERSIVA</p><h2>Galería 3D</h2></div><span class="count" id="yu3d-count">Preparando colección</span></div>
+        <p class="gallery3d-intro">Explora los fondos del universo YouPuro en una galería tridimensional renovada.</p>
+        <div class="yu3d-stage" id="yu3d-stage" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Galería tridimensional de fondos">
+          <div class="yu3d-world"><div class="yu3d-ring" id="yu3d-ring"></div></div>
+          <div class="yu3d-glow" aria-hidden="true"></div>
+        </div>
+        <div class="yu3d-controls">
+          <button class="secondary-button" id="yu3d-prev" type="button" aria-label="Fondo anterior">←</button>
+          <button class="primary-button" id="yu3d-shuffle" type="button">✦ SORPRÉNDEME</button>
+          <button class="secondary-button" id="yu3d-next" type="button" aria-label="Fondo siguiente">→</button>
+        </div>
+        <p class="gallery3d-hint">Desliza para girar · Usa las flechas · Toca una tarjeta para abrirla</p>
+        <p class="muted hidden" id="yu3d-empty">Todavía no hay fondos disponibles.</p>
         <a class="gallery-more-link" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       </div>
       <div class="gallery-hub-panel gallery-hub-images">
