@@ -717,6 +717,10 @@
     filters.querySelector('[data-filter="' + CSS.escape(activeFilter) + '"]')?.focus({ preventScroll: true });
   });
 
+  document.addEventListener("yu:open-wallpaper", event => {
+    if (event.detail?.id) openWallpaper(event.detail.id);
+  });
+
   document.addEventListener("click", event => {
     const heart = event.target.closest("[data-heart]");
     if (heart) {
