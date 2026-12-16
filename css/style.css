@@ -1069,7 +1069,7 @@ body > footer { flex-shrink:0; }
 .home-3d-card-back img{position:absolute;inset:0;object-fit:cover}.home-3d-card-back:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#09051222,#09051255 70%,#090512cc)}
 .home-3d-portal-label{position:absolute;z-index:1;left:0;right:0;bottom:12px;text-align:center;color:#fff;font:800 9px "DM Sans",sans-serif;letter-spacing:.2em;text-shadow:0 2px 10px #000}
 .home-3d-card-inner.is-turning{animation:home3d-card-turn 1.18s cubic-bezier(.45,.05,.2,1) both}
-@keyframes home3d-card-turn{0%{transform:rotateY(0)}42%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+@keyframes home3d-card-turn{0%{transform:rotateY(180deg)}42%{transform:rotateY(270deg)}100%{transform:rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.home-3d-card-inner.is-turning{animation:none!important}}
 @media(max-width:900px){.gallery-hub{grid-template-columns:minmax(0,1fr)!important}.gallery-hub-3d{order:0}.gallery-hub-images{order:1}}
 
