@@ -869,3 +869,60 @@ body > footer { flex-shrink:0; }
   pointer-events: none;
   transform: translate(-50%,-47%) translateZ(-90px) scale(.35);
 }
+
+
+/* La tarjeta que completa la vuelta rodea el carrusel por detrás,
+   en lugar de atravesar las demás tarjetas. */
+.home-3d-card.is-wrap-next {
+  animation: home3d-wrap-next .72s cubic-bezier(.45,0,.2,1) both;
+  z-index: 1 !important;
+  pointer-events: none;
+}
+.home-3d-card.is-wrap-prev {
+  animation: home3d-wrap-prev .72s cubic-bezier(.45,0,.2,1) both;
+  z-index: 1 !important;
+  pointer-events: none;
+}
+@keyframes home3d-wrap-next {
+  0% { transform:translate(calc(-50% - 145px),-47%) rotateY(42deg) scale(.72); opacity:.52; }
+  28% { transform:translate(calc(-50% - 225px),-65%) translateZ(-220px) rotateY(68deg) scale(.48); opacity:.12; }
+  72% { transform:translate(calc(-50% + 225px),-65%) translateZ(-220px) rotateY(-68deg) scale(.48); opacity:.12; }
+  100% { transform:translate(calc(-50% + 145px),-47%) rotateY(-42deg) scale(.72); opacity:.52; }
+}
+@keyframes home3d-wrap-prev {
+  0% { transform:translate(calc(-50% + 145px),-47%) rotateY(-42deg) scale(.72); opacity:.52; }
+  28% { transform:translate(calc(-50% + 225px),-65%) translateZ(-220px) rotateY(-68deg) scale(.48); opacity:.12; }
+  72% { transform:translate(calc(-50% - 225px),-65%) translateZ(-220px) rotateY(68deg) scale(.48); opacity:.12; }
+  100% { transform:translate(calc(-50% - 145px),-47%) rotateY(42deg) scale(.72); opacity:.52; }
+}
+@media(max-width:900px) {
+  @keyframes home3d-wrap-next {
+    0% { transform:translate(calc(-50% - 135px),-47%) rotateY(42deg) scale(.7); opacity:.52; }
+    28% { transform:translate(calc(-50% - 230px),-65%) translateZ(-220px) rotateY(68deg) scale(.45); opacity:.1; }
+    72% { transform:translate(calc(-50% + 230px),-65%) translateZ(-220px) rotateY(-68deg) scale(.45); opacity:.1; }
+    100% { transform:translate(calc(-50% + 135px),-47%) rotateY(-42deg) scale(.7); opacity:.52; }
+  }
+  @keyframes home3d-wrap-prev {
+    0% { transform:translate(calc(-50% + 135px),-47%) rotateY(-42deg) scale(.7); opacity:.52; }
+    28% { transform:translate(calc(-50% + 230px),-65%) translateZ(-220px) rotateY(-68deg) scale(.45); opacity:.1; }
+    72% { transform:translate(calc(-50% - 230px),-65%) translateZ(-220px) rotateY(68deg) scale(.45); opacity:.1; }
+    100% { transform:translate(calc(-50% - 135px),-47%) rotateY(42deg) scale(.7); opacity:.52; }
+  }
+}
+@media(max-width:600px) {
+  @keyframes home3d-wrap-next {
+    0% { transform:translate(calc(-50% - 120px),-47%) rotateY(42deg) scale(.68); opacity:.52; }
+    28% { transform:translate(calc(-50% - 230px),-65%) translateZ(-220px) rotateY(68deg) scale(.42); opacity:.08; }
+    72% { transform:translate(calc(-50% + 230px),-65%) translateZ(-220px) rotateY(-68deg) scale(.42); opacity:.08; }
+    100% { transform:translate(calc(-50% + 120px),-47%) rotateY(-42deg) scale(.68); opacity:.52; }
+  }
+  @keyframes home3d-wrap-prev {
+    0% { transform:translate(calc(-50% + 120px),-47%) rotateY(-42deg) scale(.68); opacity:.52; }
+    28% { transform:translate(calc(-50% + 230px),-65%) translateZ(-220px) rotateY(-68deg) scale(.42); opacity:.08; }
+    72% { transform:translate(calc(-50% - 230px),-65%) translateZ(-220px) rotateY(68deg) scale(.42); opacity:.08; }
+    100% { transform:translate(calc(-50% - 120px),-47%) rotateY(42deg) scale(.68); opacity:.52; }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-3d-card.is-wrap-next,.home-3d-card.is-wrap-prev { animation:none!important; }
+}
