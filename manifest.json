@@ -25,5 +25,31 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "https://i.postimg.cc/Dz9r0cLK/Screenshot-20261216-033010.jpg",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Pantalla principal de YouPuro Universe"
+    },
+    {
+      "src": "https://i.postimg.cc/tJ5WrQcw/Screenshot-20261216-033102.jpg",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Exploración del universo YouPuro"
+    },
+    {
+      "src": "https://i.postimg.cc/qq02XM19/Screenshot-20261216-033140.jpg",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Galería de YouPuro Universe"
+    },
+    {
+      "src": "https://i.postimg.cc/8cHMyQ3g/Screenshot-20261216-033150.jpg",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Contenido de YouPuro Universe"
+    }
   ]
 }
