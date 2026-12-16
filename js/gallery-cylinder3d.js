@@ -68,15 +68,16 @@
     const radius = Math.max(cardWidth * 1.18, (cardWidth / 2) / Math.tan(Math.PI / total) * 1.08);
     rotation = -active * step;
     cards.forEach((card, index) => {
-      const angle = index * step + rotation;
-      card.style.transform = 'translateZ(' + radius + 'px) rotateY(' + (-angle) + 'deg)';
-      card.style.zIndex = String(Math.round(100 + Math.cos(angle * Math.PI / 180) * 100));
+      const baseAngle = index * step;
+      const relativeAngle = baseAngle - active * step;
+      card.style.transform = 'rotateY(' + baseAngle + 'deg) translateZ(' + radius + 'px)';
+      card.style.zIndex = String(Math.round(100 + Math.cos(relativeAngle * Math.PI / 180) * 100));
       card.classList.toggle('is-front', index === active);
       card.tabIndex = index === active ? 0 : -1;
       card.setAttribute('aria-hidden', index === active ? 'false' : 'true');
-      card.style.opacity = total > 1 ? String(.48 + .52 * Math.max(0, Math.cos(angle * Math.PI / 180))) : '1';
+      card.style.opacity = total > 1 ? String(.48 + .52 * Math.max(0, Math.cos(relativeAngle * Math.PI / 180))) : '1';
     });
-    stage.style.transform = 'translateZ(' + (-radius) + 'px)';
+    stage.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + (-active * step) + 'deg)';
     stage.style.transition = animate && !reducedMotion ? 'transform .75s cubic-bezier(.2,.75,.2,1)' : 'none';
     count.textContent = total + (total === 1 ? ' imagen' : ' imágenes');
     position.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
