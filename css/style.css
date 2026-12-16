@@ -1203,3 +1203,78 @@ body > footer { flex-shrink:0; }
 @media(prefers-reduced-motion:reduce){
   .topbar-brand.is-aura img{animation-duration:.2s}
 }
+
+
+/* Menú móvil: acceso Explorar Universo fino y paneles a todo el ancho. */
+.nav-worlds-panel{
+  display:block;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.nav-worlds-panel > .hero-universe-details{
+  display:block;
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  overflow:visible;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  box-shadow:none;
+}
+.nav-worlds-panel > .hero-universe-details > summary.hero-explore-trigger{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:9px 16px;
+  gap:9px;
+  border:1px solid #a855f766;
+  border-radius:9px;
+  text-align:left;
+  font-size:10px;
+  line-height:1.2;
+}
+.nav-worlds-panel > .hero-universe-details > summary .hero-explore-arrow{
+  margin-left:auto;
+}
+.nav-worlds-panel > .hero-universe-details > .universe-links-panel{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  width:100%;
+  box-sizing:border-box;
+  gap:10px;
+  padding:10px 0 0;
+}
+.nav-worlds-panel .universe-world-card{
+  width:100%;
+  min-width:0;
+  min-height:155px;
+  box-sizing:border-box;
+}
+@media(max-width:900px){
+  .nav-worlds-panel{
+    left:12px;
+    right:12px;
+    width:auto;
+    padding:10px;
+  }
+  .nav-worlds-panel > .hero-universe-details > summary.hero-explore-trigger{
+    min-height:38px;
+    padding:8px 13px;
+    font-size:9px;
+  }
+  .nav-worlds-panel > .hero-universe-details > .universe-links-panel{
+    grid-template-columns:1fr;
+    gap:8px;
+    padding-top:8px;
+  }
+  .nav-worlds-panel .universe-world-card{
+    min-height:120px;
+    padding:15px;
+  }
+}
