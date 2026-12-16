@@ -277,7 +277,7 @@
       '<button class="coverflow-card" type="button" data-coverflow-id="' + coverflowEscape(item.id) +
       '" aria-label="Ver ' + coverflowEscape(item.title) + '" tabindex="-1" aria-hidden="true">' +
       '<span class="coverflow-poster"><img src="' + coverflowEscape(item.thumbnail || item.image) +
-      '" alt="' + coverflowEscape(item.title) + '" loading="' + (index < 4 ? "eager" : "lazy") +
+      '" alt="' + coverflowEscape(item.title) + '" loading="' + "lazy" +
       '" draggable="false"><i class="coverflow-glare"></i><b class="coverflow-play">✦</b></span>' +
       '<span class="coverflow-info"><strong>' + coverflowEscape(item.title) +
       '</strong><small>' + coverflowEscape(characterName(item.character)) +
