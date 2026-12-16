@@ -84,7 +84,7 @@
   $("#yu3d-shuffle")?.addEventListener("click", shuffle);
 
   stage.addEventListener("pointerdown", event => {
-    if (event.button > 0 || event.target.closest("button")) return;
+    if (event.button > 0) return;
     drag = { id:event.pointerId, x:event.clientX, y:event.clientY, moved:false };
   });
   stage.addEventListener("pointermove", event => {
