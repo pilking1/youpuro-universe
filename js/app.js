@@ -91,6 +91,7 @@
         '</b><small>YOUPURO UNIVERSE</small></div>';
     }
     return '<img src="' + esc(item.thumbnail || item.image) +
+      '" data-full-src="' + esc(item.image || "") +
       '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">';
   }
 
@@ -301,6 +302,12 @@
     if (!(image instanceof HTMLImageElement) ||
         !image.closest(".artwork, #dialog-art")) return;
 
+    const fullSource = image.dataset.fullSrc;
+    if (fullSource && image.src !== fullSource && !image.dataset.fullTried) {
+      image.dataset.fullTried = "true";
+      image.src = fullSource;
+      return;
+    }
     const cardElement = image.closest(".wallpaper-card");
     const itemId = cardElement?.dataset.id || selected?.id;
     const item = catalog.wallpapers.find(wallpaper => wallpaper.id === itemId);
