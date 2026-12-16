@@ -499,3 +499,61 @@ main { width: 100%; min-width: 0; }
   .gallery3d-stage { height: clamp(300px, 27vw, 390px); }
 }
 
+
+
+/* Escritorio: Galería 3D e imágenes en una misma fila. */
+@media (min-width: 901px) {
+  main {
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-areas:
+      "hero hero"
+      "gallery3d explore"
+      "coverflow coverflow"
+      "favorites seo";
+    align-items: stretch;
+  }
+
+  .gallery3d-section {
+    grid-area: gallery3d;
+    border-right: 1px solid #ffffff18;
+  }
+
+  #explorar {
+    grid-area: explore;
+    border-top: 0;
+    border-left: 1px solid #ffffff12;
+  }
+
+  #explorar .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #explorar .artwork {
+    aspect-ratio: 3 / 4;
+  }
+
+  .coverflow-section {
+    grid-area: coverflow;
+    border-top: 1px solid #ffffff12;
+  }
+
+  .favorites-section { grid-area: favorites; }
+  .seo-character-links { grid-area: seo; }
+}
+
+@media (min-width: 1200px) {
+  main {
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-areas:
+      "hero hero"
+      "gallery3d explore"
+      "coverflow coverflow"
+      "favorites seo";
+  }
+
+  #explorar .gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
