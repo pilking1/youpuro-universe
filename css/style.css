@@ -189,3 +189,64 @@
 .hero-universe-details>summary.hero-explore-trigger{padding:10px 15px;font-size:10px;gap:8px;border-radius:7px;min-height:0;line-height:1.2}
 .hero-universe-details .hero-explore-trigger .button-icon{font-size:12px}
 @media(max-width:700px){.hero-universe-details{width:auto;max-width:100%}.hero-universe-details>summary.hero-explore-trigger{width:auto;display:inline-flex;padding:10px 14px;font-size:9px;gap:7px}}
+
+/* Experiencia de escritorio: YouPuro Universe también se disfruta en PC. */
+@media (min-width: 901px) {
+  body { padding-bottom: 0; }
+  .topbar { height: 82px; padding-inline: clamp(48px, 7vw, 120px); }
+  .brand { gap: 14px; }
+  .brand-mark { width: 48px; height: 48px; }
+  .brand strong { font-size: 16px; }
+  .brand small { font-size: 10px; }
+  .bottom-nav { display: none; }
+  .hero {
+    min-height: min(760px, 76vw);
+    padding: clamp(105px, 9vw, 150px) clamp(56px, 9vw, 150px) 92px;
+    display: flex;
+    align-items: center;
+  }
+  .hero-copy-block { width: min(52%, 700px); max-width: 700px; }
+  .hero h1 { font-size: clamp(76px, 7.2vw, 116px); }
+  .hero-copy { max-width: 510px; font-size: 16px; }
+  .portal-scene {
+    width: min(57vw, 760px);
+    height: min(50vw, 660px);
+    right: 1%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .hero:after {
+    background: linear-gradient(90deg,#07080bf7 0%,#07080be8 35%,#07080b66 58%,transparent 82%),
+      linear-gradient(0deg,#07080b 0%,transparent 18%,transparent 84%,#07080b55 100%);
+  }
+  .hero-bottom-line { left: clamp(56px, 9vw, 150px); right: clamp(56px, 9vw, 150px); }
+  .section { padding: 68px clamp(42px, 6vw, 100px); }
+  .section-heading { margin-bottom: 26px; }
+  .section-heading h2 { font-size: clamp(38px, 3.2vw, 52px); }
+  .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+  .artwork { border-radius: 11px; }
+  .wallpaper-card:hover { transform: translateY(-4px); transition: transform .3s ease; }
+  .gallery3d-stage { height: clamp(440px, 38vw, 560px); max-width: 1200px; }
+  .gallery3d-card { width: clamp(190px, 17vw, 250px); height: 350px; margin-left: calc(clamp(190px, 17vw, 250px) / -2); margin-top: -175px; }
+  .gallery3d-card-info strong { font-size: 15px; }
+  .coverflow-shell { max-width: 1180px; margin: 30px auto 10px; padding: 24px 26px 20px; }
+  .coverflow-stage { --cf-w: clamp(330px, 31vw, 430px); height: calc(var(--cf-w)*.625 + 290px); }
+  .coverflow-info strong { font-size: 18px; }
+  .search-panel { padding-inline: clamp(42px, 6vw, 100px); }
+  .filters { flex-wrap: wrap; overflow: visible; }
+  .filter { padding: 11px 17px; font-size: 11px; }
+  .favorites-section { margin-top: 8px; }
+  footer { padding: 52px 24px 36px; }
+}
+@media (min-width: 1300px) {
+  .gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
+  .hero-copy-block { width: 50%; }
+  .portal-scene { right: 3%; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hero-copy-block { width: 56%; }
+  .hero h1 { font-size: clamp(68px, 7vw, 86px); }
+  .portal-scene { right: -8%; opacity: .78; }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
