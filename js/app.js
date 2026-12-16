@@ -282,6 +282,25 @@
   });
 
 
+  // Sustituir imágenes que fallen por un marcador visible, sin romper la galería.
+  document.addEventListener("error", event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) ||
+        !image.closest(".artwork, #dialog-art")) return;
+
+    const cardElement = image.closest(".wallpaper-card");
+    const itemId = cardElement?.dataset.id || selected?.id;
+    const item = catalog.wallpapers.find(wallpaper => wallpaper.id === itemId);
+    const placeholder = document.createElement("div");
+    placeholder.className = "art-placeholder image-unavailable";
+    const initialsElement = document.createElement("b");
+    initialsElement.textContent = initials(characterName(item?.character || "YouPuro"));
+    const message = document.createElement("small");
+    message.textContent = "IMAGEN NO DISPONIBLE";
+    placeholder.append(initialsElement, message);
+    image.replaceWith(placeholder);
+  }, true);
+
   document.addEventListener("click", event => {
     const heart = event.target.closest("[data-heart]");
     if (heart) {
