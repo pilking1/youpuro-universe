@@ -774,3 +774,13 @@ body:not(.gallery-page) .coverflow-section{display:none!important}
 .gallery-page .artwork{aspect-ratio:3/4}
 @media(max-width:1050px){.gallery-hub{gap:14px;padding-left:20px;padding-right:20px}.gallery-hub-panel{padding:15px}.home-gallery-preview{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.gallery-page #gallery{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.gallery-hub{grid-template-columns:1fr;padding:24px 14px 34px;gap:18px}.gallery-hub-panel{padding:15px 12px;border-radius:14px}.gallery-hub-3d .gallery3d-stage{height:330px;--gallery-depth:215px;overflow:hidden}.gallery-hub-3d .gallery3d-card{width:155px;height:240px;margin-left:-77px;margin-top:-120px}.home-gallery-preview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-page-intro{margin-top:20px}.gallery-page #gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.gallery-page .section-heading{align-items:start}}
+
+/* Página independiente de favoritos */
+.favorites-page main>.section:not(.favorites-section),.favorites-page main>.search-panel{display:none!important}
+.favorites-page .favorites-section{display:block;min-height:62vh;max-width:1320px;margin:0 auto;padding:clamp(34px,6vw,76px) clamp(18px,4vw,56px)}
+.favorites-page .favorites-section .section-heading h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,6vw,64px);line-height:1;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.favorites-page .favorites-section .section-heading{align-items:end;margin-bottom:28px}
+.favorites-page .favorites-section .compact-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.favorites-page .menu-favorites-link{color:#ff6478}
+.heart.saved{color:#ff334f}
+@media(max-width:620px){.favorites-page .favorites-section{padding:32px 16px}.favorites-page .favorites-section .compact-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}}
