@@ -1153,3 +1153,18 @@ body > footer { flex-shrink:0; }
 @media(max-width:600px){
   .gallery-hub-3d .home-3d-stage{min-height:300px;height:320px!important}
 }
+
+/* Todas las tarjetas esperan mostrando el reverso del portal.
+   La tarjeta activa gira desde el reverso y revela su imagen frontal. */
+.gallery-hub-3d .home-3d-card-inner{
+  transform:rotateY(180deg)!important;
+  transform-style:preserve-3d!important;
+}
+.gallery-hub-3d .home-3d-card-front{
+  backface-visibility:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+}
+.gallery-hub-3d .home-3d-card-back{
+  backface-visibility:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+}
