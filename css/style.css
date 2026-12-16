@@ -1056,3 +1056,19 @@ body > footer { flex-shrink:0; }
   .gallery-page .cylinder-3d-shell{height:420px!important}
 }
 .floating-3d-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#d8c0ff;background:radial-gradient(circle,#542c7655,transparent 65%),#100d19;border-radius:19px;font-size:13px}
+
+
+/* Reverso de portal galactico para las tarjetas del visualizador de portada. */
+.home-3d-card{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;perspective:1100px}
+.home-3d-card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;border-radius:13px}
+.home-3d-card-face{position:absolute;inset:0;display:block;overflow:hidden;border:1px solid #b88aff99;border-radius:13px;background:#090711;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 38px #000b,0 0 22px #a34dff30}
+.home-3d-card-front{transform:rotateY(0deg)}.home-3d-card-back{transform:rotateY(180deg);border-color:#d4b2ff}
+.home-3d-card-face img{display:block;width:100%;height:100%;object-fit:cover}
+.home-3d-card-front .home-3d-caption{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:4px;padding:30px 10px 11px;text-align:left;color:#ddd4ed;font-size:9px;background:linear-gradient(transparent,#08070df2)}
+.home-3d-card-front .home-3d-caption b{color:#fff;font-size:12px}
+.home-3d-card-back img{position:absolute;inset:0;object-fit:cover}.home-3d-card-back:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#09051222,#09051255 70%,#090512cc)}
+.home-3d-portal-label{position:absolute;z-index:1;left:0;right:0;bottom:12px;text-align:center;color:#fff;font:800 9px "DM Sans",sans-serif;letter-spacing:.2em;text-shadow:0 2px 10px #000}
+.home-3d-card-inner.is-turning{animation:home3d-card-turn 1.18s cubic-bezier(.45,.05,.2,1) both}
+@keyframes home3d-card-turn{0%{transform:rotateY(0)}42%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.home-3d-card-inner.is-turning{animation:none!important}}
+@media(max-width:900px){.gallery-hub{grid-template-columns:minmax(0,1fr)!important}.gallery-hub-3d{order:0}.gallery-hub-images{order:1}}
