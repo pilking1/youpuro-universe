@@ -1440,3 +1440,27 @@ body > footer { flex-shrink:0; }
 @keyframes ypu-line-corrupt{from{transform:translateX(-3px);filter:hue-rotate(0deg)}to{transform:translateX(3px);filter:hue-rotate(90deg)}}
 @keyframes ypu-stage-glitch{0%,100%{filter:none;transform:translateX(0)}25%{filter:contrast(1.7) hue-rotate(65deg);transform:translateX(-3px)}50%{filter:invert(.18) saturate(2);transform:translateX(3px)}75%{filter:contrast(2);transform:translateX(-2px)}}
 @media(prefers-reduced-motion:reduce){.ypu-surprise-scene *,.ypu-shake-screen,.ypu-shell-shake,.ypu-glitch-active .cylinder-3d-stage{animation:none!important}}
+
+
+/* Refuerzo visual: los efectos deben dominar la escena, no parecer avisos estáticos. */
+.ypu-shake-flash,.ypu-matrix-flash{position:absolute;inset:0;pointer-events:none}
+.ypu-shake-flash{background:repeating-linear-gradient(0deg,transparent 0 18px,#ff285522 19px 20px);animation:ypu-flash-pulse .16s steps(2,end) 8}
+.ypu-matrix-flash{background:linear-gradient(180deg,transparent,#00ff3818 45%,transparent);mix-blend-mode:screen;animation:ypu-matrix-sweep 1.4s linear infinite}
+@keyframes ypu-flash-pulse{50%{background-color:#ff174422;opacity:.25}}
+@keyframes ypu-matrix-sweep{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.ypu-error-scanlines,.ypu-corrupt-noise{position:absolute;inset:0;pointer-events:none}
+.ypu-error-scanlines{z-index:1;background:repeating-linear-gradient(0deg,#ff24420d 0 2px,transparent 2px 5px),radial-gradient(ellipse,#ff173522,transparent 70%);animation:ypu-error-flicker .12s steps(2,end) infinite}
+.ypu-error-tear,.ypu-corrupt-slice{position:absolute;left:-5%;width:110%;height:3px;top:var(--y);background:linear-gradient(90deg,transparent,#ff315f,#fff,#00eaff,transparent);opacity:0;animation:ypu-tear-flash .32s steps(2,end) var(--delay) infinite}
+.ypu-error-panel{z-index:3;animation:ypu-error-in .25s steps(3,end) both,ypu-panel-jitter .18s steps(2,end) infinite}
+.ypu-error-code{font-family:ui-monospace,monospace;font-weight:1000;letter-spacing:-.08em}
+@keyframes ypu-error-flicker{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes ypu-tear-flash{0%,100%{opacity:0;transform:translateX(0)}35%{opacity:.9;transform:translateX(18px)}70%{opacity:.6;transform:translateX(-14px)}}
+@keyframes ypu-panel-jitter{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+.ypu-corrupt-noise{z-index:1;background:repeating-linear-gradient(90deg,#ff2b6b12 0 1px,transparent 1px 4px),repeating-linear-gradient(0deg,#70faff12 0 1px,transparent 1px 3px);mix-blend-mode:screen;animation:ypu-noise-flash .09s steps(2,end) infinite}
+.ypu-corrupt-slice{z-index:2;height:clamp(5px,2vh,14px);background:linear-gradient(90deg,transparent,#00efff99,#ff2a7199,transparent);mix-blend-mode:screen;animation:ypu-tear-flash .22s steps(2,end) var(--delay) infinite}
+.ypu-corrupt-panel{z-index:3;animation:ypu-error-in .2s steps(3,end) both,ypu-corrupt-jump .16s steps(2,end) infinite}
+.ypu-corrupt-line{position:relative;text-shadow:2px 0 #ff286c,-2px 0 #00eaff;animation:ypu-line-corrupt .22s steps(2,end) infinite alternate}
+@keyframes ypu-noise-flash{0%{opacity:.2;filter:contrast(1)}50%{opacity:.9;filter:contrast(2)}100%{opacity:.35;filter:contrast(1.5)}}
+@keyframes ypu-corrupt-jump{0%,100%{transform:translate(0,0) skewX(0)}30%{transform:translate(3px,-1px) skewX(-1deg)}60%{transform:translate(-3px,1px) skewX(1deg)}}
+.ypu-code-column{z-index:2;font-weight:1000;filter:drop-shadow(0 0 5px #00ff77)}
+@media(prefers-reduced-motion:reduce){.ypu-surprise-scene *{animation:none!important}}
