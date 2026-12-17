@@ -46,20 +46,58 @@ new MutationObserver(()=>{collect();schedule();}).observe(gallery,{childList:tru
 const surprise=document.getElementById('surprise-weather'),layer=document.getElementById('weather-surprise-layer');
 function launchSurprise(){
  if(!surprise||!layer||reducedMotion)return;
- clearTimeout(effectTimer);layer.replaceChildren();
- const effects=['fireworks','portal','aurora','meteors','sparks','storm','snow'];
+ clearTimeout(effectTimer);
+ layer.replaceChildren();
+ document.body.classList.remove('ypu-shake-screen');
+ const effects=['shake','code-rain','error-404','corrupt-text'];
  const type=effects[Math.floor(Math.random()*effects.length)];
- const scene=document.createElement('div');scene.className='weather-scene scene-'+type;
- const add=(cls,styles={})=>{const el=document.createElement('i');el.className=cls;for(const [k,v] of Object.entries(styles))el.style.setProperty(k,v);scene.append(el);};
- if(type==='fireworks'){for(let i=0;i<4;i++)add('firework-burst',{'--x':(12+Math.random()*76)+'%','--y':(16+Math.random()*42)+'%','--delay':(i*.28+Math.random()*.15)+'s'});}
- else if(type==='portal'){add('dimensional-portal');add('portal-runes');}
- else if(type==='aurora'){for(let i=0;i<4;i++)add('aurora-wave',{'--wave':i,'--delay':(i*.22)+'s'});}
- else if(type==='meteors'){for(let i=0;i<7;i++)add('meteor-streak',{'--x':(8+Math.random()*85)+'%','--y':(8+Math.random()*42)+'%','--delay':(Math.random()*.9)+'s','--length':(45+Math.random()*65)+'px'});}
- else if(type==='sparks'){for(let i=0;i<30;i++)add('ember-particle',{'--x':(4+Math.random()*92)+'%','--delay':(Math.random()*1.5)+'s','--drift':(-35+Math.random()*70)+'px','--size':(2+Math.random()*3)+'px'});}
- else if(type==='storm'){add('storm-cloud');add('rain-curtain');add('lightning-bolt');}
- else if(type==='snow'){for(let i=0;i<32;i++)add('snow-particle',{'--x':(3+Math.random()*94)+'%','--delay':(Math.random()*2)+'s','--drift':(-24+Math.random()*48)+'px','--size':(2+Math.random()*4)+'px'});}
- layer.append(scene);layer.classList.add('is-active');surprise.classList.add('is-surprising');
- effectTimer=setTimeout(()=>{layer.classList.remove('is-active');surprise.classList.remove('is-surprising');setTimeout(()=>layer.replaceChildren(),700);},type==='fireworks'?3900:type==='storm'?4300:3600);
+ const scene=document.createElement('div');
+ scene.className='weather-scene ypu-surprise-scene effect-'+type;
+ const add=(tag,cls,textValue)=>{
+  const el=document.createElement(tag);
+  el.className=cls;
+  if(textValue!==undefined)el.textContent=textValue;
+  scene.append(el);
+  return el;
+ };
+ if(type==='shake'){
+  document.body.classList.add('ypu-shake-screen');
+  add('div','ypu-effect-label','⚠ ANOMALÍA DETECTADA');
+ }else if(type==='code-rain'){
+  for(let i=0;i<34;i++){
+   const column=add('i','ypu-code-column');
+   column.textContent=Array.from({length:8+Math.floor(Math.random()*12)},()=>Math.random()<.5?'0':'1').join('\n');
+   column.style.setProperty('--x',(i/34*100)+'%');
+   column.style.setProperty('--delay',(Math.random()*1.4)+'s');
+   column.style.setProperty('--speed',(1.5+Math.random()*1.8)+'s');
+  }
+  add('div','ypu-effect-label','REALIDAD EN CÓDIGO');
+ }else if(type==='error-404'){
+  const panel=add('div','ypu-error-panel');
+  const code=add('strong','ypu-error-code','404');
+  const title=add('b','ypu-error-title','UNIVERSO NO ENCONTRADO');
+  const detail=add('span','ypu-error-detail','La realidad solicitada no responde.');
+  const status=add('small','ypu-error-status','REINICIANDO SISTEMA…');
+  panel.append(code,title,detail,status);
+ }else{
+  const panel=add('div','ypu-corrupt-panel');
+  add('strong','ypu-corrupt-heading','SIGNAL CORRUPTED');
+  const words=['Y0UPUR0_UN1VERSE','R3AL1DAD//FR4GM3NT4D','ERR0R_D1M3NS10NAL','S1ST3MA_N0_ENC0NTR4D0'];
+  for(let i=0;i<4;i++)add('span','ypu-corrupt-line',words[Math.floor(Math.random()*words.length)]+' ▓▒░ '+Math.random().toString(16).slice(2,8).toUpperCase());
+  panel.append(add('small','ypu-corrupt-footer','RECUPERANDO SEÑAL…'));
+ }
+ layer.append(scene);
+ layer.classList.add('is-active');
+ surprise.classList.add('is-surprising');
+ if(type==='shake')document.querySelector('.cylinder-3d-shell')?.classList.add('ypu-shell-shake');
+ if(type==='corrupt-text')document.querySelector('.cylinder-3d-shell')?.classList.add('ypu-glitch-active');
+ effectTimer=setTimeout(()=>{
+  layer.classList.remove('is-active');
+  surprise.classList.remove('is-surprising');
+  document.body.classList.remove('ypu-shake-screen');
+  document.querySelector('.cylinder-3d-shell')?.classList.remove('ypu-shell-shake','ypu-glitch-active');
+  setTimeout(()=>layer.replaceChildren(),500);
+ },type==='shake'?1900:3600);
 }
 surprise?.addEventListener('click',launchSurprise);
 collect();schedule();
