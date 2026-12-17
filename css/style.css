@@ -1364,3 +1364,12 @@ body > footer { flex-shrink:0; }
 @keyframes bolt-flash{0%,17%,35%,52%,100%{opacity:0}7%,25%,43%{opacity:1}}
 @keyframes storm-flash{0%,17%,35%,52%,100%{opacity:0}7%,25%,43%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.weather-scene,.weather-scene *{animation:none!important}}
+
+/* SORPRÉNDEME v3 — cohetes que ascienden desde abajo y estallan en altura */
+.scene-fireworks{background:linear-gradient(180deg,#050610 0%,#090817 62%,#10091b 100%)}
+.firework-burst{width:3px;height:15px;border-radius:50%;background:linear-gradient(180deg,transparent 0%,#fff 35%,#ffe9a3 72%,#ff9b35 100%);box-shadow:0 0 5px 2px #ffe7a0,0 0 13px 3px #ff9b35;transform-origin:50% 100%;animation:rocket-ascent-burst 2.15s cubic-bezier(.18,.68,.25,1) var(--delay) both}
+.firework-burst:before,.firework-burst:after{inset:-5px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#fff8d9 0deg 1.1deg,transparent 1.8deg 11deg);mask:radial-gradient(circle,transparent 0 10%,#000 17% 61%,transparent 68%);animation:rocket-starburst 2.15s ease-out var(--delay) both}
+.firework-burst:after{inset:-3px;background:repeating-conic-gradient(from 8deg,#ff9c43 0deg 1deg,transparent 2deg 16deg);mask:radial-gradient(circle,transparent 0 18%,#000 24% 48%,transparent 55%);animation:rocket-starburst 2.15s ease-out var(--delay) both}
+@keyframes rocket-ascent-burst{0%{opacity:0;transform:translate3d(0,72vh,0) scaleY(1.9)}5%{opacity:1}48%{opacity:1;transform:translate3d(0,25vh,0) scaleY(1.35)}61%{opacity:1;transform:translate3d(0,0,0) scaleY(1)}66%{opacity:1;transform:translate3d(0,0,0) scale(1.5)}100%{opacity:0;transform:translate3d(0,0,0) scale(2.1)}}
+@keyframes rocket-starburst{0%,58%{opacity:0;transform:scale(.05) rotate(0)}64%{opacity:1;transform:scale(.25) rotate(12deg)}82%{opacity:1;transform:scale(2.4) rotate(48deg)}100%{opacity:0;transform:scale(3.5) rotate(78deg)}}
+@media(prefers-reduced-motion:reduce){.firework-burst,.firework-burst:before,.firework-burst:after{animation:none!important;opacity:0!important}}
