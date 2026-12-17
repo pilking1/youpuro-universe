@@ -1412,3 +1412,31 @@ body > footer { flex-shrink:0; }
 .scene-storm .rain-curtain{opacity:0;animation:rain-fall 2.8s linear .3s both}
 .scene-storm .lightning-bolt{left:50%;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){.weather-surprise-layer,.weather-surprise-layer *{animation:none!important;opacity:0!important}}
+
+
+/* YouPuro Universe — efectos aleatorios de SORPRÉNDEME */
+.weather-surprise-layer .ypu-surprise-scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:rgba(3,4,12,.28);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.ypu-effect-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;border:1px solid #b46bff99;border-radius:8px;background:#080510dd;color:#f2d7ff;font-size:clamp(10px,2vw,15px);font-weight:900;letter-spacing:.16em;text-align:center;text-shadow:0 0 14px #c45cff;animation:ypu-label-pulse .45s steps(2,end) infinite}
+.ypu-shake-screen{animation:ypu-screen-shake .13s linear 7}
+.ypu-shell-shake{animation:ypu-shell-jolt .12s linear 8}
+@keyframes ypu-screen-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(5px,3px)}}
+@keyframes ypu-shell-jolt{0%,100%{filter:none}25%{filter:contrast(1.7) saturate(1.8)}50%{filter:brightness(1.6)}75%{filter:contrast(1.8)}}
+@keyframes ypu-label-pulse{50%{opacity:.35;text-shadow:0 0 25px #ff2a9d}}
+.ypu-code-column{position:absolute;top:-115%;left:var(--x);white-space:pre;font-size:clamp(10px,1.6vw,17px);line-height:1.25;font-weight:900;color:#7dffb1;text-shadow:0 0 8px #00ff77,0 0 18px #00ff77;opacity:0;animation:ypu-code-fall var(--speed) linear var(--delay) infinite}
+@keyframes ypu-code-fall{0%{transform:translateY(-5%);opacity:0}12%{opacity:.95}85%{opacity:.8}100%{transform:translateY(230%);opacity:0}}
+.ypu-error-panel,.ypu-corrupt-panel{position:relative;z-index:2;width:min(88%,520px);padding:clamp(18px,4vw,34px);border:1px solid #ff315f99;border-radius:13px;background:linear-gradient(145deg,#100713f2,#080910f2);box-shadow:0 0 25px #ff174455,inset 0 0 25px #ff174411;text-align:center;color:#fff;animation:ypu-error-in .35s steps(4,end) both}
+.ypu-error-code{display:block;color:#ff315f;font-size:clamp(54px,12vw,100px);line-height:1;text-shadow:4px 0 #00eaff,-4px 0 #ff1744,0 0 25px #ff1744;animation:ypu-text-glitch .22s steps(2,end) infinite}
+.ypu-error-title{display:block;margin:12px 0 7px;color:#ffe9f0;font-size:clamp(12px,2.5vw,19px);letter-spacing:.12em}
+.ypu-error-detail,.ypu-error-status{display:block;color:#c6b7c5;font-size:clamp(10px,1.8vw,13px)}
+.ypu-error-status{margin-top:17px;color:#ff7594;letter-spacing:.14em;animation:ypu-label-pulse .6s steps(2,end) infinite}
+.ypu-corrupt-panel{border-color:#9d65ff99;box-shadow:0 0 30px #9d65ff44,inset 0 0 25px #9d65ff18}
+.ypu-corrupt-heading{display:block;margin-bottom:14px;color:#c99cff;font-size:clamp(17px,4vw,27px);letter-spacing:.16em;text-shadow:3px 0 #00f0ff,-3px 0 #ff286c;animation:ypu-text-glitch .18s steps(2,end) infinite}
+.ypu-corrupt-line{display:block;margin:8px 0;color:#a9f7ff;font-size:clamp(10px,2vw,15px);letter-spacing:.08em;overflow-wrap:anywhere;animation:ypu-line-corrupt .35s steps(2,end) infinite alternate}
+.ypu-corrupt-line:nth-of-type(odd){color:#ff8ab5;animation-delay:.13s}
+.ypu-corrupt-footer{display:block;margin-top:18px;color:#c99cff;font-size:10px;letter-spacing:.18em}
+.ypu-glitch-active .cylinder-3d-stage{animation:ypu-stage-glitch .2s steps(2,end) 12}
+@keyframes ypu-error-in{from{opacity:0;transform:scale(.94) skewX(-5deg)}to{opacity:1;transform:scale(1) skewX(0)}}
+@keyframes ypu-text-glitch{0%,100%{transform:translateX(0);clip-path:inset(0)}25%{transform:translateX(3px);clip-path:inset(12% 0 55%)}50%{transform:translateX(-3px);clip-path:inset(55% 0 15%)}75%{transform:translateX(2px);clip-path:inset(35% 0 30%)}}
+@keyframes ypu-line-corrupt{from{transform:translateX(-3px);filter:hue-rotate(0deg)}to{transform:translateX(3px);filter:hue-rotate(90deg)}}
+@keyframes ypu-stage-glitch{0%,100%{filter:none;transform:translateX(0)}25%{filter:contrast(1.7) hue-rotate(65deg);transform:translateX(-3px)}50%{filter:invert(.18) saturate(2);transform:translateX(3px)}75%{filter:contrast(2);transform:translateX(-2px)}}
+@media(prefers-reduced-motion:reduce){.ypu-surprise-scene *,.ypu-shake-screen,.ypu-shell-shake,.ypu-glitch-active .cylinder-3d-stage{animation:none!important}}
