@@ -1278,3 +1278,15 @@ body > footer { flex-shrink:0; }
     padding:15px;
   }
 }
+
+/* Redes oficiales: panel social dentro del menú lateral */
+.menu-social{margin-top:10px;padding:19px 13px 12px;border-top:1px solid #ffffff1c;border-bottom:1px solid #ffffff1c;background:linear-gradient(110deg,#ffffff05,#a34dff0b,#ffffff03)}
+.menu-social h2{margin:0 0 16px;color:#aeb4c2;font-size:11px;font-weight:800;letter-spacing:.2em}
+.menu-social-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+.social-link{display:grid;place-items:center;width:43px;height:43px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff08;color:#dce0ea;transition:transform .2s,border-color .2s,background .2s,filter .2s;justify-self:center}
+.social-link svg{width:22px;height:22px;fill:currentColor}
+.social-link:hover,.social-link:focus-visible{transform:translateY(-3px) scale(1.07);background:#ffffff13;border-color:currentColor;filter:drop-shadow(0 0 9px currentColor);outline:none}
+.social-facebook{color:#62a0ff}.social-tiktok{color:#f5f5f5}.social-x{color:#f5f5f5}.social-bluesky{color:#58a9ff}.social-mastodon{color:#8d79ff}.social-youtube{color:#ff555f}.social-soundcloud{color:#ff8a42}.social-pinterest{color:#ff6579}.social-instagram{color:#e58bca}
+.menu-social p{margin:15px 0 0;color:#7f8796;font-size:10px;line-height:1.5}
+@media(max-width:600px){.menu-social{padding:17px 12px 12px}.menu-social-grid{gap:10px 8px}.social-link{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.social-link{transition:none}}
