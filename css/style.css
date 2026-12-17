@@ -1340,3 +1340,27 @@ body > footer { flex-shrink:0; }
 @keyframes bolt-flash{0%,15%,32%,48%,100%{opacity:0}8%,25%,40%{opacity:1}}
 @keyframes storm-flash{0%,15%,32%,48%,100%{background:transparent}8%,25%,40%{background:#b8dfff22}}
 @media(prefers-reduced-motion:reduce){.weather-surprise-layer *,.surprise-weather-button{animation:none!important;transition:none!important}}
+
+
+/* SORPRÉNDEME v2 — escenarios CSS más atmosféricos y ligeros.
+   Se animan principalmente transform y opacity; sin canvas, filtros pesados ni assets. */
+.weather-scene{isolation:isolate}
+.scene-fireworks:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#512b8b22,transparent 60%);animation:sky-glow 1.8s ease both}
+@keyframes sky-glow{0%,100%{opacity:0}35%{opacity:1}}
+.firework-burst{width:4px;height:4px;background:#fff;border-radius:50%;box-shadow:0 0 5px 2px #fff,0 0 14px 4px #ffc85b}
+.firework-burst:before{inset:-4px;background:repeating-conic-gradient(from 0deg,#fff7cf 0deg 1.2deg,transparent 1.8deg 12deg);mask:radial-gradient(circle,transparent 0 14%,#000 19% 58%,transparent 64%);animation:firework-rays 1.55s cubic-bezier(.12,.7,.2,1) var(--delay) both}
+.firework-burst:after{inset:-2px;background:repeating-conic-gradient(#ff9f43 0deg 1deg,transparent 2deg 18deg);mask:radial-gradient(circle,transparent 0 20%,#000 26% 48%,transparent 55%);animation:firework-rays 1.8s ease-out var(--delay) both}
+.storm-cloud{left:50%;top:13%;width:min(68%,290px);height:65px;border-radius:55px;background:linear-gradient(180deg,#8993a5 0%,#596273 24%,#303747 70%,#171d2b 100%);box-shadow:inset 0 5px 9px #e5edff55,inset 0 -12px 16px #080b13aa,0 16px 24px #0008;animation:cloud-arrive 1.25s cubic-bezier(.2,.7,.2,1) both,cloud-depart 1.1s ease 2.9s forwards}
+.storm-cloud:before,.storm-cloud:after{bottom:15px;background:radial-gradient(ellipse at 40% 25%,#b3bdcc 0%,#737e91 32%,#3c4658 68%,#252c3b 100%);box-shadow:inset -7px -8px 12px #11182788}
+.storm-cloud:before{left:14%;width:45%;height:88px}
+.storm-cloud:after{right:12%;width:50%;height:102px}
+.weather-scene:has(.storm-cloud):after{content:"";position:absolute;left:12%;right:12%;top:24%;height:12%;border-radius:50%;background:linear-gradient(180deg,#151b28aa,transparent);opacity:.8}
+.rain-curtain{inset:30% 3% 0;background:repeating-linear-gradient(102deg,transparent 0 11px,#c9e6ff00 12px,#c9e6ffbb 13px,transparent 14px 25px),repeating-linear-gradient(97deg,transparent 0 29px,#a8d7ff99 30px,transparent 31px 48px);opacity:0;animation:rain-fall 2.8s linear .55s both}
+.scene-rain:before{content:"";position:absolute;inset:27% 0 0;background:linear-gradient(180deg,#667b9b08,#263d5b55 65%,#0b142455);animation:rain-atmosphere 2.8s ease .4s both}
+@keyframes rain-atmosphere{0%,100%{opacity:0}20%,80%{opacity:1}}
+.lightning-bolt{top:29%;width:40px;height:145px;background:linear-gradient(100deg,#d5efff,#fff 45%,#a9d8ff);clip-path:polygon(58% 0,100% 0,67% 39%,91% 39%,15% 100%,39% 53%,0 53%);filter:drop-shadow(0 0 5px #d9f2ff) drop-shadow(0 0 18px #80bfff);animation:bolt-flash 2.1s steps(1,end) .65s both}
+.lightning-bolt:before{content:"";position:absolute;left:24px;top:57px;width:54px;height:65px;background:#dff4ff;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(18deg);opacity:.9}
+.scene-lightning:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#d8efff44,transparent 62%);animation:storm-flash 2.1s steps(1,end) .65s both}
+@keyframes bolt-flash{0%,17%,35%,52%,100%{opacity:0}7%,25%,43%{opacity:1}}
+@keyframes storm-flash{0%,17%,35%,52%,100%{opacity:0}7%,25%,43%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.weather-scene,.weather-scene *{animation:none!important}}
