@@ -62,7 +62,7 @@ function launchSurprise(){
  };
  if(type==='shake'){
   document.body.classList.add('ypu-shake-screen');
-  add('div','ypu-effect-label','⚠ ANOMALÍA DETECTADA');
+  add('div','ypu-shake-flash');
  }else if(type==='code-rain'){
   for(let i=0;i<34;i++){
    const column=add('i','ypu-code-column');
@@ -71,8 +71,10 @@ function launchSurprise(){
    column.style.setProperty('--delay',(Math.random()*1.4)+'s');
    column.style.setProperty('--speed',(1.5+Math.random()*1.8)+'s');
   }
-  add('div','ypu-effect-label','REALIDAD EN CÓDIGO');
+  add('div','ypu-matrix-flash');
  }else if(type==='error-404'){
+  add('div','ypu-error-scanlines');
+  for(let i=0;i<9;i++){const bar=add('i','ypu-error-tear');bar.style.setProperty('--y',(8+i*10+Math.random()*5)+'%');bar.style.setProperty('--delay',(Math.random()*.35)+'s');}
   const panel=add('div','ypu-error-panel');
   const code=add('strong','ypu-error-code','404');
   const title=add('b','ypu-error-title','UNIVERSO NO ENCONTRADO');
@@ -80,6 +82,8 @@ function launchSurprise(){
   const status=add('small','ypu-error-status','REINICIANDO SISTEMA…');
   panel.append(code,title,detail,status);
  }else{
+  add('div','ypu-corrupt-noise');
+  for(let i=0;i<12;i++){const bar=add('i','ypu-corrupt-slice');bar.style.setProperty('--y',(Math.random()*100)+'%');bar.style.setProperty('--delay',(Math.random()*.4)+'s');}
   const panel=add('div','ypu-corrupt-panel');
   add('strong','ypu-corrupt-heading','SIGNAL CORRUPTED');
   const words=['Y0UPUR0_UN1VERSE','R3AL1DAD//FR4GM3NT4D','ERR0R_D1M3NS10NAL','S1ST3MA_N0_ENC0NTR4D0'];
