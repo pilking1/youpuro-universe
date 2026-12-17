@@ -141,6 +141,39 @@
     });
   }
 
+
+  function renderSearchSuggestions() {
+    const results = $("#search-suggestions");
+    if (!results) return;
+    const term = normalize(searchInput.value.trim());
+    if (!term) {
+      results.innerHTML = '<p class="search-hint">Escribe un nombre o una inicial para descubrir imágenes.</p>';
+      return;
+    }
+    const matchingCharacters = catalog.characters.filter(character => normalize(character.name).startsWith(term));
+    let matches;
+    if (matchingCharacters.length) {
+      const ids = new Set(matchingCharacters.map(character => character.id));
+      matches = catalog.wallpapers.filter(item => ids.has(item.character));
+    } else {
+      const terms = term.split(" ").filter(Boolean);
+      matches = catalog.wallpapers.filter(item => {
+        const character = catalog.characters.find(entry => entry.id === item.character);
+        const haystack = normalize([item.title, characterName(item.character), character && character.description, (item.tags || []).join(" "), (item.keywords || []).join(" "), item.description].filter(Boolean).join(" "));
+        return terms.every(word => haystack.includes(word));
+      });
+    }
+    const shuffled = [...matches];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const chosen = shuffled.slice(0, 8);
+    const label = matchingCharacters.length ? matchingCharacters.map(item => item.name).join(" · ") : "Resultados de búsqueda";
+    results.innerHTML = '<div class="search-results-heading"><span>COINCIDENCIAS VISUALES</span><small>' + esc(label) + ' · ' + matches.length + ' imágenes</small></div>' +
+      (chosen.length ? '<div class="search-suggestion-grid">' + chosen.map(card).join("") + '</div>' : '<p class="search-hint">No encontramos imágenes coincidentes. Prueba con otro nombre.</p>');
+  }
+
   function render() {
     const items = filtered();
     gallery.innerHTML = items.map(card).join("");
@@ -337,6 +370,10 @@
     const target = event.target.closest("[data-open]");
     if (target) {
       openWallpaper(target.dataset.open);
+      if (target.closest(".search-panel")) {
+        searchPanel.classList.add("hidden");
+        $("#search-toggle").setAttribute("aria-expanded", "false");
+      }
     }
   });
 
@@ -377,6 +414,7 @@
     searchPanel.classList.toggle("hidden", !opening);
     $("#search-toggle").setAttribute("aria-expanded", String(opening));
     if (opening) {
+      renderSearchSuggestions();
       searchInput.focus();
     } else {
       searchInput.value = "";
@@ -388,6 +426,7 @@
   searchInput.addEventListener("input", event => {
     query = event.target.value;
     render();
+    renderSearchSuggestions();
   });
 
   $("#close-dialog").addEventListener("click", closeDialog);
@@ -409,7 +448,7 @@
 
   $("#year").textContent = new Date().getFullYear();
   if (searchInput) searchInput.value = query;
-  if (query) { searchPanel.classList.remove("hidden"); $("#search-toggle").setAttribute("aria-expanded", "true"); }
+  if (query) { searchPanel.classList.remove("hidden"); $("#search-toggle").setAttribute("aria-expanded", "true"); renderSearchSuggestions(); }
   if (!catalog.characters.some(character => character.id === activeFilter)) activeFilter = "all";
 
   // Registrar sin esperar a load: init() realiza una petición de red asíncrona.
