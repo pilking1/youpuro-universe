@@ -45,13 +45,21 @@ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setT
 new MutationObserver(()=>{collect();schedule();}).observe(gallery,{childList:true,subtree:true});
 const surprise=document.getElementById('surprise-weather'),layer=document.getElementById('weather-surprise-layer');
 function launchSurprise(){
- if(!surprise||!layer)return;
+ if(!surprise||!layer||reducedMotion)return;
  clearTimeout(effectTimer);layer.replaceChildren();
- const type=Math.floor(Math.random()*3),scene=document.createElement('div');scene.className='weather-scene '+(type===0?'scene-fireworks':type===1?'scene-rain':'scene-lightning');
- if(type===0){for(let i=0;i<4;i++){const burst=document.createElement('i');burst.className='firework-burst';burst.style.setProperty('--x',(15+Math.random()*70)+'%');burst.style.setProperty('--y',(15+Math.random()*55)+'%');burst.style.setProperty('--delay',(Math.random()*.65)+'s');scene.append(burst);}}
- else {const cloud=document.createElement('i');cloud.className='storm-cloud';scene.append(cloud);if(type===1){const rain=document.createElement('i');rain.className='rain-curtain';scene.append(rain);}else{const bolt=document.createElement('i');bolt.className='lightning-bolt';scene.append(bolt);}}
+ const effects=['fireworks','portal','aurora','meteors','sparks','storm','snow'];
+ const type=effects[Math.floor(Math.random()*effects.length)];
+ const scene=document.createElement('div');scene.className='weather-scene scene-'+type;
+ const add=(cls,styles={})=>{const el=document.createElement('i');el.className=cls;for(const [k,v] of Object.entries(styles))el.style.setProperty(k,v);scene.append(el);};
+ if(type==='fireworks'){for(let i=0;i<4;i++)add('firework-burst',{'--x':(12+Math.random()*76)+'%','--y':(16+Math.random()*42)+'%','--delay':(i*.28+Math.random()*.15)+'s'});}
+ else if(type==='portal'){add('dimensional-portal');add('portal-runes');}
+ else if(type==='aurora'){for(let i=0;i<4;i++)add('aurora-wave',{'--wave':i,'--delay':(i*.22)+'s'});}
+ else if(type==='meteors'){for(let i=0;i<7;i++)add('meteor-streak',{'--x':(8+Math.random()*85)+'%','--y':(8+Math.random()*42)+'%','--delay':(Math.random()*.9)+'s','--length':(45+Math.random()*65)+'px'});}
+ else if(type==='sparks'){for(let i=0;i<30;i++)add('ember-particle',{'--x':(4+Math.random()*92)+'%','--delay':(Math.random()*1.5)+'s','--drift':(-35+Math.random()*70)+'px','--size':(2+Math.random()*3)+'px'});}
+ else if(type==='storm'){add('storm-cloud');add('rain-curtain');add('lightning-bolt');}
+ else if(type==='snow'){for(let i=0;i<32;i++)add('snow-particle',{'--x':(3+Math.random()*94)+'%','--delay':(Math.random()*2)+'s','--drift':(-24+Math.random()*48)+'px','--size':(2+Math.random()*4)+'px'});}
  layer.append(scene);layer.classList.add('is-active');surprise.classList.add('is-surprising');
- effectTimer=setTimeout(()=>{layer.classList.remove('is-active');surprise.classList.remove('is-surprising');setTimeout(()=>layer.replaceChildren(),650);},type===0?3000:4200);
+ effectTimer=setTimeout(()=>{layer.classList.remove('is-active');surprise.classList.remove('is-surprising');setTimeout(()=>layer.replaceChildren(),700);},type==='fireworks'?3900:type==='storm'?4300:3600);
 }
 surprise?.addEventListener('click',launchSurprise);
 collect();schedule();
