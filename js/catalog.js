@@ -1,6 +1,6 @@
 /* Catálogo completo de respaldo para YouPuro Universe.
    Permite mostrar los fondos incluso si falla la petición a /data/wallpapers.json. */
-window.FALLBACK_CATALOG = window.FALLBACK_CATALOG = {
+window.FALLBACK_CATALOG = {
   "version": 1,
   "updatedAt": "2026-12-17",
   "characters": [
