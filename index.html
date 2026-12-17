@@ -81,6 +81,11 @@
     <a class="topbar-brand" href="#inicio" aria-label="YouPuro Universe — ir al inicio"><img src="https://files.catbox.moe/3lb77f.png" alt="YouPuro Universe"></a>
     <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" aria-expanded="false" title="Buscar">⌕</button>
   </header>
+  <section class="search-panel hidden" id="search-panel">
+    <label class="sr-only" for="search-input">Buscar fondos</label>
+    <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
+    <div id="search-suggestions" class="search-suggestions" aria-live="polite"><p class="search-hint">Escribe un nombre o una inicial para descubrir imágenes.</p></div>
+  </section>
   <main>
     <nav class="universe-main-nav" id="menu-principal" aria-label="Menú principal" aria-hidden="true">
       <a href="#inicio">Inicio</a>
@@ -157,10 +162,7 @@
         <a class="gallery-more-link" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       </div>
     </section>
-    <section class="search-panel hidden" id="search-panel">
-      <label class="sr-only" for="search-input">Buscar fondos</label>
-      <input id="search-input" type="search" placeholder="Buscar personaje o fondo…">
-    </section>
+    
     <section class="section home-library-fallback" id="explorar">
       <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explorar personajes</h2></div><span class="count" id="wallpaper-count" aria-live="polite">0 fondos</span></div>
       <div class="gallery" id="gallery"></div>
