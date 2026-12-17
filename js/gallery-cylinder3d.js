@@ -43,66 +43,7 @@ stage.addEventListener('pointercancel',()=>{startX=null;schedule();},{passive:tr
 document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(autoTimer):schedule());
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,160);},{passive:true});
 new MutationObserver(()=>{collect();schedule();}).observe(gallery,{childList:true,subtree:true});
-const surprise=document.getElementById('surprise-weather'),layer=document.getElementById('weather-surprise-layer');
-function launchSurprise(){
- if(!surprise||!layer||reducedMotion)return;
- clearTimeout(effectTimer);
- layer.replaceChildren();
- document.body.classList.remove('ypu-shake-screen');
- const effects=['shake','code-rain','error-404','corrupt-text'];
- const type=effects[Math.floor(Math.random()*effects.length)];
- const scene=document.createElement('div');
- scene.className='weather-scene ypu-surprise-scene effect-'+type;
- const add=(tag,cls,textValue)=>{
-  const el=document.createElement(tag);
-  el.className=cls;
-  if(textValue!==undefined)el.textContent=textValue;
-  scene.append(el);
-  return el;
- };
- if(type==='shake'){
-  document.body.classList.add('ypu-shake-screen');
-  add('div','ypu-shake-flash');
- }else if(type==='code-rain'){
-  for(let i=0;i<34;i++){
-   const column=add('i','ypu-code-column');
-   column.textContent=Array.from({length:8+Math.floor(Math.random()*12)},()=>Math.random()<.5?'0':'1').join('\n');
-   column.style.setProperty('--x',(i/34*100)+'%');
-   column.style.setProperty('--delay',(Math.random()*1.4)+'s');
-   column.style.setProperty('--speed',(1.5+Math.random()*1.8)+'s');
-  }
-  add('div','ypu-matrix-flash');
- }else if(type==='error-404'){
-  add('div','ypu-error-scanlines');
-  for(let i=0;i<9;i++){const bar=add('i','ypu-error-tear');bar.style.setProperty('--y',(8+i*10+Math.random()*5)+'%');bar.style.setProperty('--delay',(Math.random()*.35)+'s');}
-  const panel=add('div','ypu-error-panel');
-  const code=add('strong','ypu-error-code','404');
-  const title=add('b','ypu-error-title','UNIVERSO NO ENCONTRADO');
-  const detail=add('span','ypu-error-detail','La realidad solicitada no responde.');
-  const status=add('small','ypu-error-status','REINICIANDO SISTEMA…');
-  panel.append(code,title,detail,status);
- }else{
-  add('div','ypu-corrupt-noise');
-  for(let i=0;i<12;i++){const bar=add('i','ypu-corrupt-slice');bar.style.setProperty('--y',(Math.random()*100)+'%');bar.style.setProperty('--delay',(Math.random()*.4)+'s');}
-  const panel=add('div','ypu-corrupt-panel');
-  add('strong','ypu-corrupt-heading','SIGNAL CORRUPTED');
-  const words=['Y0UPUR0_UN1VERSE','R3AL1DAD//FR4GM3NT4D','ERR0R_D1M3NS10NAL','S1ST3MA_N0_ENC0NTR4D0'];
-  for(let i=0;i<4;i++)add('span','ypu-corrupt-line',words[Math.floor(Math.random()*words.length)]+' ▓▒░ '+Math.random().toString(16).slice(2,8).toUpperCase());
-  panel.append(add('small','ypu-corrupt-footer','RECUPERANDO SEÑAL…'));
- }
- layer.append(scene);
- layer.classList.add('is-active');
- surprise.classList.add('is-surprising');
- if(type==='shake')document.querySelector('.cylinder-3d-shell')?.classList.add('ypu-shell-shake');
- if(type==='corrupt-text')document.querySelector('.cylinder-3d-shell')?.classList.add('ypu-glitch-active');
- effectTimer=setTimeout(()=>{
-  layer.classList.remove('is-active');
-  surprise.classList.remove('is-surprising');
-  document.body.classList.remove('ypu-shake-screen');
-  document.querySelector('.cylinder-3d-shell')?.classList.remove('ypu-shell-shake','ypu-glitch-active');
-  setTimeout(()=>layer.replaceChildren(),500);
- },type==='shake'?1900:3600);
-}
-surprise?.addEventListener('click',launchSurprise);
+// Efectos del botón definidos en galeria/index.html.
+
 collect();schedule();
 })();
