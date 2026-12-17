@@ -1373,3 +1373,13 @@ body > footer { flex-shrink:0; }
 @keyframes rocket-ascent-burst{0%{opacity:0;transform:translate3d(0,72vh,0) scaleY(1.9)}5%{opacity:1}48%{opacity:1;transform:translate3d(0,25vh,0) scaleY(1.35)}61%{opacity:1;transform:translate3d(0,0,0) scaleY(1)}66%{opacity:1;transform:translate3d(0,0,0) scale(1.5)}100%{opacity:0;transform:translate3d(0,0,0) scale(2.1)}}
 @keyframes rocket-starburst{0%,58%{opacity:0;transform:scale(.05) rotate(0)}64%{opacity:1;transform:scale(.25) rotate(12deg)}82%{opacity:1;transform:scale(2.4) rotate(48deg)}100%{opacity:0;transform:scale(3.5) rotate(78deg)}}
 @media(prefers-reduced-motion:reduce){.firework-burst,.firework-burst:before,.firework-burst:after{animation:none!important;opacity:0!important}}
+
+
+/* FIX: los efectos sorpresa nunca deben tapar las portadas 3D */
+.cylinder-3d-shell{isolation:isolate}
+.weather-surprise-layer{z-index:1!important;background:transparent!important}
+.cylinder-3d-glow{z-index:0}
+.cylinder-3d-floor{z-index:1;pointer-events:none}
+.cylinder-3d-stage{position:relative;z-index:2}
+.cylinder-3d-card{z-index:2}
+.weather-surprise-layer,.weather-surprise-layer *{pointer-events:none}
