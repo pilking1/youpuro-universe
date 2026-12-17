@@ -1,8 +1,8 @@
 /* Catálogo completo de respaldo para YouPuro Universe.
    Permite mostrar los fondos incluso si falla la petición a /data/wallpapers.json. */
-window.FALLBACK_CATALOG = {
+window.FALLBACK_CATALOG = window.FALLBACK_CATALOG = {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-17",
   "characters": [
     {
       "id": "weilis",
@@ -2160,6 +2160,40 @@ window.FALLBACK_CATALOG = {
         "fondos de pantalla",
         "descargar wallpaper",
         "YouPuro Universe"
+      ]
+    },
+    {
+      "id": "weilis-034",
+      "character": "weilis",
+      "title": "Weilis pensando en una nueva canción",
+      "image": "https://i.postimg.cc/R0zLrgXD/Weilis-pensando-en-una-nueva-cancion.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "música",
+        "composición",
+        "nueva canción",
+        "inspiración musical",
+        "universo pop",
+        "fondo de pantalla",
+        "wallpaper",
+        "wallpapers",
+        "fondo para móvil",
+        "fondo para celular",
+        "smartphone",
+        "android",
+        "youpuro universe",
+        "personaje original",
+        "colección digital"
+      ],
+      "keywords": [
+        "Weilis",
+        "Weilis pensando en una nueva canción",
+        "música",
+        "composición musical",
+        "inspiración",
+        "fondos de pantalla",
+        "descargar wallpaper"
       ]
     }
   ]
