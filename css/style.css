@@ -1383,3 +1383,32 @@ body > footer { flex-shrink:0; }
 .cylinder-3d-stage{position:relative;z-index:2}
 .cylinder-3d-card{z-index:2}
 .weather-surprise-layer,.weather-surprise-layer *{pointer-events:none}
+
+
+/* SORPRÉNDEME — siete espectáculos transparentes alrededor de la galería */
+.cylinder-3d-shell{position:relative;isolation:isolate;overflow:visible}
+.weather-surprise-layer{position:absolute!important;inset:0!important;z-index:5!important;overflow:visible!important;pointer-events:none!important;background:transparent!important}
+.weather-scene{position:absolute;inset:0;overflow:visible;pointer-events:none;background:transparent!important;z-index:5}
+.weather-scene i{position:absolute;display:block;pointer-events:none}
+.scene-fireworks .firework-burst{left:var(--x);top:var(--y);transform:none;animation:rocket-rise-local 2.35s cubic-bezier(.18,.68,.25,1) var(--delay) both}
+.scene-fireworks .firework-burst:before,.scene-fireworks .firework-burst:after{animation:rocket-starburst 2s ease-out calc(var(--delay) + 1.45s) both}
+@keyframes rocket-rise-local{0%{opacity:0;transform:translateY(68vh) scaleY(2)}8%{opacity:1}55%{opacity:1;transform:translateY(12vh) scaleY(1.2)}66%{opacity:1;transform:translateY(0) scale(1.5)}100%{opacity:0;transform:translateY(0) scale(2.4)}}
+.dimensional-portal{left:50%;top:50%;width:min(76vw,390px);aspect-ratio:1;border:3px solid #bd83ff;border-radius:50%;transform:translate(-50%,-50%) scale(.15) rotateX(68deg);box-shadow:0 0 12px #d7a4ff,0 0 35px #8e35ff,inset 0 0 28px #8e35ff99;animation:portal-open 3.5s ease-out both}
+.dimensional-portal:before,.dimensional-portal:after{content:"";position:absolute;inset:9%;border:2px solid #8b56ff;border-radius:50%;box-shadow:0 0 22px #a85bff;animation:portal-spin 5s linear infinite}
+.dimensional-portal:after{inset:20%;border-color:#61e9ff;animation-direction:reverse;opacity:.75}
+.portal-runes{left:50%;top:50%;width:min(88vw,450px);aspect-ratio:1;border:1px dashed #c7a1ff88;border-radius:50%;transform:translate(-50%,-50%);animation:portal-spin 12s linear infinite}
+@keyframes portal-open{0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotateX(68deg)}22%,78%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotateX(68deg)}}
+@keyframes portal-spin{to{rotate:360deg}}
+.aurora-wave{left:-20%;top:4%;width:140%;height:54%;border-radius:50%;background:linear-gradient(105deg,transparent 20%,#62ffb522 38%,#9b66ff55 52%,#48d9ff33 65%,transparent 82%);filter:blur(15px);opacity:0;transform:translateY(calc(var(--wave)*13px)) rotate(calc(var(--wave)*-4deg));animation:aurora-drift 3.5s ease var(--delay) both}
+@keyframes aurora-drift{0%,100%{opacity:0}15%,80%{opacity:.8}}
+.meteor-streak{left:var(--x);top:var(--y);width:var(--length);height:2px;background:linear-gradient(90deg,#fff,#a8dcff99,transparent);box-shadow:0 0 8px #a8dcff;transform:rotate(35deg);transform-origin:left;opacity:0;animation:meteor-fly 1.35s ease-in var(--delay) both}
+@keyframes meteor-fly{10%{opacity:1}100%{opacity:0;transform:translate(-130px,190px) rotate(35deg)}}
+.ember-particle,.snow-particle{left:var(--x);width:var(--size);height:var(--size);border-radius:50%;animation:particle-rise 3.1s ease-out var(--delay) both}
+.ember-particle{bottom:-8%;background:#ffc56a;box-shadow:0 0 7px 2px #ff8a35,0 0 15px #ffbd58}
+.snow-particle{top:-5%;background:#e8f5ff;box-shadow:0 0 8px #b8e2ff;animation-name:particle-fall;animation-duration:3.5s}
+@keyframes particle-rise{0%{opacity:0;transform:translate(0,0) scale(.5)}15%,75%{opacity:1}100%{opacity:0;transform:translate(var(--drift),-85vh) scale(1.4)}}
+@keyframes particle-fall{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:.9}100%{opacity:0;transform:translate(var(--drift),85vh)}}
+.scene-storm .storm-cloud{left:50%;transform:translateX(-50%)}
+.scene-storm .rain-curtain{opacity:0;animation:rain-fall 2.8s linear .3s both}
+.scene-storm .lightning-bolt{left:50%;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.weather-surprise-layer,.weather-surprise-layer *{animation:none!important;opacity:0!important}}
