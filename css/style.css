@@ -1283,3 +1283,17 @@ body > footer { flex-shrink:0; }
 .search-suggestion-grid .heart{font-size:17px;padding:2px}
 .search-hint{margin:12px 2px 3px;color:#9da2ae;font-size:12px;line-height:1.5}
 @media(max-width:600px){.search-panel{top:64px;padding:12px 14px 15px}.search-suggestion-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.search-suggestion-grid .card-meta strong{font-size:9px}.search-results-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Optimización móvil: eliminar desenfoques de capas fijas y brillo decorativo 3D. */
+.topbar,
+.bottom-nav,
+.search-panel {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.cylinder-3d-glow {
+  filter: none !important;
+  box-shadow: none !important;
+  opacity: .28 !important;
+}
