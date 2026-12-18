@@ -219,24 +219,24 @@
 
   function imageKitItems(files) {
     const rules = [
-      ["weilis", /\\bweilis\\b/i, "Weilis"],
-      ["pyrapuro", /\\bpyrapuro\\b/i, "Pyrapuro"],
-      ["pexvell", /\\bpexvell\\b/i, "Pexvell"],
-      ["interguene", /\\binterguene\\b/i, "Interguene"],
-      ["embajador", /\\bembajador\\b|\\bgueneponense\\b/i, "Embajador del Multiverso"],
-      ["zeltraunia", /\\bzeltraunia\\b/i, "Zeltraunia Eztélion 7"]
+      ["weilis", /\bweilis\b/i, "Weilis"],
+      ["pyrapuro", /\bpyrapuro\b/i, "Pyrapuro"],
+      ["pexvell", /\bpexvell\b/i, "Pexvell"],
+      ["interguene", /\binterguene\b/i, "Interguene"],
+      ["embajador", /\bembajador\b|\bgueneponense\b/i, "Embajador del Multiverso"],
+      ["zeltraunia", /\bzeltraunia\b/i, "Zeltraunia Eztélion 7"]
     ];
     return (Array.isArray(files) ? files : []).flatMap(file => {
-      if (!file || !file.fileId || !file.url || !/^https:\\/\\//i.test(file.url)) return [];
+      if (!file || !file.fileId || !file.url || !/^https:\/\//i.test(file.url)) return [];
       const name = String(file.name || "").trim();
-      if (!/\\.(jpe?g|png|webp|avif|gif)$/i.test(name)) return [];
+      if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(name)) return [];
       const tags = Array.isArray(file.tags) ? file.tags.join(" ") : "";
-      const searchable = (name + " " + tags).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+      const searchable = (name + " " + tags).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const match = rules.find(([, pattern]) => pattern.test(searchable));
       if (!match) return [];
       return [{
         id: "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, ""),
-        title: name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
+        title: name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
         character: match[2],
         image: file.url
       }];
