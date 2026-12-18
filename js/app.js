@@ -137,16 +137,21 @@
 
   function card(item) {
     const saved = favorites.has(item.id);
+    const title = String(item.title || "");
+    const longTitle = title.length > 34;
     return '<article class="wallpaper-card" data-id="' + esc(item.id) + '">' +
-      '<div class="artwork" data-open="' + esc(item.id) +
-      '" role="button" tabindex="0" aria-label="Ver fondo ' + esc(item.title) + '">' +
-      art(item) + '</div><div class="card-meta"><div><strong>' +
-      esc(item.title) + '</strong><small>' + esc(characterName(item.character)) +
-      '</small></div><button class="heart ' + (saved ? "saved" : "") +
+      '<div class="artwork">' +
+      '<div class="artwork-image" data-open="' + esc(item.id) +
+      '" role="button" tabindex="0" aria-label="Ver fondo ' + esc(title) + '">' +
+      art(item) + '</div>' +
+      '<div class="card-overlay"><div class="card-copy">' +
+      '<strong>' + esc(title) + '</strong><small>' + esc(characterName(item.character)) + '</small>' +
+      (longTitle ? '<button class="card-more" type="button" data-expand aria-expanded="false">Ver más</button>' : '') +
+      '</div><button class="heart ' + (saved ? "saved" : "") +
       '" data-heart="' + esc(item.id) + '" aria-label="' +
       (saved ? "Quitar de favoritos" : "Añadir a favoritos") +
-      '" aria-pressed="' + saved + '">' + (saved ? "♥" : "♡") +
-      '</button></div></article>';
+      '" aria-pressed="' + saved + '"><span class="heart-icon" aria-hidden="true"></span></button></div>' +
+      '</div></article>';
   }
 
   function renderFilters() {
@@ -401,8 +406,19 @@
   }, true);
 
   document.addEventListener("click", event => {
+    const more = event.target.closest("[data-expand]");
+    if (more) {
+      event.preventDefault();
+      event.stopPropagation();
+      const artwork = more.closest(".artwork");
+      const expanded = artwork.classList.toggle("text-expanded");
+      more.setAttribute("aria-expanded", String(expanded));
+      more.textContent = expanded ? "Ver menos" : "Ver más";
+      return;
+    }
     const heart = event.target.closest("[data-heart]");
     if (heart) {
+      event.preventDefault();
       event.stopPropagation();
       toggleFavorite(heart.dataset.heart);
       return;
