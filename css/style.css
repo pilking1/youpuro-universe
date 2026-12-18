@@ -1607,3 +1607,11 @@ body > footer { flex-shrink:0; }
   .wallpaper-card .card-copy small{font-size:9px}
   .wallpaper-card .heart{width:28px;height:28px;flex-basis:28px}
 }
+
+
+/* Corazón animado al guardar con doble toque, estilo redes sociales. */
+.wallpaper-card .heart.heart-pop{animation:yu-heart-pop .42s cubic-bezier(.2,.8,.25,1)}
+.wallpaper-card .heart.heart-pop .heart-icon{filter:drop-shadow(0 0 5px #ff315f);animation:yu-heart-beat .42s ease-out}
+@keyframes yu-heart-pop{0%{transform:scale(.65)}42%{transform:scale(1.38)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes yu-heart-beat{0%{transform:rotate(-45deg) scale(.65)}45%{transform:rotate(-45deg) scale(1.45)}100%{transform:rotate(-45deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.wallpaper-card .heart.heart-pop,.wallpaper-card .heart.heart-pop .heart-icon{animation:none!important}}
