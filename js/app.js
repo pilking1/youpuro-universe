@@ -78,6 +78,46 @@
     return { ...data, characters, wallpapers };
   }
 
+
+  function mergeImageKitFiles(files) {
+    if (!Array.isArray(files) || !files.length) return 0;
+    const rules = [
+      ["weilis", /\\bweilis\\b/],
+      ["pyrapuro", /\\bpyrapuro\\b/],
+      ["pexvell", /\\bpexvell\\b/],
+      ["interguene", /\\binterguene\\b/],
+      ["embajador", /\\bembajador\\b|\\bgueneponense\\b/],
+      ["zeltraunia", /\\bzeltraunia\\b/]
+    ];
+    const existingUrls = new Set(catalog.wallpapers.map(item => item.image).filter(Boolean));
+    const existingIds = new Set(catalog.wallpapers.map(item => item.id));
+    let added = 0;
+    for (const file of files) {
+      if (!file || !file.fileId || !file.url || !/^https:\\/\\//i.test(file.url)) continue;
+      const fileName = String(file.name || "").trim();
+      if (!fileName || !/\\.(jpe?g|png|webp|avif|gif)$/i.test(fileName)) continue;
+      if (existingUrls.has(file.url)) continue;
+      const searchable = normalize([fileName, ...(Array.isArray(file.tags) ? file.tags : [])].join(" "));
+      const match = rules.find(([, pattern]) => pattern.test(searchable));
+      if (!match) continue;
+      const character = match[0];
+      const id = "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, "");
+      if (!id || existingIds.has(id)) continue;
+      const title = fileName.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+      const tags = Array.isArray(file.tags) ? file.tags.filter(tag => typeof tag === "string") : [];
+      catalog.wallpapers.push({
+        id, character, title, image: file.url, download: file.url,
+        resolution: file.width && file.height ? file.width + " × " + file.height : "Resolución original",
+        tags: [...new Set([characterName(character), "youpuro universe", "fondo de pantalla", "wallpaper", ...tags])],
+        keywords: [...new Set([characterName(character), title, ...tags])]
+      });
+      existingUrls.add(file.url);
+      existingIds.add(id);
+      added++;
+    }
+    return added;
+  }
+
   const characterName = id =>
     catalog.characters.find(character => character.id === id)?.name || id;
 
@@ -462,11 +502,22 @@
       const response = await fetch(CATALOG_URL, { cache: "no-store" });
       if (response.ok) {
         const remoteCatalog = validCatalog(await response.json());
-        // No reemplazar el respaldo completo por una respuesta vacía o incompleta.
         if (remoteCatalog && remoteCatalog.wallpapers.length > 0) catalog = remoteCatalog;
       }
     } catch {
       console.info("Usando catálogo de respaldo.");
+    }
+    try {
+      const imageKitResponse = await fetch("/api/imagekit", { cache: "no-store" });
+      if (imageKitResponse.ok) {
+        const imageKitData = await imageKitResponse.json();
+        const added = mergeImageKitFiles(imageKitData.files);
+        console.info("ImageKit sincronizado:", imageKitData.total, "archivos revisados;", added, "imágenes nuevas añadidas.");
+      } else {
+        console.warn("ImageKit no respondió correctamente:", imageKitResponse.status);
+      }
+    } catch (error) {
+      console.warn("No se pudo sincronizar ImageKit; se conserva el catálogo existente.", error);
     }
     shuffleCatalog();
     render();
