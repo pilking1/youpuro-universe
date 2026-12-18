@@ -217,23 +217,51 @@
     if (count) count.textContent = 'Preparando galería';
   }
 
+  function imageKitItems(files) {
+    const rules = [
+      ["weilis", /\\bweilis\\b/i, "Weilis"],
+      ["pyrapuro", /\\bpyrapuro\\b/i, "Pyrapuro"],
+      ["pexvell", /\\bpexvell\\b/i, "Pexvell"],
+      ["interguene", /\\binterguene\\b/i, "Interguene"],
+      ["embajador", /\\bembajador\\b|\\bgueneponense\\b/i, "Embajador del Multiverso"],
+      ["zeltraunia", /\\bzeltraunia\\b/i, "Zeltraunia Eztélion 7"]
+    ];
+    return (Array.isArray(files) ? files : []).flatMap(file => {
+      if (!file || !file.fileId || !file.url || !/^https:\\/\\//i.test(file.url)) return [];
+      const name = String(file.name || "").trim();
+      if (!/\\.(jpe?g|png|webp|avif|gif)$/i.test(name)) return [];
+      const tags = Array.isArray(file.tags) ? file.tags.join(" ") : "";
+      const searchable = (name + " " + tags).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+      const match = rules.find(([, pattern]) => pattern.test(searchable));
+      if (!match) return [];
+      return [{
+        id: "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, ""),
+        title: name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
+        character: match[2],
+        image: file.url
+      }];
+    });
+  }
+
   async function refreshCatalog() {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
+    const timeout = setTimeout(() => controller.abort(), 12000);
 
     try {
-      const response = await fetch('/data/wallpapers.json', {
+      const response = await fetch('/api/imagekit', {
         cache: 'no-store',
         signal: controller.signal
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-
+      if (!response.ok) throw new Error('ImageKit HTTP ' + response.status);
       const data = await response.json();
-      if (data && applyCatalog(data.wallpapers)) return;
-
-      console.warn('YouPuro 3D: el catálogo remoto llegó vacío; se conserva el respaldo.');
+      const items = imageKitItems(data.files);
+      if (items.length) {
+        applyCatalog(items);
+      } else {
+        console.warn('YouPuro 3D: ImageKit respondió, pero no hay imágenes clasificadas.');
+      }
     } catch (error) {
-      console.warn('YouPuro 3D: se conserva el catálogo local.', error);
+      console.warn('YouPuro 3D: no se pudo cargar la colección desde ImageKit.', error);
     } finally {
       clearTimeout(timeout);
       if (cards.length) scheduleAuto();
