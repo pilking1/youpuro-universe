@@ -15,6 +15,8 @@
   let activeFilter = initialParams.get("character") || "all";
   let query = initialParams.get("q") || "";
   let selected = null;
+  let artworkTapTimer = null;
+  let artworkTapId = null;
 
   function shuffleCatalog() {
     const shuffled = [...catalog.wallpapers];
@@ -278,11 +280,19 @@
     }
   }
 
-  function toggleFavorite(id) {
+  function toggleFavorite(id, animate = false) {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     saveFavorites();
     render();
     if (selected?.id === id) updateDialogFavorite();
+    if (animate && favorites.has(id)) {
+      const heart = document.querySelector('.heart[data-heart="' + CSS.escape(id) + '"]');
+      if (heart) {
+        heart.classList.remove("heart-pop");
+        void heart.offsetWidth;
+        heart.classList.add("heart-pop");
+      }
+    }
   }
 
   function updateDialogFavorite() {
@@ -425,11 +435,31 @@
     }
     const target = event.target.closest("[data-open]");
     if (target) {
-      openWallpaper(target.dataset.open);
-      if (target.closest(".search-panel")) {
-        searchPanel.classList.add("hidden");
-        $("#search-toggle").setAttribute("aria-expanded", "false");
+      event.preventDefault();
+      const id = target.dataset.open;
+      // Un toque abre el fondo; dos toques rápidos seguidos guardan el corazón.
+      if (artworkTapTimer && artworkTapId === id) {
+        clearTimeout(artworkTapTimer);
+        artworkTapTimer = null;
+        artworkTapId = null;
+        toggleFavorite(id, true);
+        return;
       }
+      if (artworkTapTimer) {
+        clearTimeout(artworkTapTimer);
+        artworkTapTimer = null;
+        artworkTapId = null;
+      }
+      artworkTapId = id;
+      artworkTapTimer = setTimeout(() => {
+        artworkTapTimer = null;
+        artworkTapId = null;
+        openWallpaper(id);
+        if (target.closest(".search-panel")) {
+          searchPanel.classList.add("hidden");
+          $("#search-toggle").setAttribute("aria-expanded", "false");
+        }
+      }, 280);
     }
   });
 
