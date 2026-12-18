@@ -1493,14 +1493,14 @@ body > footer { flex-shrink:0; }
 .wallpaper-card .card-overlay{
   position:absolute;
   z-index:1;
-  inset:0 0 auto;
+  inset:auto 0 0;
   min-height:clamp(76px,30%,112px);
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
   gap:7px;
-  padding:10px 9px 18px;
-  background:linear-gradient(180deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.72) 58%,rgba(0,0,0,0) 100%);
+  padding:24px 9px 10px;
+  background:linear-gradient(0deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.74) 58%,rgba(0,0,0,0) 100%);
   pointer-events:none;
 }
 .wallpaper-card .card-copy{
@@ -1546,7 +1546,7 @@ body > footer { flex-shrink:0; }
 }
 .wallpaper-card .text-expanded .card-overlay{
   min-height:100%;
-  background:linear-gradient(180deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.88) 72%,rgba(0,0,0,.22) 100%);
+  background:linear-gradient(0deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.88) 72%,rgba(0,0,0,.22) 100%);
 }
 .wallpaper-card .text-expanded .card-copy strong{
   display:block;
@@ -1602,7 +1602,7 @@ body > footer { flex-shrink:0; }
   outline-offset:-3px;
 }
 @media(max-width:600px){
-  .wallpaper-card .card-overlay{padding:8px 7px 16px;min-height:78px}
+  .wallpaper-card .card-overlay{padding:22px 7px 8px;min-height:78px}
   .wallpaper-card .card-copy strong{font-size:10px}
   .wallpaper-card .card-copy small{font-size:9px}
   .wallpaper-card .heart{width:28px;height:28px;flex-basis:28px}
