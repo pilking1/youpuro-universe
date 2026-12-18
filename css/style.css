@@ -1538,7 +1538,7 @@ body > footer { flex-shrink:0; }
   border:0;
   background:transparent;
   color:#c99aff;
-  font:700 10px/1.2 inherit;
+  font-family:inherit;font-size:10px;font-weight:700;line-height:1.2;
   text-decoration:underline;
   text-underline-offset:2px;
   cursor:pointer;
