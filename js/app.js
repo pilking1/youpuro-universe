@@ -451,6 +451,7 @@
         artworkTapId = null;
       }
       artworkTapId = id;
+      toast("Toca 2 veces para dar me gusta ❤️");
       artworkTapTimer = setTimeout(() => {
         artworkTapTimer = null;
         artworkTapId = null;
