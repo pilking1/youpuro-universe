@@ -1464,3 +1464,146 @@ body > footer { flex-shrink:0; }
 @keyframes ypu-corrupt-jump{0%,100%{transform:translate(0,0) skewX(0)}30%{transform:translate(3px,-1px) skewX(-1deg)}60%{transform:translate(-3px,1px) skewX(1deg)}}
 .ypu-code-column{z-index:2;font-weight:1000;filter:drop-shadow(0 0 5px #00ff77)}
 @media(prefers-reduced-motion:reduce){.ypu-surprise-scene *{animation:none!important}}
+
+
+/* Tarjetas de la biblioteca: texto superior con degradado y favorito integrado. */
+.wallpaper-card .artwork{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:10px;
+  background:#090a0e;
+}
+.wallpaper-card .artwork-image{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  cursor:pointer;
+  overflow:hidden;
+}
+.wallpaper-card .artwork-image img,
+.wallpaper-card .artwork-image .art-placeholder{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.wallpaper-card .artwork-image img{transition:transform .35s ease}
+.wallpaper-card:hover .artwork-image img{transform:scale(1.035)}
+.wallpaper-card .card-overlay{
+  position:absolute;
+  z-index:1;
+  inset:0 0 auto;
+  min-height:clamp(76px,30%,112px);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:7px;
+  padding:10px 9px 18px;
+  background:linear-gradient(180deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.72) 58%,rgba(0,0,0,0) 100%);
+  pointer-events:none;
+}
+.wallpaper-card .card-copy{
+  min-width:0;
+  flex:1;
+  color:#fff;
+  text-shadow:0 1px 5px #000;
+  pointer-events:none;
+}
+.wallpaper-card .card-copy strong{
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:clamp(10px,.9vw,13px);
+  line-height:1.22;
+  font-weight:800;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.wallpaper-card .card-copy small{
+  display:block;
+  margin-top:4px;
+  color:#ded8e8;
+  font-size:clamp(9px,.72vw,11px);
+  line-height:1.2;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.wallpaper-card .card-more{
+  display:inline-block;
+  margin-top:5px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#c99aff;
+  font:700 10px/1.2 inherit;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.wallpaper-card .text-expanded .card-overlay{
+  min-height:100%;
+  background:linear-gradient(180deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.88) 72%,rgba(0,0,0,.22) 100%);
+}
+.wallpaper-card .text-expanded .card-copy strong{
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+}
+.wallpaper-card .heart{
+  flex:0 0 30px;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin:-2px -2px 0 0;
+  padding:0;
+  border:1px solid #ffffff55;
+  border-radius:50%;
+  background:rgba(7,7,12,.48);
+  color:#fff;
+  cursor:pointer;
+  pointer-events:auto;
+  -webkit-tap-highlight-color:transparent;
+}
+.wallpaper-card .heart.saved{
+  color:#ff496b;
+  background:rgba(32,5,15,.78);
+  border-color:#ff7890aa;
+}
+.wallpaper-card .heart-icon{
+  position:relative;
+  display:block;
+  width:11px;
+  height:11px;
+  margin:4px 0 0;
+  transform:rotate(-45deg);
+  background:currentColor;
+  border-radius:2px;
+}
+.wallpaper-card .heart-icon:before,
+.wallpaper-card .heart-icon:after{
+  content:"";
+  position:absolute;
+  width:11px;
+  height:11px;
+  background:currentColor;
+  border-radius:50%;
+}
+.wallpaper-card .heart-icon:before{top:-6px;left:0}
+.wallpaper-card .heart-icon:after{top:0;left:6px}
+.wallpaper-card .heart:active{transform:scale(.9)}
+.wallpaper-card .card-overlay button:focus-visible,
+.wallpaper-card .artwork-image:focus-visible{
+  outline:2px solid #aaff69;
+  outline-offset:-3px;
+}
+@media(max-width:600px){
+  .wallpaper-card .card-overlay{padding:8px 7px 16px;min-height:78px}
+  .wallpaper-card .card-copy strong{font-size:10px}
+  .wallpaper-card .card-copy small{font-size:9px}
+  .wallpaper-card .heart{width:28px;height:28px;flex-basis:28px}
+}
