@@ -1,48 +1,50 @@
 export async function onRequestGet(context) {
   const privateKey = context.env.IMAGEKIT_PRIVATE_KEY;
-
   if (!privateKey) {
-    return Response.json(
-      { error: "ImageKit no está configurado" },
-      { status: 500 }
-    );
+    return Response.json({ error: "ImageKit no está configurado" }, { status: 500 });
   }
 
-  const url = new URL(context.request.url);
-
-  const params = new URLSearchParams({
-    limit: "100",
-    skip: url.searchParams.get("skip") || "0"
-  });
-
-  const path = url.searchParams.get("path");
-
-  if (path) {
-    params.set("path", path);
-  }
-
+  // Todas las imágenes de la colección están actualmente en esta carpeta.
+  // Puede cambiarse desde Cloudflare sin modificar el código.
+  const folderPath = context.env.IMAGEKIT_FOLDER_PATH || "/Weilis oficial";
   const credentials = btoa(`${privateKey}:`);
+  const files = [];
+  const pageSize = 1000;
+  const maxPages = 5;
 
   try {
-    const response = await fetch(
-      `https://api.imagekit.io/v1/files?${params}`,
-      {
-        headers: {
-          Authorization: `Basic ${credentials}`
-        }
+    for (let page = 0; page < maxPages; page++) {
+      const params = new URLSearchParams({
+        type: "file",
+        fileType: "image",
+        path: folderPath,
+        limit: String(pageSize),
+        skip: String(page * pageSize)
+      });
+      const response = await fetch(`https://api.imagekit.io/v1/files?${params}`, {
+        headers: { Authorization: `Basic ${credentials}` }
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return Response.json(
+          { error: "ImageKit rechazó la consulta", details: data },
+          { status: response.status }
+        );
       }
-    );
-
-    const data = await response.json();
-
-    return Response.json(data, {
-      status: response.status
-    });
-
-  } catch {
+      if (!Array.isArray(data)) {
+        return Response.json(
+          { error: "ImageKit devolvió un inventario con formato inesperado" },
+          { status: 502 }
+        );
+      }
+      files.push(...data);
+      if (data.length < pageSize) break;
+    }
     return Response.json(
-      { error: "Error al conectar con ImageKit" },
-      { status: 502 }
+      { files, total: files.length, path: folderPath },
+      { headers: { "Cache-Control": "public, max-age=120, s-maxage=300, stale-while-revalidate=600" } }
     );
+  } catch {
+    return Response.json({ error: "Error al conectar con ImageKit" }, { status: 502 });
   }
 }
