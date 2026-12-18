@@ -295,6 +295,15 @@
     }
   }
 
+  function showDialogToast(message) {
+    const element = $("#dialog-toast");
+    if (!element) return;
+    element.textContent = message;
+    element.classList.add("show");
+    clearTimeout(showDialogToast.timer);
+    showDialogToast.timer = setTimeout(() => element.classList.remove("show"), 2600);
+  }
+
   function updateDialogFavorite() {
     $("#dialog-favorite").textContent =
       favorites.has(selected?.id) ? "♥ Guardado" : "♡ Favorito";
@@ -305,6 +314,7 @@
     if (!selected) return;
 
     $("#dialog-art").innerHTML = art(selected);
+    showDialogToast("Toca 2 veces para dar me gusta ❤️");
     $("#dialog-character").textContent = characterName(selected.character);
     $("#dialog-title").textContent = selected.title;
     $("#dialog-resolution").textContent =
@@ -451,7 +461,6 @@
         artworkTapId = null;
       }
       artworkTapId = id;
-      toast("Toca 2 veces para dar me gusta ❤️");
       artworkTapTimer = setTimeout(() => {
         artworkTapTimer = null;
         artworkTapId = null;
