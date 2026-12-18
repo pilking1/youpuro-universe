@@ -7,7 +7,7 @@
   const count = document.getElementById('home-3d-count');
   const position = document.getElementById('home-3d-position');
   const preview = document.getElementById('gallery-preview');
-  const PORTAL_IMAGE = 'https://i.postimg.cc/BQVBgWX5/file-0000000036e88212888d91f1c88f59a7.png';
+  const PORTAL_IMAGE = 'https://ik.imagekit.io/4xirynotr/Weilis%20Oficial/Reverso%20de%20la%20carta%203d.png?updatedAt=1797597321143';
 
   let cards = [];
   let rendered = [];
