@@ -6,22 +6,22 @@ Aplicación web progresiva (PWA) de YouPuro para explorar personajes y coleccion
 
 - Sitio: https://youpuro-universe.pages.dev/
 - Repositorio: https://github.com/pilking1/youpuro-universe
-- Rama de publicación: `main`
+- Rama principal: `main`
 - Plataforma: Cloudflare Pages
 - No requiere APK para actualizar contenido o publicar cambios web.
 
-## Arquitectura actual
+## Estructura actual
 
 ```text
 /
 ├── index.html
 ├── 404.html
+├── README.md
+├── _headers
 ├── manifest.json
 ├── service-worker.js
-├── _headers
 ├── robots.txt
 ├── sitemap.xml
-├── README.md
 ├── assets/
 │   └── icons/
 ├── css/
@@ -32,8 +32,6 @@ Aplicación web progresiva (PWA) de YouPuro para explorar personajes y coleccion
 │   └── index.html
 ├── galeria/
 │   └── index.html
-├── funciones/
-│   └── (Cloudflare Pages Functions)
 ├── functions/
 │   └── api/
 │       └── imagekit.js
@@ -53,16 +51,16 @@ Aplicación web progresiva (PWA) de YouPuro para explorar personajes y coleccion
     └── zeltraunia/
 ```
 
-Esta es una descripción de la estructura existente, no una lista de carpetas que deban crearse. Cloudflare Pages Functions utiliza la carpeta `functions/`; no renombrarla.
+Esta es la estructura del repositorio en el momento de esta actualización. No mover archivos de Cloudflare Pages Functions fuera de `functions/`.
 
-## Fuentes de imágenes y catálogo
+## Arquitectura de imágenes
 
 - ImageKit es la fuente remota de imágenes.
 - `functions/api/imagekit.js` expone el endpoint `/api/imagekit` y consulta la API de ImageKit desde el servidor.
-- La clave privada se configura en Cloudflare como variable secreta `IMAGEKIT_PRIVATE_KEY`. Nunca guardar esa clave en archivos públicos ni en JavaScript del navegador.
+- La clave privada se configura en Cloudflare como secreto `IMAGEKIT_PRIVATE_KEY`. Nunca guardar esa clave en archivos públicos ni en JavaScript del navegador.
 - `js/app.js` integra los archivos remotos con el catálogo utilizado por las galerías.
 - `js/home-gallery3d.js` alimenta el visualizador 3D principal desde el endpoint remoto.
-- `data/wallpapers.json` y `js/catalog.js` son parte del respaldo/catálogo local. No vaciarlos ni eliminarlos sin verificar antes todos sus consumidores.
+- `data/wallpapers.json` y `js/catalog.js` forman parte del respaldo/catálogo local. No vaciarlos ni eliminarlos sin verificar todos sus consumidores.
 - No volver a introducir Postimg como proveedor de fondos. Las referencias antiguas de identidad visual (logo, icono o metadatos) deben revisarse por separado antes de cambiarlas.
 
 ### Reglas para imágenes
@@ -98,7 +96,7 @@ La ruta `/api/imagekit` depende de Cloudflare Pages Functions y de la variable s
 - Framework preset: None.
 - Build command: vacío.
 - Build output directory: `/` (raíz del repositorio).
-- Rama de producción: confirmar en la configuración de Cloudflare Pages; actualmente el flujo de trabajo del proyecto utiliza `main`.
+- Rama de producción: confirmar en la configuración de Cloudflare Pages.
 
 Los cambios en la rama conectada se publican mediante el despliegue automático de Cloudflare Pages. Confirmar que el despliegue terminó correctamente antes de probar producción.
 
