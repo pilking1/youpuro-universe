@@ -6,7 +6,7 @@ export async function onRequestGet(context) {
 
   // Todas las imágenes de la colección están actualmente en esta carpeta.
   // Puede cambiarse desde Cloudflare sin modificar el código.
-  const folderPath = context.env.IMAGEKIT_FOLDER_PATH || "/Weilis oficial";
+  const folderPath = context.env.IMAGEKIT_FOLDER_PATH || "/YouPuro Universe";
   const credentials = btoa(`${privateKey}:`);
   const files = [];
   const pageSize = 1000;
