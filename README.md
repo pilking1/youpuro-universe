@@ -1,63 +1,124 @@
 # YouPuro Universe
 
-PWA gratuita de fondos de pantalla con estética cinematográfica: negro profundo, violeta eléctrico y verde neón.
+Aplicación web progresiva (PWA) de YouPuro para explorar personajes y colecciones visuales. Interfaz optimizada para móvil, con estética oscura, violeta eléctrico y acentos verde neón.
 
-## Probar localmente
+## Producción
 
-No abras `index.html` directamente. Ejecuta `python -m http.server 8000` en la carpeta del proyecto y visita http://localhost:8000.
+- Sitio: https://youpuro-universe.pages.dev/
+- Repositorio: https://github.com/pilking1/youpuro-universe
+- Rama de publicación: `main`
+- Plataforma: Cloudflare Pages
+- No requiere APK para actualizar contenido o publicar cambios web.
 
-## Publicar en Cloudflare Pages
+## Arquitectura actual
 
-1. Abre Workers & Pages → Create → Pages → Connect to Git.
-2. Selecciona este repositorio.
-3. Framework preset: None.
-4. Build command: vacío.
-5. Build output directory: `/` (raíz del proyecto).
-6. Guarda y despliega.
-
-Cada cambio publicado en la rama conectada se despliega automáticamente. Los nuevos fondos del catálogo remoto llegan a los usuarios sin publicar otra APK.
-
-## Añadir fondos
-
-Edita `data/wallpapers.json` y añade objetos al arreglo `wallpapers`:
-
-```json
-{
-  "id": "weilis-034",
-  "character": "weilis",
-  "title": "Weilis — 34",
-  "image": "https://ejemplo.com/imagen.jpg",
-  "thumbnail": "https://ejemplo.com/miniatura-480.webp",
-  "resolution": "1080 × 2400",
-  "tags": ["weilis", "colección"]
-}
+```text
+/
+├── index.html
+├── 404.html
+├── manifest.json
+├── service-worker.js
+├── _headers
+├── robots.txt
+├── sitemap.xml
+├── README.md
+├── assets/
+│   └── icons/
+├── css/
+│   └── style.css
+├── data/
+│   └── wallpapers.json
+├── favoritos/
+│   └── index.html
+├── galeria/
+│   └── index.html
+├── funciones/
+│   └── (Cloudflare Pages Functions)
+├── functions/
+│   └── api/
+│       └── imagekit.js
+├── js/
+│   ├── app.js
+│   ├── catalog.js
+│   ├── gallery-cylinder3d.js
+│   ├── home-gallery3d.js
+│   └── logo-aura.js
+└── personajes/
+    ├── index.html
+    ├── embajador/
+    ├── interguene/
+    ├── pexvell/
+    ├── pyrapuro/
+    ├── weilis/
+    └── zeltraunia/
 ```
 
-- Cada `id` debe ser único.
-- `character` debe coincidir con el ID de un personaje existente.
-- `image` es la imagen principal; `thumbnail` es opcional y se utiliza en las tarjetas de la galería.
-- Se aceptan direcciones HTTPS o rutas locales que comiencen por `/`.
-- Los fondos deben ser propios o contar con permiso de distribución.
+Esta es una descripción de la estructura existente, no una lista de carpetas que deban crearse. Cloudflare Pages Functions utiliza la carpeta `functions/`; no renombrarla.
 
-Actualmente el catálogo contiene 69 fondos: 33 de Weilis, 19 de Pyrapuro, 14 de Pexvell, 2 del Embajador del Multiverso y 1 de Interguene. También están definidos Zeltraunia Eztélion 7 y los demás espacios para ampliar el universo.
+## Fuentes de imágenes y catálogo
 
-## Funcionamiento offline
+- ImageKit es la fuente remota de imágenes.
+- `functions/api/imagekit.js` expone el endpoint `/api/imagekit` y consulta la API de ImageKit desde el servidor.
+- La clave privada se configura en Cloudflare como variable secreta `IMAGEKIT_PRIVATE_KEY`. Nunca guardar esa clave en archivos públicos ni en JavaScript del navegador.
+- `js/app.js` integra los archivos remotos con el catálogo utilizado por las galerías.
+- `js/home-gallery3d.js` alimenta el visualizador 3D principal desde el endpoint remoto.
+- `data/wallpapers.json` y `js/catalog.js` son parte del respaldo/catálogo local. No vaciarlos ni eliminarlos sin verificar antes todos sus consumidores.
+- No volver a introducir Postimg como proveedor de fondos. Las referencias antiguas de identidad visual (logo, icono o metadatos) deben revisarse por separado antes de cambiarlas.
 
-El Service Worker intenta consultar primero la red y utiliza la caché como respaldo si la conexión falla o supera el tiempo límite. La caché del shell se renueva al cambiar la versión del Service Worker.
+### Reglas para imágenes
 
-Las imágenes alojadas en otros dominios no se guardan actualmente para uso offline. La disponibilidad de esas imágenes depende de su proveedor.
+1. Mantener nombres de archivo descriptivos y consistentes en ImageKit.
+2. Evitar duplicar una imagen con varias entradas o URLs.
+3. Conservar los identificadores estables que usa la aplicación para favoritos.
+4. No cambiar la estructura de carpetas de ImageKit desde el código.
+5. Verificar la carga en la galería normal y en el visualizador 3D antes de publicar.
 
-## Estado actual
+## Rutas principales
 
-- Galería con filtros por personaje y búsqueda sin distinguir acentos.
-- Favoritos almacenados localmente en el navegador.
-- Vista previa y descarga de fondos.
-- Catálogo JSON remoto con catálogo local de respaldo.
-- PWA con Service Worker.
-- Sin cuentas ni backend.
+- `/`: inicio y galería principal.
+- `/galeria/`: biblioteca y visualizador de la colección.
+- `/favoritos/`: fondos guardados localmente en el dispositivo.
+- `/personajes/`: índice de personajes.
+- `/personajes/<id>/`: página individual de cada personaje.
 
-## Próximos pasos
+## Desarrollo local
 
-- Incorporar iconos PNG de 192 × 192 y 512 × 512, además de un icono maskable y un Apple Touch Icon PNG.
-- Probar instalación, funcionamiento offline y rendimiento en dispositivos Android.
-- Preparar la verificación Digital Asset Links si se publica como Trusted Web Activity.
+No abrir `index.html` directamente como archivo. Desde la raíz del proyecto, iniciar un servidor estático:
+
+```bash
+python -m http.server 8000
+```
+
+Abrir http://localhost:8000.
+
+La ruta `/api/imagekit` depende de Cloudflare Pages Functions y de la variable secreta configurada en Cloudflare. Una prueba local del frontend sin emular esa función no valida la integración remota.
+
+## Publicación en Cloudflare Pages
+
+- Framework preset: None.
+- Build command: vacío.
+- Build output directory: `/` (raíz del repositorio).
+- Rama de producción: confirmar en la configuración de Cloudflare Pages; actualmente el flujo de trabajo del proyecto utiliza `main`.
+
+Los cambios en la rama conectada se publican mediante el despliegue automático de Cloudflare Pages. Confirmar que el despliegue terminó correctamente antes de probar producción.
+
+## Service Worker y caché
+
+`service-worker.js` controla la caché de recursos de la aplicación y utiliza estrategia de red con respaldo en caché. Cuando se cambien recursos estáticos, revisar la versión de caché para que los dispositivos reciban los archivos nuevos. No cambiar la estrategia ni excluir rutas sin probar navegación, galerías y funciones.
+
+## Reglas de mantenimiento
+
+- Mantener `main` como rama estable de producción.
+- Hacer cambios estructurales en una rama de trabajo y conservar una rama de respaldo antes de reorganizaciones.
+- No eliminar ni renombrar archivos hasta buscar todas sus referencias en HTML, CSS, JavaScript, manifest y Service Worker.
+- No mover `functions/api/imagekit.js` fuera de `functions/`.
+- No dividir ni renombrar `css/style.css` en una sola operación: primero mapear dependencias y validar el orden de carga.
+- Mantener intactos los contratos de datos que usan los visualizadores 3D y los favoritos.
+- Probar en móvil: inicio, búsqueda, filtros, vista previa, doble toque/favoritos, descarga, galería, visualizador 3D, menú e instalación PWA.
+
+## Seguridad
+
+- La clave privada de ImageKit debe existir únicamente como secreto de entorno en Cloudflare.
+- No publicar tokens, claves privadas ni credenciales en el repositorio.
+- Validar entradas y respuestas de la función de ImageKit.
+- Distribuir únicamente imágenes propias o con permiso de uso.
