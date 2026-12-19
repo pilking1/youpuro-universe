@@ -6,67 +6,92 @@
   const savedEmpty=document.getElementById("saved-empty");
   const feedTab=document.getElementById("feed-tab");
   const savedTab=document.getElementById("saved-tab");
+  const totalNode=document.getElementById("star-total");
   const toastNode=document.getElementById("parati-toast");
-  const FAV_KEY="yu-favorites";
-  const STAR_KEY="yu-parati-stars";
-  let wallpapers=[];
-  let favorites=readSet(FAV_KEY);
-  let stars=readSet(STAR_KEY);
-  let toastTimer=0;
-  function readSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
-  function writeSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}}
+  const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars";
+  let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY),toastTimer=0,hintShown=false;
+  const palettes={
+    we ilis:["#8b5cf6","#39ff88"],weilis:["#8b5cf6","#39ff88"],
+    pyrapuro:["#39ff88","#8b5cf6"],pexvell:["#ffc83d","#8b5cf6"],
+    interguene:["#22d3ee","#8b5cf6"],embajador:["#6d4cff","#ffc83d"],
+    "eztelion-7":["#c026d3","#39ff88"],zeltraunia:["#8b5cf6","#22d3ee"],
+    "aqua-sirenin":["#22d3ee","#8b5cf6"]
+  };
+  function readSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
+  function writeSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch{notice("No se pudo guardar el cambio en este dispositivo.")}}
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-  function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
-  function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
-  function animate(post){post.classList.remove("animate-star");void post.offsetWidth;post.classList.add("animate-star");setTimeout(()=>post.classList.remove("animate-star"),1200)}
+  function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+  function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2600)}
+  function characterName(id){return characters.find(item=>item.id===id)?.name||id||"YouPuro Universe"}
+  function palette(id){return palettes[id]||["#8b5cf6","#39ff88"]}
+  function animate(post){const stage=post.querySelector(".parati-stage");stage.classList.remove("go");void stage.offsetWidth;stage.classList.add("go");setTimeout(()=>stage.classList.remove("go"),1550)}
+  function pop(button){button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop")}
+  function updateTotal(){totalNode.textContent=String(stars.size)}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
-    star.classList.toggle("starred",stars.has(item.id));star.querySelector(".action-label").textContent=stars.has(item.id)?"Con estrella":"Estrella";
-    heart.classList.toggle("saved",favorites.has(item.id));heart.querySelector(".action-label").textContent=favorites.has(item.id)?"Guardado":"Guardar";
+    const hasStar=stars.has(item.id),hasFavorite=favorites.has(item.id);
+    star.classList.toggle("starred",hasStar);star.querySelector(".action-label").textContent=hasStar?"Con estrella":"Estrella";
+    star.setAttribute("aria-pressed",String(hasStar));
+    heart.classList.toggle("saved",hasFavorite);heart.querySelector(".action-label").textContent=hasFavorite?"Guardado":"Guardar";
+    heart.setAttribute("aria-pressed",String(hasFavorite));
   }
-  function toggleStar(item,post){if(stars.has(item.id)){stars.delete(item.id);notice("Quitaste tu estrella");}else{stars.add(item.id);animate(post);notice("¡Tu estrella quedó añadida!");}writeSet(STAR_KEY,stars);updateButtons(post,item)}
-  function toggleFavorite(item,post){if(favorites.has(item.id)){favorites.delete(item.id);notice("Eliminado de Favoritos");}else{favorites.add(item.id);notice("Guardado en Favoritos");}writeSet(FAV_KEY,favorites);updateButtons(post,item)}
-  function postMarkup(item,data){
-    const title=safe(item.title||characterName(item.character,data));
-    const character=safe(characterName(item.character,data));
-    const src=safe(item.image);
-    return '<article class="parati-post" data-id="'+safe(item.id)+'"><div class="parati-image-fallback"></div><img class="parati-image" src="'+src+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-orbit" aria-hidden="true"></div><div class="parati-info"><div class="parati-character">'+character+'</div><h2>'+title+'</h2><p>'+safe((item.tags||[]).slice(0,3).join(" · "))+'</p></div><div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon">✦</span><span class="action-label">Estrella</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon">♥</span><span class="action-label">Guardar</span></button></div></article>';
+  function toggleStar(item,post,force){
+    if(force&&stars.has(item.id)){animate(post);return}
+    if(stars.has(item.id)){stars.delete(item.id);notice("Quitaste tu estrella")}
+    else{stars.add(item.id);animate(post);notice("¡Tu estrella quedó añadida!")}
+    writeSet(STAR_KEY,stars);updateButtons(post,item);updateTotal();
   }
-  function render(data){
-    wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&/^https:\/\//.test(item.image));
-    if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';return}
-    feed.innerHTML=wallpapers.map(item=>postMarkup(item,data)).join("");
+  function toggleFavorite(item,post){
+    if(favorites.has(item.id)){favorites.delete(item.id);notice("Eliminado de Favoritos")}
+    else{favorites.add(item.id);notice("Guardado en Favoritos")}
+    writeSet(FAV_KEY,favorites);updateButtons(post,item);
+  }
+  function postMarkup(item){
+    const title=safe(item.title||characterName(item.character)),character=safe(characterName(item.character));
+    const colors=palette(item.character),description=safe(item.description||"Descubre esta imagen del universo YouPuro.");
+    const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
+    const image=safe(item.thumbnail||item.image);
+    return '<article class="parati-post" data-id="'+safe(item.id)+'" style="--glow:'+colors[0]+'55;--tone-a:'+colors[0]+'66;--tone-b:'+colors[1]+'44;--shadow:'+colors[0]+'">'+
+      '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="parati-orbit" aria-hidden="true"><span class="parati-orbit-star">✦</span></div></div>'+
+      '<div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true">✦</span><span class="action-label">Estrella</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true">♥</span><span class="action-label">Guardar</span></button></div>'+
+      '<div class="parati-info"><h2>'+title+'</h2><div class="parati-role">'+character+'</div><p class="parati-description">'+description+'</p>'+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
+      (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+'</article>';
+  }
+  function render(){
+    if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
+    feed.innerHTML=wallpapers.map(postMarkup).join("");
     feed.querySelectorAll(".parati-post").forEach(post=>{
-      const item=wallpapers.find(x=>x.id===post.dataset.id);
-      post.querySelector(".parati-star").addEventListener("click",()=>toggleStar(item,post));
-      post.querySelector(".parati-heart").addEventListener("click",()=>toggleFavorite(item,post));
+      const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+      const stage=post.querySelector(".parati-stage"),star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
       let lastTap=0;
-      post.querySelector(".parati-image").addEventListener("click",()=>{
+      stage.addEventListener("click",()=>{
         const now=Date.now();
-        if(now-lastTap<330){toggleStar(item,post);lastTap=0}else lastTap=now;
+        if(now-lastTap<330){lastTap=0;toggleStar(item,post,true);hideHint()}
+        else lastTap=now;
       });
+      star.addEventListener("click",()=>{pop(star);toggleStar(item,post,false);hideHint()});
+      heart.addEventListener("click",()=>{pop(heart);toggleFavorite(item,post)});
       updateButtons(post,item);
     });
+    updateTotal();
   }
+  function hideHint(){if(hintShown)return;hintShown=true;feed.querySelectorAll(".parati-hint").forEach(node=>node.classList.add("off"))}
   function drawSaved(){
     const items=wallpapers.filter(item=>favorites.has(item.id));
-    savedGrid.innerHTML=items.map(item=>'<button class="saved-card" type="button" data-id="'+safe(item.id)+'"><img src="'+safe(item.image)+'" alt="" loading="lazy"><span>'+safe(item.title)+'</span></button>').join("");
+    savedGrid.innerHTML=items.map(item=>'<button class="saved-card" type="button" data-id="'+safe(item.id)+'"><img src="'+safe(item.thumbnail||item.image)+'" alt="" loading="lazy"><span>'+safe(item.title||characterName(item.character))+'</span></button>').join("");
     savedEmpty.hidden=items.length>0;
     savedGrid.querySelectorAll(".saved-card").forEach(card=>card.addEventListener("click",()=>{
       const target=feed.querySelector('[data-id="'+CSS.escape(card.dataset.id)+'"]');
-      show("feed");if(target)target.scrollIntoView({behavior:"smooth"});
+      show("feed");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
     }));
   }
   function show(which){
-    const saved=which==="saved";
-    feed.hidden=saved;savedView.hidden=!saved;
+    const saved=which==="saved";feed.hidden=saved;savedView.hidden=!saved;
     feedTab.classList.toggle("active",!saved);savedTab.classList.toggle("active",saved);
     feedTab.setAttribute("aria-selected",String(!saved));savedTab.setAttribute("aria-selected",String(saved));
     if(saved)drawSaved();
   }
-  feedTab.addEventListener("click",()=>show("feed"));
-  savedTab.addEventListener("click",()=>show("saved"));
-  const normalize=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  feedTab.addEventListener("click",()=>show("feed"));savedTab.addEventListener("click",()=>show("saved"));
   const imageRules=[
     ["weilis",/(?:^|[^a-z])weilis[a-z0-9]*(?:[^a-z]|$)/],
     ["pyrapuro",/(?:^|[^a-z])pyrapuro[a-z0-9]*(?:[^a-z]|$)/],
@@ -78,17 +103,15 @@
     ["aqua-sirenin",/\baqua\s+sirenin\b/]
   ];
   function addImageKitFiles(data,files){
-    const seen=new Set(data.wallpapers.map(item=>(item.image||"")+"|"+item.character));
-    const ids=new Set(data.wallpapers.map(item=>item.id));
+    const seen=new Set(data.wallpapers.map(item=>(item.image||"")+"|"+item.character)),ids=new Set(data.wallpapers.map(item=>item.id));
     for(const file of Array.isArray(files)?files:[]){
-      if(!file||!file.fileId||!file.url||!file.url.startsWith("https://"))continue;
+      if(!file||!file.fileId||!file.url||!/^https:\/\//i.test(file.url))continue;
       const name=String(file.name||"").trim();
-      if(!name||!/\.(jpe?g|png|webp|avif|gif)$/i.test(name))continue;
+      if(!name||! /\.(jpe?g|png|webp|avif|gif)$/i.test(name))continue;
       const searchable=normalize([name,...(Array.isArray(file.tags)?file.tags:[])].join(" "));
       const matches=imageRules.filter(([,pattern])=>pattern.test(searchable)).map(([id])=>id);
       for(const character of matches){
-        const id="imagekit-"+String(file.fileId).replace(/[^a-z0-9_-]/gi,"")+"-"+character;
-        const pair=file.url+"|"+character;
+        const id="imagekit-"+String(file.fileId).replace(/[^a-z0-9_-]/gi,"")+"-"+character,pair=file.url+"|"+character;
         if(seen.has(pair)||ids.has(id))continue;
         const title=name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
         data.wallpapers.push({id,character,title,image:file.url,download:file.url,tags:Array.isArray(file.tags)?file.tags:[]});
@@ -98,16 +121,16 @@
   }
   async function loadCatalog(){
     const [catalogResult,imageKitResult]=await Promise.allSettled([
-      fetch("/data/wallpapers.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("catalog");return r.json()}),
-      fetch("/api/imagekit",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("imagekit");return r.json()})
+      fetch("/data/wallpapers.json",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}),
+      fetch("/api/imagekit",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("imagekit");return response.json()})
     ]);
-    let data=catalogResult.status==="fulfilled"?catalogResult.value:{characters:[],wallpapers:[]};
+    const data=catalogResult.status==="fulfilled"?catalogResult.value:{characters:[],wallpapers:[]};
     if(!Array.isArray(data.characters))data.characters=[];
     if(!Array.isArray(data.wallpapers))data.wallpapers=[];
+    characters=data.characters;
     if(imageKitResult.status==="fulfilled")addImageKitFiles(data,imageKitResult.value.files);
-    render(data);
+    wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&(/^(https:\/\/|\/)/i).test(item.image));
+    render();
   }
-  loadCatalog().catch(()=>{
-    feed.innerHTML='<div class="parati-loading">No pudimos cargar las imágenes. Vuelve a intentarlo.</div>';
-  });
+  loadCatalog().catch(()=>{feed.innerHTML='<div class="parati-loading">No pudimos cargar las imágenes. Vuelve a intentarlo.</div>'});
 })();
