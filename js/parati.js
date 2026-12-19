@@ -41,7 +41,7 @@
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
-  function animate(post){post.classList.remove("animate-star");void post.offsetWidth;post.classList.add("animate-star");setTimeout(()=>post.classList.remove("animate-star"),1350)}
+  function animate(post){post.classList.remove("animate-star");void post.offsetWidth;post.classList.add("animate-star");setTimeout(()=>post.classList.remove("animate-star"),1650)}
   function markViewed(id){
     if(!id||historySeen.has(id))return;
     historySeen.add(id);
