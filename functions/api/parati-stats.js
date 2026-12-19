@@ -1,3 +1,5 @@
+import { getSession, accountActorHash, hashHex, checkOrigin } from "./_account.js";
+
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store, max-age=0"
@@ -16,9 +18,14 @@ function validImageId(value) {
 }
 
 async function hashVisitor(value) {
-  const bytes=new TextEncoder().encode(value);
-  const digest=await crypto.subtle.digest("SHA-256",bytes);
-  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+  return hashHex("youpuro-visitor:" + value);
+}
+
+async function resolveActor(context, visitorId) {
+  const user = await getSession(context);
+  if (user) return accountActorHash(user.id);
+  if (validVisitor(visitorId)) return hashVisitor(visitorId);
+  return null;
 }
 
 async function readCounts(db,imageIds,visitorHash) {
@@ -45,16 +52,15 @@ export async function onRequestGet(context) {
   const db=context.env.PARATI_DB;
   if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
   const params=new URL(context.request.url).searchParams;
-  const rawIds=params.get("ids")||"";
-  const ids=[...new Set(rawIds.split(",").filter(Boolean))];
+  const ids=[...new Set((params.get("ids")||"").split(",").filter(Boolean))];
   const visitor=params.get("visitor");
-  if(!ids.length||ids.length>70||ids.some(id=>!validImageId(id))||!validVisitor(visitor)){
+  if(!ids.length||ids.length>70||ids.some(id=>!validImageId(id))){
     return json({error:"Solicitud de contadores no válida."},400);
   }
   try{
-    const visitorHash=await hashVisitor(visitor);
-    const items=await readCounts(db,ids,visitorHash);
-    return json({items});
+    const visitorHash=await resolveActor(context,visitor);
+    if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
+    return json({items:await readCounts(db,ids,visitorHash)});
   }catch{
     return json({error:"No se pudieron consultar los contadores."},500);
   }
@@ -63,14 +69,16 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const db=context.env.PARATI_DB;
   if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
+  if(!checkOrigin(context.request))return json({error:"Solicitud no permitida."},403);
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
   const {imageId,reaction,active,visitorId}=body||{};
-  if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"||!validVisitor(visitorId)){
+  if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"){
     return json({error:"Reacción no válida."},400);
   }
   try{
-    const visitorHash=await hashVisitor(visitorId);
+    const visitorHash=await resolveActor(context,visitorId);
+    if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
     if(active){
       await db.prepare(
         "INSERT INTO parati_reactions (image_id, reaction, visitor_hash) VALUES (?, ?, ?) " +
