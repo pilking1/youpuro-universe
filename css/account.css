@@ -1,6 +1,6 @@
 .yu-account-trigger{position:relative;z-index:12;flex:0 0 auto;min-width:38px;height:36px;margin-left:8px;padding:0 9px;border:1px solid #8b5cf677;border-radius:11px;background:#120d20;color:#f6f1ff;font:800 13px/1 "Nunito",sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px #8b5cf622}
 .yu-account-trigger.is-signed-in{max-width:94px;overflow:hidden;text-overflow:ellipsis;color:#39ff88;border-color:#39ff8866}
-.parati-top .yu-account-trigger{position:absolute;left:12px;top:50%;transform:translateY(-50%);margin:0}
+.parati-top .yu-account-trigger{position:absolute;right:82px;left:auto;top:50%;transform:translateY(-50%);margin:0}
 .yu-account-dialog{width:min(92vw,390px);max-width:390px;padding:0;border:1px solid #8b5cf688;border-radius:20px;background:#0b0812;color:#f6f1ff;box-shadow:0 24px 90px #000b}
 .yu-account-dialog::backdrop{background:#030207d9;backdrop-filter:blur(5px)}
 .yu-account-panel{padding:22px}
