@@ -1,6 +1,11 @@
 (() => {
   "use strict";
   const feed=document.getElementById("feed");
+  const refreshIndicator=document.createElement("div");
+  refreshIndicator.className="parati-refresh-indicator";
+  refreshIndicator.setAttribute("role","status");
+  refreshIndicator.setAttribute("aria-live","polite");
+  refreshIndicator.textContent="↓ Desliza para actualizar";
   const savedView=document.getElementById("saved-view");
   const savedGrid=document.getElementById("saved-grid");
   const savedEmpty=document.getElementById("saved-empty");
@@ -17,6 +22,7 @@
   let wallpapers=[],feedItems=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
   let preferences=readPreferences();
   let stats=new Map(),statsAvailable=false,toastTimer=0,hintShown=false;
+  let pullStartY=0,pullDistance=0,pulling=false,refreshing=false;
   const inFlight=new Set();
   const historySeen=new Set();
   const visitorId=getVisitorId();
@@ -193,7 +199,9 @@
   function render(){
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
     feedItems=feedItems.length?feedItems:buildFeedOrder();
-    feed.innerHTML=feedItems.map(item=>postMarkup(item)).join("");
+    feed.innerHTML="";
+    feed.appendChild(refreshIndicator);
+    feed.insertAdjacentHTML("beforeend",feedItems.map(item=>postMarkup(item)).join(""));
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       const stage=post.querySelector(".parati-stage"),star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
@@ -236,6 +244,57 @@
     refreshVisibleStats();
   });
   feedTab.addEventListener("click",()=>show("feed"));savedTab.addEventListener("click",()=>show("saved"));
+
+  async function refreshFeed(){
+    if(refreshing)return;
+    refreshing=true;
+    refreshIndicator.classList.add("refreshing");
+    refreshIndicator.textContent="Actualizando Para ti…";
+    try{
+      await loadCatalog();
+      feed.scrollTop=0;
+      refreshIndicator.textContent="¡Para ti está actualizado!";
+    }catch{
+      refreshIndicator.textContent="No se pudo actualizar. Inténtalo de nuevo.";
+    }finally{
+      refreshing=false;
+      refreshIndicator.classList.remove("refreshing");
+      setTimeout(()=>{
+        if(!pulling&&!refreshing)refreshIndicator.textContent="↓ Desliza para actualizar";
+      },1800);
+    }
+  }
+
+  feed.addEventListener("touchstart",event=>{
+    if(refreshing||savedView.hidden===false||feed.scrollTop>0)return;
+    const touch=event.touches[0];
+    pullStartY=touch.clientY;
+    pullDistance=0;
+    pulling=true;
+  },{passive:true});
+  feed.addEventListener("touchmove",event=>{
+    if(!pulling||refreshing)return;
+    const touch=event.touches[0];
+    const delta=touch.clientY-pullStartY;
+    if(delta<=0){pullDistance=0;refreshIndicator.style.setProperty("--pull-progress","0");return}
+    if(feed.scrollTop>0){pulling=false;return}
+    pullDistance=Math.min(delta*.55,110);
+    refreshIndicator.style.setProperty("--pull-progress",String(pullDistance));
+    refreshIndicator.classList.add("pulling");
+    refreshIndicator.textContent=pullDistance>=78?"↑ Suelta para actualizar":"↓ Desliza para actualizar";
+    if(delta>8)event.preventDefault();
+  },{passive:false});
+  const finishPull=()=>{
+    if(!pulling)return;
+    pulling=false;
+    refreshIndicator.classList.remove("pulling");
+    refreshIndicator.style.removeProperty("--pull-progress");
+    if(pullDistance>=78)refreshFeed();
+    else if(!refreshing)refreshIndicator.textContent="↓ Desliza para actualizar";
+    pullDistance=0;
+  };
+  feed.addEventListener("touchend",finishPull,{passive:true});
+  feed.addEventListener("touchcancel",finishPull,{passive:true});
   prefsToggle?.addEventListener("click",()=>{const opening=prefsPanel.hidden;prefsPanel.hidden=!opening;prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
   feed.addEventListener("error",event=>{
     const image=event.target;
