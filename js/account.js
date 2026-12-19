@@ -119,6 +119,10 @@
     if (logout) logout.addEventListener("click", logoutUser);
   }
 
+  dialog.addEventListener("cancel", event => {
+    if (pendingRecovery) event.preventDefault();
+  });
+
   function closeDialog() {
     if (pendingRecovery) return;
     if (dialog.open) dialog.close();
@@ -192,11 +196,16 @@
       const result = await api("/api/auth/" + action, values);
       user = result.user;
       updateTrigger();
-      const remote = await api("/api/account/data");
-      mergeData(remote.data || {});
-      await syncNow();
+      let syncError = "";
+      try {
+        const remote = await api("/api/account/data");
+        mergeData(remote.data || {});
+        await syncNow();
+      } catch (error) {
+        syncError = error.message;
+      }
       if (result.recoveryCode) render("recovery-code", result.recoveryCode);
-      else { render("profile"); if (!dialog.open) dialog.showModal(); }
+      else { render("profile", syncError); if (!dialog.open) dialog.showModal(); }
     } catch (error) {
       render(action, error.message);
     }
