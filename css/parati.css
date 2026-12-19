@@ -31,7 +31,7 @@
 .parati-comet-trail:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 9% 42%,#fff4c5 0 1px,transparent 2px),radial-gradient(circle at 19% 67%,#ffc83d 0 1.5px,transparent 2.5px),radial-gradient(circle at 31% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 43% 78%,#ffe18a 0 1.5px,transparent 2.5px),radial-gradient(circle at 56% 32%,#fff7d8 0 1px,transparent 2px),radial-gradient(circle at 68% 62%,#ffc83d 0 1.5px,transparent 2.5px),radial-gradient(circle at 79% 39%,#fff 0 1px,transparent 2px),radial-gradient(circle at 91% 52%,#fffde9 0 2px,transparent 3px);filter:drop-shadow(0 0 4px #ffd45b)}
 @keyframes parati-orbit-turn{0%{transform:rotate(0deg);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:rotate(360deg);opacity:0}}
 @keyframes parati-star-own-turn{0%{transform:rotate(0deg) scale(.85)}100%{transform:rotate(720deg) scale(1.08)}}
-@keyframes parati-trail-glow{0%{opacity:0;scale:.3 1}12%{opacity:1}88%{opacity:1}100%{opacity:0;scale:1.2 1}}
+@keyframes parati-trail-glow{0%{opacity:0;scale:.55 1}5%{opacity:1;scale:1 1}92%{opacity:1;scale:1.08 1}100%{opacity:0;scale:1.22 1}}
 .parati-loading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:14px}
 .parati-saved{position:fixed;inset:0;overflow:auto;padding:calc(82px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 90% 35% at 50% 0,#2a1259,transparent 70%),var(--bg)}
 .parati-saved[hidden]{display:none}.saved-heading{max-width:1000px;margin:0 auto 22px}.eyebrow{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.2em;margin:0 0 7px}.saved-heading h1{font-size:27px;margin:0}.saved-heading>p:last-child{font-size:13px;color:var(--muted);margin:6px 0}
