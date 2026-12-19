@@ -78,12 +78,20 @@
       content = '<p class="yu-account-subtitle">No pediremos correo, teléfono ni nombre real.</p>' +
         '<form data-action="register"><label>Nombre de usuario<input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required><small>3–20 caracteres: letras, números o guion bajo.</small></label>' +
         '<label>Contraseña<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required><small>Mínimo 10 caracteres.</small></label>' +
+        '<details class="yu-security-questions"><summary>Preguntas de seguridad (opcional)</summary>' +
+        '<p>Inventa dos preguntas y sus respuestas. Puedes usar letras, números, emojis y símbolos. Si las configuras, ambas serán necesarias para recuperar la cuenta.</p>' +
+        '<label>Tu pregunta 1<input name="securityQuestion1" maxlength="120" placeholder="Ej. ¿Cómo te gusta el helado?"></label>' +
+        '<label>Tu respuesta 1<input name="securityAnswer1" maxlength="200" autocomplete="off" placeholder="Puedes usar símbolos y emojis"></label>' +
+        '<label>Tu pregunta 2<input name="securityQuestion2" maxlength="120" placeholder="Ej. ¿Cómo se llama tu mascota?"></label>' +
+        '<label>Tu respuesta 2<input name="securityAnswer2" maxlength="200" autocomplete="off" placeholder="Puedes usar símbolos y emojis"></label></details>' +
         '<button class="yu-account-primary" type="submit">Crear cuenta</button></form>' +
         '<button class="yu-account-link" data-view="login">Ya tengo una cuenta</button>';
     } else if (view === "recover") {
-      content = '<p class="yu-account-subtitle">Usa el código que guardaste al crear tu cuenta.</p>' +
+      content = '<p class="yu-account-subtitle">Si configuraste preguntas, podrás responderlas. Si no, usa tu código de recuperación.</p>' +
         '<form data-action="recover"><label>Nombre de usuario<input name="username" minlength="3" maxlength="20" autocomplete="username" required></label>' +
-        '<label>Código de recuperación<input name="recoveryCode" autocomplete="off" autocapitalize="characters" required></label>' +
+        '<button class="yu-account-secondary" type="button" data-load-questions>Consultar preguntas</button>' +
+        '<div data-question-fields></div>' +
+        '<label data-recovery-label>Código de recuperación<input name="recoveryCode" autocomplete="off" autocapitalize="characters"></label>' +
         '<label>Nueva contraseña<input name="newPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>' +
         '<button class="yu-account-primary" type="submit">Restablecer contraseña</button></form>' +
         '<button class="yu-account-link" data-view="login">Volver a iniciar sesión</button>';
@@ -106,6 +114,8 @@
     dialog.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeDialog));
     const form = dialog.querySelector("form");
     if (form) form.addEventListener("submit", submitForm);
+    const loadQuestions = dialog.querySelector("[data-load-questions]");
+    if (loadQuestions) loadQuestions.addEventListener("click", loadSecurityQuestions);
     const copy = dialog.querySelector("[data-copy]");
     if (copy) copy.addEventListener("click", copyRecoveryCode);
     const saved = dialog.querySelector("#yu-code-saved");
@@ -181,6 +191,36 @@
     const history = [...new Set([...readArray(HISTORY_KEY), ...(remote.history || [])])].slice(0, 100);
     const preferences = { ...(remote.preferences || {}), ...readPrefs() };
     setLocalData({ favorites, stars, history, preferences });
+  }
+
+  async function loadSecurityQuestions() {
+    const form = dialog.querySelector('form[data-action="recover"]');
+    const username = form?.elements.username.value.trim();
+    const button = dialog.querySelector("[data-load-questions]");
+    if (!username) { render("recover", "Escribe primero tu nombre de usuario."); return; }
+    button.disabled = true;
+    button.textContent = "Consultando…";
+    try {
+      const result = await api("/api/auth/questions", { username });
+      const fields = dialog.querySelector("[data-question-fields]");
+      const recovery = dialog.querySelector("[data-recovery-label]");
+      if (result.questions?.length === 2) {
+        fields.innerHTML = '<label>' + escapeHtml(result.questions[0]) + '<input name="securityAnswer1" maxlength="200" autocomplete="off" required></label>' +
+          '<label>' + escapeHtml(result.questions[1]) + '<input name="securityAnswer2" maxlength="200" autocomplete="off" required></label>';
+        recovery.hidden = true;
+        form.elements.recoveryCode.value = "";
+      } else {
+        fields.innerHTML = '<p class="yu-account-subtitle">Esta cuenta no tiene preguntas configuradas. Usa tu código de recuperación.</p>';
+        recovery.hidden = false;
+        form.elements.recoveryCode.required = true;
+      }
+      button.textContent = "Preguntas cargadas";
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Consultar preguntas";
+      const fields = dialog.querySelector("[data-question-fields]");
+      if (fields) fields.textContent = error.message;
+    }
   }
 
   async function submitForm(event) {
