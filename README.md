@@ -134,3 +134,21 @@ Antes de activar esta función en producción:
 4. Guardar y volver a desplegar el proyecto.
 
 Los identificadores anónimos se generan por navegador/dispositivo. Sin un sistema de cuentas, no es posible reconocer a una misma persona entre distintos dispositivos o navegadores. Si el usuario borra los datos del navegador, podrá generar un identificador nuevo.
+
+
+## Cuentas privadas y sincronización
+
+El sistema de cuentas utiliza Cloudflare Pages Functions y la misma base de datos D1 que los contadores de Para ti. Solo solicita nombre de usuario y contraseña. No requiere correo, teléfono ni nombre real.
+
+Antes de activar estas funciones en producción:
+
+1. Crear una base de datos D1 en Cloudflare.
+2. Ejecutar en orden `migrations/0001_parati_reactions.sql` y `migrations/0002_youpuro_accounts.sql`.
+3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
+4. Guardar y desplegar.
+
+Las contraseñas se derivan con PBKDF2-SHA-256 y sal aleatoria; las sesiones usan cookies HttpOnly, Secure y SameSite. Los códigos de recuperación se guardan como hash y solo se muestran al crear la cuenta o regenerarlos mediante recuperación. No se almacenan contraseñas ni códigos en texto legible.
+
+Los favoritos, estrellas e historial se vinculan a un identificador interno de cuenta. La consulta de datos exige una sesión válida. Los datos personales de cada cuenta no se exponen públicamente; los contadores de reacciones solo muestran totales agregados.
+
+**Importante:** sin correo ni teléfono, el código de recuperación es imprescindible. Si se pierde, no existe un método automático para demostrar la propiedad de la cuenta.
