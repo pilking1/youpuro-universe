@@ -114,9 +114,15 @@
       post.querySelector(".parati-star").addEventListener("click",()=>toggleStar(item,post));
       post.querySelector(".parati-heart").addEventListener("click",()=>toggleFavorite(item,post));
       let lastTap=0;
-      post.querySelector(".parati-image").addEventListener("click",()=>{
+      const postImage=post.querySelector(".parati-image");
+      postImage.addEventListener("click",()=>{
         const now=Date.now();
-        if(now-lastTap<330){toggleStar(item,post);lastTap=0}else lastTap=now;
+        if(lastTap&&now-lastTap<=550){
+          lastTap=0;
+          toggleStar(item,post);
+        }else{
+          lastTap=now;
+        }
       });
       updateButtons(post,item);
     });
