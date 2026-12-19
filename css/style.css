@@ -1493,3 +1493,80 @@ body > footer { flex-shrink:0; }
 @keyframes yu-heart-pop{0%{transform:scale(.65)}42%{transform:scale(1.38)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes yu-heart-beat{0%{transform:rotate(-45deg) scale(.65)}45%{transform:rotate(-45deg) scale(1.45)}100%{transform:rotate(-45deg) scale(1)}}
 @media(prefers-reduced-motion:reduce){.wallpaper-card .heart.heart-pop,.wallpaper-card .heart.heart-pop .heart-icon{animation:none!important}}
+
+
+/* Dynamic Island: aviso de Me gusta, grande y legible */
+.dialog-toast {
+  position: fixed;
+  z-index: 10000;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  width: min(440px, calc(100vw - 28px));
+  max-width: none;
+  min-height: 82px;
+  box-sizing: border-box;
+  padding: 17px 20px 18px 78px;
+  border: 1px solid #393939;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #171717, #050505 78%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: left;
+  box-shadow: 0 16px 42px #000b, 0 3px 12px #0008;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -18px) scale(.94);
+  transition: opacity .28s ease, transform .38s cubic-bezier(.2,.85,.25,1), visibility .28s;
+}
+.dialog-toast::before {
+  content: "♥";
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid #ff6474;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ff4058, #c90028);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 0 22px #ff244b55;
+}
+.dialog-toast::after {
+  content: none;
+}
+.dialog-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+}
+@media (max-width: 620px) {
+  .dialog-toast {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    width: calc(100vw - 24px);
+    min-height: 86px;
+    padding: 17px 18px 17px 76px;
+    border-radius: 27px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .dialog-toast::before {
+    left: 18px;
+    width: 44px;
+    height: 44px;
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-toast { transition: none; }
+}
