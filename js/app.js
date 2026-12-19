@@ -305,7 +305,7 @@
     element.textContent = message;
     element.classList.add("show");
     clearTimeout(showDialogToast.timer);
-    showDialogToast.timer = setTimeout(() => element.classList.remove("show"), 2600);
+    showDialogToast.timer = setTimeout(() => element.classList.remove("show"), 5200);
   }
 
   function updateDialogFavorite() {
