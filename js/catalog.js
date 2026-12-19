@@ -41,6 +41,12 @@ window.FALLBACK_CATALOG = {
       "accent": "gold"
     },
     {
+      "id": "aqua-sirenin",
+      "name": "AQUA SIRENIN",
+      "description": "La Emperatriz del Reino Submarino.",
+      "accent": "green"
+    },
+    {
       "id": "interguene",
       "name": "Interguene",
       "description": "Investigación, vigilancia y contención de anomalías dimensionales.",
