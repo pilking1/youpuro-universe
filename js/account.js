@@ -167,7 +167,8 @@
         favorites: readArray(FAV_KEY),
         stars: readArray(STAR_KEY),
         history: readArray(HISTORY_KEY).slice(0, 100),
-        preferences: readPrefs()
+        preferences: readPrefs(),
+        visitorId: localStorage.getItem("yu-parati-visitor") || ""
       });
     } catch (error) {
       if (error.message.includes("Inicia sesión")) {
