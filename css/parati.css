@@ -35,6 +35,8 @@ button{font:inherit}
 .parati-action{display:grid;justify-items:center;gap:6px;padding:5px;border:0;background:none;color:var(--ink);font-size:12px;font-weight:900;cursor:pointer;text-shadow:0 1px 8px #000}
 .parati-action-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#ffffff18;backdrop-filter:blur(6px);font-size:28px;line-height:1}
 .parati-action-icon{position:relative}
+.action-count{min-width:22px;color:#f6f1ff;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9;text-shadow:0 1px 8px #000}
+.parati-action:disabled{opacity:.75;cursor:wait}
 .parati-star .parati-action-icon{color:#f6f1ff}
 .parati-star-shape{display:block;width:27px;height:27px;background:currentColor;clip-path:polygon(50% 0,62% 35%,98% 36%,69% 58%,80% 94%,50% 72%,20% 94%,31% 58%,2% 36%,38% 35%)}
 .parati-star.starred .parati-action-icon{color:var(--gold);filter:drop-shadow(0 0 8px #ffc83d) drop-shadow(0 0 15px #ffc83d99)}
