@@ -207,8 +207,8 @@
       if (result.questions?.length === 2) {
         fields.innerHTML = '<label>' + escapeHtml(result.questions[0]) + '<input name="securityAnswer1" maxlength="200" autocomplete="off" required></label>' +
           '<label>' + escapeHtml(result.questions[1]) + '<input name="securityAnswer2" maxlength="200" autocomplete="off" required></label>';
-        recovery.hidden = true;
-        form.elements.recoveryCode.value = "";
+        recovery.hidden = false;
+        form.elements.recoveryCode.required = false;
       } else {
         fields.innerHTML = '<p class="yu-account-subtitle">Esta cuenta no tiene preguntas configuradas. Usa tu código de recuperación.</p>';
         recovery.hidden = false;
