@@ -129,7 +129,7 @@ La función `/api/parati-stats` utiliza una base de datos Cloudflare D1 con el b
 Antes de activar esta función en producción:
 
 1. Crear una base de datos D1 desde Cloudflare y ejecutar el SQL de `migrations/0001_parati_reactions.sql`.
-2. En el proyecto Pages, abrir **Settings → Functions → D1 database bindings**.
+2. En el proyecto Pages, abrir **Settings → Bindings → Add → D1 database bindings**.
 3. Añadir el binding con variable **PARATI_DB** y seleccionar la base de datos creada.
 4. Guardar y volver a desplegar el proyecto.
 
