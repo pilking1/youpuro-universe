@@ -47,14 +47,17 @@
     writeSet(FAV_KEY,favorites);updateButtons(post,item);
   }
   function postMarkup(item,index){
-    const title=safe(item.title||characterName(item.character)),character=safe(characterName(item.character));
-    const colors=palette(item.character),description=safe(item.description||"Descubre esta imagen del universo YouPuro.");
-    const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
+    const character=safe(characterName(item.character));
+    const wallpaperTitle=safe(item.title||characterName(item.character));
+    const handle=safe(String(item.character||"youpuro").toLowerCase().replace(/[^a-z0-9]/g,""));
+    const colors=palette(item.character);
+    const description=safe(item.description||item.title||"Descubre esta imagen del universo YouPuro.");
+    const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\\s+/g,""))).join(" "):"";
     const image=safe(item.thumbnail||item.image);
     return '<article class="parati-post" data-id="'+safe(item.id)+'" style="--glow:'+colors[0]+'55;--tone-a:'+colors[0]+'66;--tone-b:'+colors[1]+'44;--shadow:'+colors[0]+'">'+
-      '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="parati-orbit" aria-hidden="true"><span class="parati-orbit-star">✦</span></div></div>'+
+      '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+wallpaperTitle+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-card-copy"><div class="parati-card-name">'+character+'</div><div class="parati-card-role">Universo YouPuro</div></div></div><div class="parati-orbit" aria-hidden="true"><span class="parati-orbit-star">✦</span></div></div>'+
       '<div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i></span><span class="action-label">Estrella</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span></button></div>'+
-      '<div class="parati-info"><h2>'+title+'</h2><div class="parati-role">'+character+'</div><p class="parati-description">'+description+'</p>'+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
+      '<div class="parati-info"><h2>@'+handle+'</h2><p class="parati-description">'+description+'</p>'+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
       (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+'</article>';
   }
   function render(){
