@@ -1,5 +1,5 @@
 import {
-  database, json, readJson, checkOrigin, getSession, accountActorHash,
+  database, json, readJson, checkOrigin, getSession, accountActorHash, hashHex,
   validImageId
 } from "../_account.js";
 
@@ -64,6 +64,8 @@ export async function onRequestPost(context) {
   const history = cleanIds(body.history, 100);
   const preferences = body.preferences && typeof body.preferences === "object" &&
     !Array.isArray(body.preferences) ? body.preferences : {};
+  const visitorId = typeof body.visitorId === "string" && /^[a-f0-9-]{36}$/i.test(body.visitorId)
+    ? body.visitorId : "";
   if (!favorites || !stars || !history || JSON.stringify(preferences).length > 5000) {
     return json({ error: "La colección enviada no es válida o es demasiado grande." }, 400);
   }
@@ -74,6 +76,17 @@ export async function onRequestPost(context) {
       db.prepare("DELETE FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'save'").bind(actor),
       db.prepare("DELETE FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'star'").bind(actor)
     ];
+    if (visitorId) {
+      const anonymousActor = await hashHex("youpuro-visitor:" + visitorId);
+      if (anonymousActor !== actor) {
+        statements.push(db.prepare(
+          "INSERT INTO parati_reactions (image_id, reaction, visitor_hash, created_at) " +
+          "SELECT image_id, reaction, ?, created_at FROM parati_reactions WHERE visitor_hash = ? " +
+          "ON CONFLICT(image_id, reaction, visitor_hash) DO NOTHING"
+        ).bind(actor, anonymousActor));
+        statements.push(db.prepare("DELETE FROM parati_reactions WHERE visitor_hash = ?").bind(anonymousActor));
+      }
+    }
     for (const id of favorites) {
       statements.push(db.prepare(
         "INSERT INTO parati_reactions (image_id, reaction, visitor_hash, created_at) VALUES (?, 'save', ?, CURRENT_TIMESTAMP) " +
