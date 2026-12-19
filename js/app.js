@@ -90,33 +90,36 @@
       ["interguene", /(?:^|[^a-z])interguene[a-z0-9]*(?:[^a-z]|$)/],
       ["embajador", /(?:^|[^a-z])(?:embajador|gueneponense)[a-z0-9]*(?:[^a-z]|$)/],
       ["eztelion-7", /\beztelion\s+7\b/],
-      ["zeltraunia", /\bzeltraunia\b/]
+      ["zeltraunia", /\bzeltraunia\b/],
+      ["aqua-sirenin", /\baqua\s+sirenin\b/]
     ];
-    const existingUrls = new Set(catalog.wallpapers.map(item => item.image).filter(Boolean));
+    const existingPairs = new Set(catalog.wallpapers.map(item => (item.image || "") + "|" + item.character));
     const existingIds = new Set(catalog.wallpapers.map(item => item.id));
     let added = 0;
     for (const file of files) {
       if (!file || !file.fileId || !file.url || !/^https:\/\//i.test(file.url)) continue;
       const fileName = String(file.name || "").trim();
       if (!fileName || !/\.(jpe?g|png|webp|avif|gif)$/i.test(fileName)) continue;
-      if (existingUrls.has(file.url)) continue;
       const searchable = normalize([fileName, ...(Array.isArray(file.tags) ? file.tags : [])].join(" "));
-      const match = rules.find(([, pattern]) => pattern.test(searchable));
-      if (!match) continue;
-      const character = match[0];
-      const id = "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, "");
-      if (!id || existingIds.has(id)) continue;
+      const matches = rules.filter(([, pattern]) => pattern.test(searchable)).map(([character]) => character);
+      if (!matches.length) continue;
+      const baseId = "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, "");
       const title = fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
       const tags = Array.isArray(file.tags) ? file.tags.filter(tag => typeof tag === "string") : [];
-      catalog.wallpapers.push({
-        id, character, title, image: file.url, download: file.url,
-        resolution: file.width && file.height ? file.width + " × " + file.height : "Resolución original",
-        tags: [...new Set([characterName(character), "youpuro universe", "fondo de pantalla", "wallpaper", ...tags])],
-        keywords: [...new Set([characterName(character), title, ...tags])]
-      });
-      existingUrls.add(file.url);
-      existingIds.add(id);
-      added++;
+      for (const character of matches) {
+        const pair = file.url + "|" + character;
+        const id = baseId + "-" + character;
+        if (existingPairs.has(pair) || existingIds.has(id)) continue;
+        catalog.wallpapers.push({
+          id, character, title, image: file.url, download: file.url,
+          resolution: file.width && file.height ? file.width + " × " + file.height : "Resolución original",
+          tags: [...new Set([characterName(character), "youpuro universe", "fondo de pantalla", "wallpaper", ...tags])],
+          keywords: [...new Set([characterName(character), title, ...tags])]
+        });
+        existingPairs.add(pair);
+        existingIds.add(id);
+        added++;
+      }
     }
     return added;
   }
