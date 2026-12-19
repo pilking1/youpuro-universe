@@ -22,7 +22,9 @@ export async function onRequestPost(context) {
     "SELECT id, username, recovery_hash, security_answer_hash_1, security_answer_hash_2 FROM yu_accounts WHERE username = ? LIMIT 1"
   ).bind(username).first();
   let verified = false;
-  if (user?.security_answer_hash_1 && user?.security_answer_hash_2) {
+  if (typeof body.securityAnswer1 === "string" && body.securityAnswer1.trim() &&
+      typeof body.securityAnswer2 === "string" && body.securityAnswer2.trim() &&
+      user?.security_answer_hash_1 && user?.security_answer_hash_2) {
     verified = await verifySecurityAnswer(body.securityAnswer1, user.security_answer_hash_1) &&
       await verifySecurityAnswer(body.securityAnswer2, user.security_answer_hash_2);
   } else if (typeof body.recoveryCode === "string" && body.recoveryCode) {
