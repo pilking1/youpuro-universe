@@ -27,6 +27,33 @@
     catalog = { ...catalog, wallpapers: shuffled };
   }
 
+  function paratiVisitorId() {
+    try {
+      let id = localStorage.getItem("yu-parati-visitor");
+      if (id && /^[a-f0-9-]{36}$/i.test(id)) return id;
+      id = crypto.randomUUID();
+      localStorage.setItem("yu-parati-visitor", id);
+      return id;
+    } catch {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, char => {
+        const random = Math.random() * 16 | 0;
+        return (char === "x" ? random : (random & 3 | 8)).toString(16);
+      });
+    }
+  }
+
+  function syncFavoriteCount(id, active) {
+    fetch("/api/parati-stats", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageId: id, reaction: "save", active,
+        visitorId: paratiVisitorId()
+      })
+    }).catch(() => {});
+  }
+
   function readFavorites() {
     try {
       const stored = JSON.parse(localStorage.getItem("yu-favorites") || "[]");
@@ -291,6 +318,7 @@
   function toggleFavorite(id, animate = false) {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     saveFavorites();
+    syncFavoriteCount(id, favorites.has(id));
     render();
     if (selected?.id === id) updateDialogFavorite();
     if (animate && favorites.has(id)) {
