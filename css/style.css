@@ -1444,3 +1444,13 @@ body > footer { flex-shrink:0; }
   .gallery-hub { grid-template-columns:minmax(0,1fr)!important; }
   .gallery-more-link-middle { justify-self:center; margin:0 auto; }
 }
+
+
+/* Acceso a Parati: aparece antes de las galerías sin alterar su estructura. */
+.parati-entry{max-width:1600px;margin:26px auto 0;padding:clamp(18px,2.5vw,30px);display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #a76aff55;border-radius:16px;background:linear-gradient(110deg,#171022,#0b0c12 72%);box-shadow:0 12px 34px #0005}
+.parati-entry-kicker{display:block;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.18em;margin-bottom:8px}
+.parati-entry h2{font-size:clamp(21px,3vw,30px);margin:0;color:#fff}
+.parati-entry p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.parati-entry-button{flex:0 0 auto;display:inline-flex;align-items:center;gap:13px;padding:13px 20px;border:1px solid #a76aff99;border-radius:9px;background:#28163d;color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.parati-entry-button:hover{background:#48236c;border-color:#d0a4ff}
+@media(max-width:600px){.parati-entry{margin:18px 14px 0;padding:18px 15px;align-items:flex-start;flex-direction:column;gap:15px}.parati-entry-button{align-self:stretch;justify-content:center}}
