@@ -46,7 +46,7 @@
     else{favorites.add(item.id);notice("Guardado en Favoritos")}
     writeSet(FAV_KEY,favorites);updateButtons(post,item);
   }
-  function postMarkup(item){
+  function postMarkup(item,index){
     const title=safe(item.title||characterName(item.character)),character=safe(characterName(item.character));
     const colors=palette(item.character),description=safe(item.description||"Descubre esta imagen del universo YouPuro.");
     const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
@@ -59,7 +59,7 @@
   }
   function render(){
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
-    feed.innerHTML=wallpapers.map(postMarkup).join("");
+    feed.innerHTML=wallpapers.map((item,index)=>postMarkup(item,index)).join("");
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       const stage=post.querySelector(".parati-stage"),star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
