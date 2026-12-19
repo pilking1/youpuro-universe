@@ -120,3 +120,38 @@ Los cambios en la rama conectada se publican mediante el despliegue automático 
 - No publicar tokens, claves privadas ni credenciales en el repositorio.
 - Validar entradas y respuestas de la función de ImageKit.
 - Distribuir únicamente imágenes propias o con permiso de uso.
+
+
+## Contadores compartidos de Para ti
+
+La función `/api/parati-stats` utiliza una base de datos Cloudflare D1 con el binding `PARATI_DB`. Las reacciones de visitantes sin sesión usan un identificador anónimo por navegador. Cuando alguien inicia sesión, sus favoritos y estrellas se vinculan a un hash interno de su cuenta. Las listas privadas no se exponen: la interfaz pública muestra únicamente totales agregados.
+
+Antes de activar esta función en producción:
+
+1. Crear una base de datos D1 desde Cloudflare y ejecutar el SQL de `migrations/0001_parati_reactions.sql`.
+2. En el proyecto Pages, abrir **Settings → Bindings → Add → D1 database bindings**.
+3. Añadir el binding con variable **PARATI_DB** y seleccionar la base de datos creada.
+4. Guardar y volver a desplegar el proyecto.
+
+Los visitantes sin cuenta se identifican por navegador/dispositivo; al iniciar sesión, las reacciones pasan a usar un identificador hash de cuenta para sincronizarse entre dispositivos. Si un visitante sin cuenta borra los datos del navegador, podrá generar un identificador nuevo.
+
+
+## Cuentas privadas y sincronización
+
+El sistema de cuentas utiliza Cloudflare Pages Functions y la misma base de datos D1 que los contadores de Para ti. Solo solicita nombre de usuario y contraseña. No requiere correo, teléfono ni nombre real.
+
+Antes de activar estas funciones en producción:
+
+1. Crear una base de datos D1 en Cloudflare.
+2. Ejecutar en orden `migrations/0001_parati_reactions.sql`, `migrations/0002_youpuro_accounts.sql` y `migrations/0003_account_security_questions.sql`.
+3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
+4. Guardar y desplegar.
+
+Las contraseñas se derivan con PBKDF2-SHA-256 y sal aleatoria; las sesiones usan cookies HttpOnly, Secure y SameSite. Los códigos de recuperación se guardan como hash y solo se muestran al crear la cuenta o regenerarlos mediante recuperación. No se almacenan contraseñas ni códigos en texto legible.
+
+Los favoritos, estrellas e historial se vinculan a un identificador interno de cuenta. La consulta de datos exige una sesión válida. Los datos personales de cada cuenta no se exponen públicamente; los contadores de reacciones solo muestran totales agregados.
+
+**Importante:** sin correo ni teléfono, el código de recuperación es imprescindible. Si se pierde, no existe un método automático para demostrar la propiedad de la cuenta.
+
+
+Las cuentas pueden configurar opcionalmente dos preguntas y respuestas de seguridad propias. Si se configuran, ambas respuestas serán necesarias para recuperar la contraseña; si se dejan vacías, se mantiene el código de recuperación. Las respuestas se normalizan y se derivan con PBKDF2-SHA-256 y sal aleatoria; nunca se guardan en texto legible. Las preguntas pueden contener hasta 120 caracteres y las respuestas hasta 200, incluidos símbolos y emojis. Las cuentas creadas antes de esta función no tendrán preguntas y podrán seguir usando su código de recuperación.

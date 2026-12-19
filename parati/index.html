@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/parati.css">
+  <link rel="stylesheet" href="/css/account.css">
   <title>Para ti · YouPuro Universe</title>
 </head>
 <body class="parati-page">
@@ -18,7 +19,7 @@
       <button class="parati-tab" id="saved-tab" type="button" aria-selected="false">Favoritos</button>
       <button class="parati-tab active" id="feed-tab" type="button" aria-selected="true">Para ti</button>
     </nav>
-    <div class="parati-total" title="Estrellas de este dispositivo" aria-label="Estrellas guardadas en este dispositivo"><span class="star-shape" aria-hidden="true">✦</span><b id="star-total">0</b></div>
+    <div class="parati-total" title="Estrellas que has dado desde este dispositivo" aria-label="Tus imágenes con estrella en este dispositivo"><span class="star-shape" aria-hidden="true">✦</span><b id="star-total">0</b></div>
   </header>
   <main>
     <section id="feed" class="parati-feed" aria-label="Publicaciones para ti">
@@ -36,5 +37,6 @@
   </main>
   <div class="parati-toast" id="parati-toast" role="status" aria-live="polite"></div>
   <script src="/js/parati.js" defer></script>
+<script src="/js/account.js" defer></script>
 </body>
 </html>
