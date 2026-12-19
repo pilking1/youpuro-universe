@@ -198,7 +198,7 @@ export function publicUser(user) {
 
 
 export function normalizeSecurityAnswer(value) {
-  return String(value || "").normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("und");
+  return String(value || "").normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("und");
 }
 
 export async function hashSecurityAnswer(answer) {
