@@ -143,7 +143,7 @@ El sistema de cuentas utiliza Cloudflare Pages Functions y la misma base de dato
 Antes de activar estas funciones en producción:
 
 1. Crear una base de datos D1 en Cloudflare.
-2. Ejecutar en orden `migrations/0001_parati_reactions.sql` y `migrations/0002_youpuro_accounts.sql`.
+2. Ejecutar en orden `migrations/0001_parati_reactions.sql`, `migrations/0002_youpuro_accounts.sql` y `migrations/0003_account_security_questions.sql`.
 3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
 4. Guardar y desplegar.
 
@@ -152,3 +152,6 @@ Las contraseñas se derivan con PBKDF2-SHA-256 y sal aleatoria; las sesiones usa
 Los favoritos, estrellas e historial se vinculan a un identificador interno de cuenta. La consulta de datos exige una sesión válida. Los datos personales de cada cuenta no se exponen públicamente; los contadores de reacciones solo muestran totales agregados.
 
 **Importante:** sin correo ni teléfono, el código de recuperación es imprescindible. Si se pierde, no existe un método automático para demostrar la propiedad de la cuenta.
+
+
+Las cuentas pueden configurar opcionalmente dos preguntas y respuestas de seguridad propias. Si se configuran, ambas respuestas serán necesarias para recuperar la contraseña; si se dejan vacías, se mantiene el código de recuperación. Las respuestas se normalizan y se derivan con PBKDF2-SHA-256 y sal aleatoria; nunca se guardan en texto legible. Las preguntas pueden contener hasta 120 caracteres y las respuestas hasta 200, incluidos símbolos y emojis. Las cuentas creadas antes de esta función no tendrán preguntas y podrán seguir usando su código de recuperación.
