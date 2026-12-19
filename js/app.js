@@ -276,10 +276,17 @@
   function saveFavorites() {
     try {
       localStorage.setItem("yu-favorites", JSON.stringify([...favorites]));
+      window.dispatchEvent(new CustomEvent("yu:favorites-changed", { detail: { ids: [...favorites] } }));
     } catch {
       toast("No se pudieron guardar los favoritos en este dispositivo.");
     }
   }
+
+  window.addEventListener("yu:account-data-loaded", () => {
+    favorites = readFavorites();
+    render();
+    if (selected) updateDialogFavorite();
+  });
 
   function toggleFavorite(id, animate = false) {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
@@ -320,6 +327,7 @@
   function openWallpaper(id) {
     selected = catalog.wallpapers.find(item => item.id === id);
     if (!selected) return;
+    window.dispatchEvent(new CustomEvent("yu:history-viewed", { detail: { id: selected.id } }));
 
     $("#dialog-art").innerHTML = art(selected);
     showDialogToast("Toca 2 veces para dar me gusta ❤️");
