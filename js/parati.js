@@ -11,7 +11,7 @@
   const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars";
   let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY),toastTimer=0,hintShown=false;
   const palettes={
-    we ilis:["#8b5cf6","#39ff88"],weilis:["#8b5cf6","#39ff88"],
+    weilis:["#8b5cf6","#39ff88"],
     pyrapuro:["#39ff88","#8b5cf6"],pexvell:["#ffc83d","#8b5cf6"],
     interguene:["#22d3ee","#8b5cf6"],embajador:["#6d4cff","#ffc83d"],
     "eztelion-7":["#c026d3","#39ff88"],zeltraunia:["#8b5cf6","#22d3ee"],
