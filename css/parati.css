@@ -92,3 +92,8 @@ button{font:inherit}
 .parati-interest.selected{border-color:var(--green);background:#39ff8818;color:var(--green)}
 .parati-interest-reset{margin-top:12px;color:var(--muted)}
 @media(max-width:380px){.parati-preferences-toggle{left:8px;padding:6px 8px;font-size:11px}.parati-tabs{gap:12px}.parati-tab{font-size:11px}}
+
+.parati-refresh-indicator{position:fixed;z-index:9;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,calc(-100% + var(--pull-progress,0px)));opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;min-height:34px;padding:7px 14px;border:1px solid #8b5cf677;border-radius:999px;background:#160d2a;color:var(--ink);font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 5px 18px #0008;transition:transform .16s ease,opacity .16s ease}
+.parati-refresh-indicator.pulling,.parati-refresh-indicator.refreshing{opacity:1}
+.parati-refresh-indicator.refreshing{transform:translate(-50%,8px)}
+@media(prefers-reduced-motion:reduce){.parati-refresh-indicator{transition:none}}
