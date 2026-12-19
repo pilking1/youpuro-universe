@@ -7,25 +7,28 @@
   <meta name="description" content="Descubre imágenes y personajes de YouPuro Universe en Parati.">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/parati.css">
-  <title>Parati · YouPuro Universe</title>
+  <title>Para ti · YouPuro Universe</title>
 </head>
 <body class="parati-page">
   <header class="parati-top">
-    <a class="parati-back" href="/" aria-label="Volver al inicio">‹</a>
-    <div class="parati-tabs" role="tablist" aria-label="Secciones">
-      <button class="parati-tab active" id="feed-tab" role="tab" aria-selected="true">Para ti</button>
-      <button class="parati-tab" id="saved-tab" role="tab" aria-selected="false">Favoritos</button>
-    </div>
-    <span class="parati-brand">✦ <b>PARATI</b></span>
+    <nav class="parati-tabs" aria-label="Secciones de Parati">
+      <button class="parati-tab" id="saved-tab" type="button" aria-selected="false">Favoritos</button>
+      <button class="parati-tab active" id="feed-tab" type="button" aria-selected="true">Para ti</button>
+    </nav>
+    <div class="parati-total" title="Estrellas guardadas en este dispositivo"><span class="star-shape" aria-hidden="true">✦</span><b id="star-total">0</b></div>
   </header>
   <main>
     <section id="feed" class="parati-feed" aria-label="Publicaciones para ti">
       <div class="parati-loading">Cargando el universo…</div>
     </section>
     <section id="saved-view" class="parati-saved" hidden>
-      <div class="saved-heading"><p class="eyebrow">TU COLECCIÓN PERSONAL</p><h1>Favoritos</h1><p>Las imágenes que guardas se quedan en este dispositivo.</p></div>
+      <h1>Favoritos</h1>
+      <p class="saved-subtitle">Solo tú ves las imágenes que guardas aquí.</p>
       <div class="saved-grid" id="saved-grid"></div>
-      <p class="saved-empty" id="saved-empty" hidden>Aún no has guardado imágenes. Usa el corazón en Parati para añadirlas aquí.</p>
+      <div class="saved-empty" id="saved-empty" hidden>
+        <span class="empty-heart" aria-hidden="true">♥</span>
+        <p><b>Aún no guardas nada</b>Toca el corazón en una publicación de Para ti y aparecerá aquí.</p>
+      </div>
     </section>
   </main>
   <div class="parati-toast" id="parati-toast" role="status" aria-live="polite"></div>
