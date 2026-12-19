@@ -247,13 +247,13 @@
     window.dispatchEvent(new CustomEvent("yu:history-viewed",{detail:{id}}));
   }
   async function refreshVisibleStats(){
-    if(!statsAvailable||document.hidden)return;
+    if(document.hidden)return;
     const ids=[...feed.querySelectorAll(".parati-post")].filter(post=>{
       const rect=post.getBoundingClientRect();
       return rect.top<window.innerHeight&&rect.bottom>0;
     }).map(post=>post.dataset.id).filter(Boolean);
     ids.forEach(markViewed);
-    if(!ids.length)return;
+    if(!statsAvailable||!ids.length)return;
     try{
       const fresh=await requestStats(ids);
       fresh.forEach((value,id)=>{stats.set(id,value);const item=wallpapers.find(entry=>entry.id===id);if(item)updatePost(item)});
