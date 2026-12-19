@@ -219,12 +219,12 @@
 
   function imageKitItems(files) {
     const rules = [
-      ["weilis", /\bweilis\b/i, "Weilis"],
-      ["pyrapuro", /\bpyrapuro\b/i, "Pyrapuro"],
-      ["pexvell", /\bpexvell\b/i, "Pexvell"],
-      ["interguene", /\binterguene\b/i, "Interguene"],
-      ["embajador", /\bembajador\b|\bgueneponense\b/i, "Embajador del Multiverso"],
-      ["zeltraunia", /\bzeltraunia\b/i, "Zeltraunia Eztélion 7"]
+      ["weilis", /(?:^|[^a-z])weilis[a-z0-9]*(?:[^a-z]|$)/i, "Weilis"],
+      ["pyrapuro", /(?:^|[^a-z])pyrapuro[a-z0-9]*(?:[^a-z]|$)/i, "Pyrapuro"],
+      ["pexvell", /(?:^|[^a-z])pexvell[a-z0-9]*(?:[^a-z]|$)/i, "Pexvell"],
+      ["interguene", /(?:^|[^a-z])interguene[a-z0-9]*(?:[^a-z]|$)/i, "Interguene"],
+      ["embajador", /(?:^|[^a-z])(?:embajador|gueneponense)[a-z0-9]*(?:[^a-z]|$)/i, "Embajador del Multiverso"],
+      ["zeltraunia", /(?:^|[^a-z])zeltraunia[a-z0-9]*(?:[^a-z]|$)/i, "Zeltraunia Eztélion 7"]
     ];
     return (Array.isArray(files) ? files : []).flatMap(file => {
       if (!file || !file.fileId || !file.url || !/^https:\/\//i.test(file.url)) return [];

@@ -27,7 +27,7 @@ export async function onRequestGet(context) {
       const data = await response.json();
       if (!response.ok) {
         return Response.json(
-          { error: "ImageKit rechazó la consulta", details: data },
+          { error: "ImageKit rechazó la consulta" },
           { status: response.status }
         );
       }

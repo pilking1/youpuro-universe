@@ -3,19 +3,19 @@
 const gallery=document.getElementById('gallery'),stage=document.getElementById('cylinder-3d-stage');
 if(!gallery||!stage)return;
 const count=document.getElementById('cylinder-3d-count'),position=document.getElementById('cylinder-3d-position');
-let items=[],active=0,startX=null,autoTimer=null,resizeTimer=null,effectTimer=null;
+let items=[],active=0,startX=null,autoTimer=null,resizeTimer=null,effectTimer=null,sourceSignature='';
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function collect(){
- const next=Array.from(gallery.querySelectorAll('.wallpaper-card')).map(card=>{const im=card.querySelector('.artwork img');if(!im)return null;return{id:card.dataset.id||'',src:im.currentSrc||im.src,fullSrc:im.dataset.fullSrc||im.src,alt:im.alt||'Fondo YouPuro',title:card.querySelector('.card-meta strong')?.textContent||'Fondo YouPuro',character:card.querySelector('.card-meta small')?.textContent||'YouPuro Universe'};}).filter(Boolean);
- if(next.map(x=>x.id+'|'+x.src).join('||')===items.map(x=>x.id+'|'+x.src).join('||'))return;
+ const next=Array.from(gallery.querySelectorAll('.wallpaper-card')).map(card=>{const im=card.querySelector('.artwork img');if(!im)return null;return{id:card.dataset.id||'',src:im.currentSrc||im.src,fullSrc:im.dataset.fullSrc||im.src,alt:im.alt||'Fondo YouPuro',title:card.querySelector('.card-copy strong')?.textContent||'Fondo YouPuro',character:card.querySelector('.card-copy small')?.textContent||'YouPuro Universe'};}).filter(Boolean);
+ const signature=next.map(x=>x.id+'|'+x.src).join('||');if(signature===sourceSignature)return;sourceSignature=signature;
  for(let i=next.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[next[i],next[j]]=[next[j],next[i]];}
  items=next;active=items.length?Math.floor(Math.random()*items.length):0;build();render();
 }
 function makeCard(role){
  const card=document.createElement('button');card.type='button';card.className='cylinder-3d-card floating-3d-card '+(role==='center'?'floating-center':'floating-side floating-'+role);card.dataset.role=role;
  card.innerHTML='<span class="floating-3d-image-wrap"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i aria-hidden="true"></i></span><span class="floating-3d-caption"></span>';
- card.addEventListener('click',()=>{if(role!=='center'){move(role==='left'?-1:1);return;}const original=Array.from(gallery.querySelectorAll('.wallpaper-card')).find(x=>(x.dataset.id||'')===(items[active]?.id||''));if(original)original.click();});
+ card.addEventListener('click',()=>{if(role!=='center'){move(role==='left'?-1:1);return;}const original=Array.from(gallery.querySelectorAll('.wallpaper-card')).find(x=>(x.dataset.id||'')===(items[active]?.id||''));original?.querySelector('[data-open]')?.click();});
  card.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reducedMotion||role!=='center')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty('--tilt-y',(x*10)+'deg');card.style.setProperty('--tilt-x',(-y*8)+'deg');});
  card.addEventListener('pointerleave',()=>{card.style.setProperty('--tilt-y','0deg');card.style.setProperty('--tilt-x','0deg');});
  return card;
