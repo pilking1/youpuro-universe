@@ -36,3 +36,6 @@
 .parati-toast{position:fixed;z-index:20;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,18px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid var(--violet);border-radius:12px;background:#1b1233;color:#fff;font-size:13px;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center}.parati-toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:760px){.parati-post{display:grid;place-items:center}.parati-image{object-fit:contain;background:#05030b}.parati-post:before{background:linear-gradient(90deg,#05030a88,transparent 35%,transparent 65%,#05030a88),linear-gradient(0deg,#05030acc,transparent 45%,#05030a88)}.parati-info{left:max(7vw,calc((100vw - 1000px)/2));bottom:54px;max-width:620px}.parati-rail{right:max(5vw,calc((100vw - 1100px)/2));bottom:54px}.parati-orbit{top:48%}}
 @media(prefers-reduced-motion:reduce){.parati-post.animate-star .parati-image,.parati-post.animate-star .parati-orbit{animation:none!important}}
+
+.parati-action .action-count{min-width:22px;color:#f6f1ff;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9;text-shadow:0 1px 8px #000}
+.parati-action:disabled{opacity:.7;cursor:wait}
