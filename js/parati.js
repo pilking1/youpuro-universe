@@ -15,6 +15,10 @@
   const toastNode=document.getElementById("parati-toast");
   const prefsToggle=document.getElementById("parati-preferences-toggle");
   const prefsPanel=document.getElementById("parati-preferences");
+  prefsToggle?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const opening=prefsPanel?.hidden??false;if(!prefsPanel)return;prefsPanel.hidden=!opening;prefsPanel.style.display=opening?"block":"none";prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
+  prefsPanel?.addEventListener("click",event=>event.stopPropagation());
+  document.addEventListener("click",event=>{if(prefsPanel&&!prefsPanel.hidden&&!prefsPanel.contains(event.target)&&!prefsToggle?.contains(event.target)){prefsPanel.hidden=true;prefsPanel.style.display="none";prefsToggle?.setAttribute("aria-expanded","false")}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&prefsPanel&&!prefsPanel.hidden){prefsPanel.hidden=true;prefsPanel.style.display="none";prefsToggle?.setAttribute("aria-expanded","false")}});
   const PREFS_KEY="yu-preferences";
   const FEED_LAST_KEY="yu-parati-last-first";
   const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars",VISITOR_KEY="yu-parati-visitor";
@@ -295,11 +299,7 @@
   };
   feed.addEventListener("touchend",finishPull,{passive:true});
   feed.addEventListener("touchcancel",finishPull,{passive:true});
-  const closePreferences=()=>{if(!prefsPanel||!prefsToggle)return;prefsPanel.hidden=true;prefsToggle.setAttribute("aria-expanded","false")};
-  prefsToggle?.addEventListener("click",event=>{event.stopPropagation();const opening=prefsPanel.hidden;prefsPanel.hidden=!opening;prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
-  prefsPanel?.addEventListener("click",event=>event.stopPropagation());
-  document.addEventListener("click",event=>{if(!prefsPanel?.hidden&&!prefsPanel.contains(event.target)&&!prefsToggle?.contains(event.target))closePreferences()});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!prefsPanel?.hidden)closePreferences()});
+
   feed.addEventListener("error",event=>{
     const image=event.target;
     if(!(image instanceof HTMLImageElement)||!image.classList.contains("parati-image"))return;
