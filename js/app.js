@@ -84,12 +84,12 @@
   function mergeImageKitFiles(files) {
     if (!Array.isArray(files) || !files.length) return 0;
     const rules = [
-      ["weilis", /\bweilis\b/],
-      ["pyrapuro", /\bpyrapuro\b/],
-      ["pexvell", /\bpexvell\b/],
-      ["interguene", /\binterguene\b/],
-      ["embajador", /\bembajador\b|\bgueneponense\b/],
-      ["zeltraunia", /\bzeltraunia\b/]
+      ["weilis", /(?:^|[^a-z])weilis[a-z0-9]*(?:[^a-z]|$)/],
+      ["pyrapuro", /(?:^|[^a-z])pyrapuro[a-z0-9]*(?:[^a-z]|$)/],
+      ["pexvell", /(?:^|[^a-z])pexvell[a-z0-9]*(?:[^a-z]|$)/],
+      ["interguene", /(?:^|[^a-z])interguene[a-z0-9]*(?:[^a-z]|$)/],
+      ["embajador", /(?:^|[^a-z])(?:embajador|gueneponense)[a-z0-9]*(?:[^a-z]|$)/],
+      ["zeltraunia", /(?:^|[^a-z])zeltraunia[a-z0-9]*(?:[^a-z]|$)/]
     ];
     const existingUrls = new Set(catalog.wallpapers.map(item => item.image).filter(Boolean));
     const existingIds = new Set(catalog.wallpapers.map(item => item.id));
@@ -240,9 +240,6 @@
         ? "Todavía no hay fondos disponibles para este personaje."
         : "Todavía no hay fondos en esta colección.";
     emptyState.classList.toggle("hidden", items.length > 0);
-
-    const availableIds = new Set(catalog.wallpapers.map(item => item.id));
-    favorites = new Set([...favorites].filter(id => availableIds.has(id)));
 
     // La galería principal y la biblioteca no contienen el panel de Favoritos.
     // Actualizarlo solo cuando sus elementos existen evita detener render()
