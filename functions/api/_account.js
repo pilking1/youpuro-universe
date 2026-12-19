@@ -88,7 +88,7 @@ export async function hashHex(value) {
 }
 
 export async function hashPassword(password) {
-  const iterations = 210000;
+  const iterations = 600000;
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey(
     "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
@@ -104,7 +104,7 @@ export async function verifyPassword(password, stored) {
   const parts = stored.split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 500000) return false;
+  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
   try {
     const salt = new Uint8Array(parts[2].match(/.{2}/g).map(x => parseInt(x, 16)));
     const expected = parts[3];
