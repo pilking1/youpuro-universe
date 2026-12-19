@@ -8,8 +8,12 @@
   const savedTab=document.getElementById("saved-tab");
   const totalNode=document.getElementById("star-total");
   const toastNode=document.getElementById("parati-toast");
-  const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars";
-  let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY),toastTimer=0,hintShown=false;
+  const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars",VISITOR_KEY="yu-parati-visitor";
+  const STATS_URL="/api/parati-stats";
+  let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
+  let stats=new Map(),statsAvailable=false,toastTimer=0,hintShown=false;
+  const inFlight=new Set();
+  const visitorId=getVisitorId();
   const palettes={
     weilis:["#8b5cf6","#39ff88"],
     pyrapuro:["#39ff88","#8b5cf6"],pexvell:["#ffc83d","#8b5cf6"],
@@ -19,9 +23,18 @@
   };
   function readSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
   function writeSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch{notice("No se pudo guardar el cambio en este dispositivo.")}}
+  function getVisitorId(){
+    try{
+      let id=localStorage.getItem(VISITOR_KEY);
+      if(id&&/^[a-f0-9-]{36}$/i.test(id))return id;
+      id=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+      localStorage.setItem(VISITOR_KEY,id);
+      return id;
+    }catch{return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
+  }
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
-  function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2600)}
+  function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2800)}
   function characterName(id){return characters.find(item=>item.id===id)?.name||id||"YouPuro Universe"}
   function palette(id){return palettes[id]||["#8b5cf6","#39ff88"]}
   function animate(post){const stage=post.querySelector(".parati-stage");stage.classList.remove("go");void stage.offsetWidth;stage.classList.add("go");setTimeout(()=>stage.classList.remove("go"),1550)}
@@ -29,23 +42,59 @@
   function updateTotal(){totalNode.textContent=String(stars.size)}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
-    const hasStar=stars.has(item.id),hasFavorite=favorites.has(item.id);
+    const hasStar=stars.has(item.id),hasFavorite=favorites.has(item.id),itemStats=stats.get(item.id);
     star.classList.toggle("starred",hasStar);star.querySelector(".action-label").textContent=hasStar?"Con estrella":"Estrella";
     star.setAttribute("aria-pressed",String(hasStar));
     heart.classList.toggle("saved",hasFavorite);heart.querySelector(".action-label").textContent=hasFavorite?"Guardado":"Guardar";
     heart.setAttribute("aria-pressed",String(hasFavorite));
+    star.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.stars||0):"—";
+    heart.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.saves||0):"—";
+    star.disabled=inFlight.has(item.id+"|star");heart.disabled=inFlight.has(item.id+"|save");
   }
-  function toggleStar(item,post,force){
-    if(force&&stars.has(item.id)){animate(post);return}
-    if(stars.has(item.id)){stars.delete(item.id);notice("Quitaste tu estrella")}
-    else{stars.add(item.id);animate(post);notice("¡Tu estrella quedó añadida!")}
-    writeSet(STAR_KEY,stars);updateButtons(post,item);updateTotal();
+  function formatCount(value){return new Intl.NumberFormat("es-DO").format(Number(value)||0)}
+  function updatePost(item){const post=feed.querySelector('.parati-post[data-id="'+CSS.escape(item.id)+'"]');if(post)updateButtons(post,item)}
+  async function sendReaction(itemId,reaction,active){
+    const response=await fetch(STATS_URL,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({imageId:itemId,reaction,active,visitorId})
+    });
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||!payload.item)throw new Error(payload.error||"No se pudo guardar la reacción.");
+    return payload.item;
   }
-  function toggleFavorite(item,post){
-    if(favorites.has(item.id)){favorites.delete(item.id);notice("Eliminado de Favoritos")}
-    else{favorites.add(item.id);notice("Guardado en Favoritos")}
-    writeSet(FAV_KEY,favorites);updateButtons(post,item);
+  async function toggleReaction(item,post,reaction,force){
+    const key=item.id+"|"+reaction;
+    if(inFlight.has(key))return;
+    const set=reaction==="star"?stars:favorites;
+    const wasActive=set.has(item.id);
+    if(force&&wasActive){animate(post);return}
+    const next=!wasActive;
+    if(next)set.add(item.id);else set.delete(item.id);
+    writeSet(reaction==="star"?STAR_KEY:FAV_KEY,set);
+    if(reaction==="star"&&next)animate(post);
+    updateButtons(post,item);updateTotal();
+    if(!statsAvailable){
+      notice(reaction==="save"?(next?"Guardado en este dispositivo. El contador compartido aún no está disponible.":"Eliminado de este dispositivo. El contador compartido aún no está disponible."):"El contador compartido aún no está disponible.");
+      return;
+    }
+    inFlight.add(key);updateButtons(post,item);
+    try{
+      const itemStats=await sendReaction(item.id,reaction,next);
+      stats.set(item.id,itemStats);
+      if(itemStats.starred)stars.add(item.id);else stars.delete(item.id);
+      if(itemStats.saved)favorites.add(item.id);else favorites.delete(item.id);
+      writeSet(STAR_KEY,stars);writeSet(FAV_KEY,favorites);
+      notice(reaction==="star"?(next?"¡Tu estrella quedó añadida!":"Quitaste tu estrella"):(next?"Guardado en Favoritos":"Eliminado de Favoritos"));
+    }catch{
+      if(wasActive)set.add(item.id);else set.delete(item.id);
+      writeSet(reaction==="star"?STAR_KEY:FAV_KEY,set);
+      notice("No se pudo actualizar el contador compartido. Inténtalo de nuevo.");
+    }finally{
+      inFlight.delete(key);updateButtons(post,item);updateTotal();
+    }
   }
+  function toggleStar(item,post,force){toggleReaction(item,post,"star",force)}
+  function toggleFavorite(item,post){toggleReaction(item,post,"save",false)}
   function postMarkup(item){
     const character=safe(characterName(item.character));
     const wallpaperTitle=safe(item.title||characterName(item.character));
@@ -56,7 +105,7 @@
     const image=safe(item.thumbnail||item.image);
     return '<article class="parati-post" data-id="'+safe(item.id)+'" style="--glow:'+colors[0]+'55;--tone-a:'+colors[0]+'66;--tone-b:'+colors[1]+'44;--shadow:'+colors[0]+'">'+
       '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+wallpaperTitle+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-card-copy"><div class="parati-card-name">'+character+'</div><div class="parati-card-role">Universo YouPuro</div></div></div><div class="parati-orbit" aria-hidden="true"><span class="parati-orbit-star">✦</span></div></div>'+
-      '<div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i></span><span class="action-label">Estrella</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span></button></div>'+
+      '<div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i></span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button></div>'+
       '<div class="parati-info"><h2>@'+handle+'</h2><p class="parati-description">'+description+'</p>'+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
       (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+'</article>';
   }
@@ -129,6 +178,51 @@
       }
     }
   }
+  async function requestStats(ids){
+    const result=new Map();
+    const chunks=[];
+    for(let i=0;i<ids.length;i+=70)chunks.push(ids.slice(i,i+70));
+    for(const chunk of chunks){
+      const query="?ids="+encodeURIComponent(chunk.join(","))+"&visitor="+encodeURIComponent(visitorId);
+      const response=await fetch(STATS_URL+query,{cache:"no-store"});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||!payload.items)throw new Error(payload.error||"No se pudieron cargar los contadores.");
+      Object.entries(payload.items).forEach(([id,value])=>result.set(id,value));
+    }
+    return result;
+  }
+  async function loadStats(){
+    if(!wallpapers.length)return;
+    try{
+      let loaded=await requestStats(wallpapers.map(item=>item.id));
+      const migrations=[];
+      wallpapers.forEach(item=>{
+        const value=loaded.get(item.id)||{};
+        if(stars.has(item.id)&&!value.starred)migrations.push(sendReaction(item.id,"star",true));
+        if(favorites.has(item.id)&&!value.saved)migrations.push(sendReaction(item.id,"save",true));
+      });
+      if(migrations.length){await Promise.all(migrations);loaded=await requestStats(wallpapers.map(item=>item.id))}
+      stats=loaded;statsAvailable=true;
+      wallpapers.forEach(item=>{
+        const value=stats.get(item.id)||{};
+        if(value.starred)stars.add(item.id);else stars.delete(item.id);
+        if(value.saved)favorites.add(item.id);else favorites.delete(item.id);
+      });
+      writeSet(STAR_KEY,stars);writeSet(FAV_KEY,favorites);
+      feed.querySelectorAll(".parati-post").forEach(post=>{
+        const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+        if(item)updateButtons(post,item);
+      });
+      updateTotal();
+    }catch{
+      statsAvailable=false;
+      feed.querySelectorAll(".parati-post").forEach(post=>{
+        const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+        if(item)updateButtons(post,item);
+      });
+      notice("Los contadores compartidos necesitan conexión con el servidor.");
+    }
+  }
   async function loadCatalog(){
     const [catalogResult,imageKitResult]=await Promise.allSettled([
       fetch("/data/wallpapers.json",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}),
@@ -141,6 +235,7 @@
     if(imageKitResult.status==="fulfilled")addImageKitFiles(data,imageKitResult.value.files);
     wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&(/^(https:\/\/|\/)/i).test(item.image));
     render();
+    await loadStats();
   }
   loadCatalog().catch(()=>{feed.innerHTML='<div class="parati-loading">No pudimos cargar las imágenes. Vuelve a intentarlo.</div>'});
 })();
