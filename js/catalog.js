@@ -2,7 +2,7 @@
    Permite mostrar los fondos incluso si falla la petición a /data/wallpapers.json. */
 window.FALLBACK_CATALOG = {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-19",
   "characters": [
     {
       "id": "weilis",
@@ -30,7 +30,7 @@ window.FALLBACK_CATALOG = {
     },
     {
       "id": "zeltraunia",
-      "name": "Zeltraunia Eztélion 7",
+      "name": "Zeltraunia",
       "description": "Mundos desconocidos y ciencia ficción.",
       "accent": "gold"
     },
@@ -39,19 +39,33 @@ window.FALLBACK_CATALOG = {
       "name": "Interguene",
       "description": "Investigación, vigilancia y contención de anomalías dimensionales.",
       "accent": "green"
+    },
+    {
+      "id": "eztelion-7",
+      "name": "Eztélion-7",
+      "description": "Colección de Eztélion-7.",
+      "accent": "gold"
+    },
+    {
+      "id": "aqua-sirenin",
+      "name": "AQUA SIRENIN",
+      "description": "La Emperatriz del Reino Submarino.",
+      "accent": "green"
     }
   ],
   "wallpapers": [
     {
-      "id": "weilis-001",
-      "character": "weilis",
-      "title": "Weilis — 01",
-      "image": "https://i.postimg.cc/wtky2Kvc/125998031-1797280485022417.jpg",
+      "id": "embajador-001",
+      "character": "embajador",
+      "title": "Foto oficial de gueneponense",
+      "image": "https://i.postimg.cc/T2C1V6rF/Foto-oficial-de-gueneponense.png",
       "resolution": "Resolución original",
       "tags": [
-        "weilis",
-        "colección",
-        "universo pop",
+        "embajador del multiverso",
+        "multiverso",
+        "dimensiones",
+        "guardián del umbral",
+        "refracción dimensional",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -64,7 +78,35 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
+        "Embajador del Multiverso",
+        "guardián del Umbral",
+        "YouPuro Universe"
+      ]
+    },
+    {
+      "id": "weilis-001",
+      "character": "weilis",
+      "title": "La historia de Weilis",
+      "image": "https://i.postimg.cc/Bv9bb6X9/La-historia-de-Weilis.jpg",
+      "resolution": "Resolución original",
+      "tags": [
         "weilis",
+        "música",
+        "moda",
+        "universo pop",
+        "colección digital",
+        "fondo de pantalla",
+        "wallpaper",
+        "wallpapers",
+        "fondo para móvil",
+        "fondo para celular",
+        "smartphone",
+        "android",
+        "youpuro universe",
+        "personaje original",
+        "colección digital"
+      ],
+      "keywords": [
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -73,13 +115,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-002",
       "character": "weilis",
-      "title": "Weilis — 02",
-      "image": "https://i.postimg.cc/YhS3m3dX/134812689-1797320336492762.jpg",
+      "title": "La senorita Weilis",
+      "image": "https://i.postimg.cc/nLy4Hpf5/La-senorita-Weilis.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -92,7 +136,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -101,13 +144,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-003",
       "character": "weilis",
-      "title": "Weilis — 03",
-      "image": "https://i.postimg.cc/TyQ1mrNG/166241157-1797278851264121.jpg",
+      "title": "Miss Weilis en blanco y negro",
+      "image": "https://i.postimg.cc/2SB3Cvjh/Miss-Weilis-en-blanco-y-negro.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -120,7 +165,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -129,13 +173,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-004",
       "character": "weilis",
-      "title": "Weilis — 04",
-      "image": "https://i.postimg.cc/ctCn6DdR/282031905-1797280646221147.jpg",
+      "title": "Nunca sola Weilis",
+      "image": "https://i.postimg.cc/bJft7gQG/Nunca-sola-Weilis.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -148,7 +194,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -157,13 +202,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-005",
       "character": "weilis",
-      "title": "Weilis — 05",
-      "image": "https://i.postimg.cc/XrL4DnfX/330243288-1797268429574304.jpg",
+      "title": "Retrato de miss Weilis",
+      "image": "https://i.postimg.cc/Wzng6ZqJ/Retrato-de-miss-Weilis.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -176,7 +223,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -185,13 +231,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-006",
       "character": "weilis",
-      "title": "Weilis — 06",
-      "image": "https://i.postimg.cc/D4SS78g2/378059301-1797280124349104.jpg",
+      "title": "Senorita Weilis de noche",
+      "image": "https://i.postimg.cc/kXJxMTLG/Senorita-weilis-de-noche.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -204,7 +252,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -213,13 +260,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-007",
       "character": "weilis",
-      "title": "Weilis — 07",
-      "image": "https://i.postimg.cc/jwZfxVYx/386945395-1797281015865637.jpg",
+      "title": "Senorita Weilis en otono con una hoja",
+      "image": "https://i.postimg.cc/QNbTzpVG/Senorita-weilis-en-otono-con-una-hoja.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -232,7 +281,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -241,13 +289,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-008",
       "character": "weilis",
-      "title": "Weilis — 08",
-      "image": "https://i.postimg.cc/fVDMKV9b/397974761-1797277724944357.jpg",
+      "title": "Senorita Weilis en una calle de la ciudad",
+      "image": "https://i.postimg.cc/SRpfGqZ5/Senorita-weilis-en-una-calle-de-la-ciudad.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -260,7 +310,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -269,13 +318,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-009",
       "character": "weilis",
-      "title": "Weilis — 09",
-      "image": "https://i.postimg.cc/k6fSJrPF/420388514-1797280885636950.jpg",
+      "title": "Weilis caricatura",
+      "image": "https://i.postimg.cc/VvLdwV51/Weilis-caricatura.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -288,7 +339,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -297,13 +347,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-010",
       "character": "weilis",
-      "title": "Weilis — 10",
-      "image": "https://i.postimg.cc/RN0RnRgY/44294408-1797319556277010.jpg",
+      "title": "Weilis con auto",
+      "image": "https://i.postimg.cc/wjb5GDf3/Weilis-con-auto.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -316,7 +368,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -325,13 +376,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-011",
       "character": "weilis",
-      "title": "Weilis — 11",
-      "image": "https://i.postimg.cc/3y2CHbww/456374647-1797318933393635.jpg",
+      "title": "Weilis con un animalito",
+      "image": "https://i.postimg.cc/BbGBCshK/Weilis-con-un-animalito.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -344,7 +397,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -353,13 +405,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-012",
       "character": "weilis",
-      "title": "Weilis — 12",
-      "image": "https://i.postimg.cc/Cd2Zmshp/474365025-1797280028967030.jpg",
+      "title": "Weilis con una moto",
+      "image": "https://i.postimg.cc/HswPRvXm/Weilis-con-una-moto.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -372,7 +426,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -381,13 +434,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-013",
       "character": "weilis",
-      "title": "Weilis — 13",
-      "image": "https://i.postimg.cc/B8fHNcCQ/487562003-1797318780101327.jpg",
+      "title": "Weilis de navidad",
+      "image": "https://i.postimg.cc/x8yyx774/Weilis-de-navidad.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -400,7 +455,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -409,13 +463,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-014",
       "character": "weilis",
-      "title": "Weilis — 14",
-      "image": "https://i.postimg.cc/t1FtHmgJ/494569529-1797286458376333.jpg",
+      "title": "Weilis de noche foto",
+      "image": "https://i.postimg.cc/cJpRs0G2/Weilis-de-noche-foto.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -428,7 +484,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -437,13 +492,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-015",
       "character": "weilis",
-      "title": "Weilis — 15",
-      "image": "https://i.postimg.cc/MvGDjD93/661790737-1797319103484820.jpg",
+      "title": "Weilis dualidad",
+      "image": "https://i.postimg.cc/yxksv4ks/Weilis-dualidad.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -456,7 +513,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -465,13 +521,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-016",
       "character": "weilis",
-      "title": "Weilis — 16",
-      "image": "https://i.postimg.cc/FYNhZYLF/662310971-1797276752062349.jpg",
+      "title": "Weilis durmiendo",
+      "image": "https://i.postimg.cc/bw2dqbYn/Weilis-durmiendo.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -484,7 +542,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -493,13 +550,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-017",
       "character": "weilis",
-      "title": "Weilis — 17",
-      "image": "https://i.postimg.cc/qtr62Bk4/683531413-1797280395394230.jpg",
+      "title": "Weilis en el puente de Guenepó City",
+      "image": "https://i.postimg.cc/HswPRvXC/Weilis-en-el-puente-de-Guenepo-City.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -512,7 +571,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -521,13 +579,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-018",
       "character": "weilis",
-      "title": "Weilis — 18",
-      "image": "https://i.postimg.cc/YvHCsXJr/704315780-1797278610662579.jpg",
+      "title": "Weilis en invierno",
+      "image": "https://i.postimg.cc/kGdvy9j0/Weilis-en-invierno.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -540,7 +600,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -549,13 +608,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-019",
       "character": "weilis",
-      "title": "Weilis — 19",
-      "image": "https://i.postimg.cc/hf7XwQvV/717355792-1797279934095121.jpg",
+      "title": "Weilis en una bicicleta",
+      "image": "https://i.postimg.cc/VNV7nxQX/Weilis-en-una-bicicleta.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -568,7 +629,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -577,13 +637,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-020",
       "character": "weilis",
-      "title": "Weilis — 20",
-      "image": "https://i.postimg.cc/qzfJNbBR/789473916-1797277513277181.jpg",
+      "title": "Weilis fingiendo que esta feliz",
+      "image": "https://i.postimg.cc/L6xjJzMQ/Weilis-fingiendo-que-esta-feliz.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -596,7 +658,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -605,13 +666,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-021",
       "character": "weilis",
-      "title": "Weilis — 21",
-      "image": "https://i.postimg.cc/BP9rnzTV/800925106-1797268014313892.jpg",
+      "title": "Weilis foto epica",
+      "image": "https://i.postimg.cc/yY8ZCkSP/Weilis-foto-epica.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -624,7 +687,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -633,13 +695,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-022",
       "character": "weilis",
-      "title": "Weilis — 22",
-      "image": "https://i.postimg.cc/pmzn95tt/816763892-1797280576370028.jpg",
+      "title": "Weilis imagen profesional",
+      "image": "https://i.postimg.cc/RZ3JqydH/Weilis-imagen-profesional.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -652,7 +716,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -661,13 +724,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-023",
       "character": "weilis",
-      "title": "Weilis — 23",
-      "image": "https://i.postimg.cc/CRSwNRqx/835292806-1797268871305894.jpg",
+      "title": "Weilis leyendo en el parque",
+      "image": "https://i.postimg.cc/GhFSVgGb/Weilis-leyendo-en-el-parque.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -680,7 +745,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -689,13 +753,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-024",
       "character": "weilis",
-      "title": "Weilis — 24",
-      "image": "https://i.postimg.cc/ZWH4DJ8V/904229863-1797268187223069.jpg",
+      "title": "Weilis oficial con abrigo",
+      "image": "https://i.postimg.cc/d0P331DR/Weilis-oficial-con-abrigo.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -708,7 +774,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -717,13 +782,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-025",
       "character": "weilis",
-      "title": "Weilis — 25",
-      "image": "https://i.postimg.cc/s1MxQGpw/930768355-1797279550701181.jpg",
+      "title": "Weilis oficial con sombrero y labio rojo",
+      "image": "https://i.postimg.cc/bNrsFWKQ/Weilis-oficial-con-sombrero-y-labio-rojo.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -736,7 +803,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -745,13 +811,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-026",
       "character": "weilis",
-      "title": "Weilis — 26",
-      "image": "https://i.postimg.cc/Z0XRrYHB/963023067-1797278277215781.jpg",
+      "title": "Weilis oficial preparada para la accion",
+      "image": "https://i.postimg.cc/JzbmTQ4K/Weilis-oficial-preparada-para-la-accion.png",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -764,7 +832,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -773,13 +840,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-027",
       "character": "weilis",
-      "title": "Weilis — 27",
-      "image": "https://i.postimg.cc/MMdB6kJ5/96748480-1797280739853880.jpg",
+      "title": "Weilis preparada para cualquier cosa",
+      "image": "https://i.postimg.cc/W1Mj97br/Weilis-preparada-para-cualquier-cosa.png",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -792,7 +861,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -801,13 +869,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-028",
       "character": "weilis",
-      "title": "Weilis — 28",
-      "image": "https://i.postimg.cc/zVPkwgMV/974114053-1797319393158720.jpg",
+      "title": "Weilis relajada",
+      "image": "https://i.postimg.cc/FK7prTdc/Weilis-relajada.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -820,7 +890,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -829,13 +898,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-029",
       "character": "weilis",
-      "title": "Weilis — 29",
-      "image": "https://i.postimg.cc/KkwZrQns/975657932-1797277942938618.jpg",
+      "title": "Weilis te esta evitando",
+      "image": "https://i.postimg.cc/R0615qy6/Weilis-te-esta-evitando.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -848,7 +919,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -857,13 +927,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-030",
       "character": "weilis",
-      "title": "Weilis — 30",
-      "image": "https://i.postimg.cc/Mn2n8ZfV/978346981-1797279825900346.jpg",
+      "title": "Weilis tomando refresco",
+      "image": "https://i.postimg.cc/s2Nn7kdY/Weilis-tomando-refresco.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -876,7 +948,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -885,13 +956,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-031",
       "character": "weilis",
-      "title": "Weilis — 31",
-      "image": "https://i.postimg.cc/KK5kfXzD/997692039-1797280292524296.jpg",
+      "title": "Weilis urbana",
+      "image": "https://i.postimg.cc/dVJSYRjm/Weilis-urbana.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -904,7 +977,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -913,13 +985,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-032",
       "character": "weilis",
-      "title": "Weilis — 32",
-      "image": "https://i.postimg.cc/MnKhHVBj/file-0000000068188212abb1da735a431586.png",
+      "title": "Weilis vista en una hoja",
+      "image": "https://i.postimg.cc/cL86dY1f/Weilis-vista-en-una-hoja.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -932,7 +1006,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -941,13 +1014,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "weilis-033",
       "character": "weilis",
-      "title": "Weilis — 33",
-      "image": "https://i.postimg.cc/hXPHvTmP/file-0000000088d082128ecb8966860bbf64.png",
+      "title": "Ya llego el otono de Weilis",
+      "image": "https://i.postimg.cc/DwmLL82j/Ya-llego-el-otono-de-Weilis.jpg",
       "resolution": "Resolución original",
       "tags": [
         "weilis",
-        "colección",
+        "música",
+        "moda",
         "universo pop",
+        "colección digital",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -960,7 +1035,6 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "weilis",
         "Weilis",
         "fondos de pantalla",
         "descargar wallpaper"
@@ -969,16 +1043,15 @@ window.FALLBACK_CATALOG = {
     {
       "id": "pyrapuro-001",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 01",
-      "image": "https://i.postimg.cc/h4NQbWn0/176488645-1797370708624943.jpg",
+      "title": "Pyrapuro amistoso",
+      "image": "https://i.postimg.cc/Kj3FvHs7/Pyrapuro-amistoso.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -991,26 +1064,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-002",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 02",
-      "image": "https://i.postimg.cc/sDSQT6D7/352376688-1797373697251960.jpg",
+      "title": "Pyrapuro bajo el agua de la piscina",
+      "image": "https://i.postimg.cc/V66m26q7/Pyrapuro-bajo-el-agua-de-la-piscina.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1023,26 +1093,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-003",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 03",
-      "image": "https://i.postimg.cc/cHb0WST1/388625911-1797369835822269.jpg",
+      "title": "Pyrapuro con ego",
+      "image": "https://i.postimg.cc/QVLDBJRP/Pyrapuro-con-ego.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1055,26 +1122,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-004",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 04",
-      "image": "https://i.postimg.cc/CxsZgR8h/443316845-1797375886670384.jpg",
+      "title": "Pyrapuro de piedra",
+      "image": "https://i.postimg.cc/KvLk0qvF/Pyrapuro-de-piedra.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1087,26 +1151,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-005",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 05",
-      "image": "https://i.postimg.cc/d1xwFYnJ/46605524-1797364091289264.jpg",
+      "title": "Pyrapuro de santa Claus",
+      "image": "https://i.postimg.cc/KzzxCzPk/Pyrapuro-de-santa-Claus.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1119,26 +1180,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-006",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 06",
-      "image": "https://i.postimg.cc/KvLk0qvF/50411645-1797370810339149.jpg",
+      "title": "Pyrapuro de vacaciones",
+      "image": "https://i.postimg.cc/SKZJnHVV/Pyrapuro-de-vacaciones.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1151,26 +1209,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-007",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 07",
-      "image": "https://i.postimg.cc/KzzxCzPk/532011810-1797369748609787.jpg",
+      "title": "Pyrapuro del universo de You Puro",
+      "image": "https://i.postimg.cc/zGrL6CVn/Pyrapuro-del-universo-de-You-Puro.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1183,26 +1238,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-008",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 08",
-      "image": "https://i.postimg.cc/V66m26q7/551094992-1797363892067542.jpg",
+      "title": "Pyrapuro en blanco y negro",
+      "image": "https://i.postimg.cc/h4NQbWn0/Pyrapuro-en-blanco-y-negro.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1215,26 +1267,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-009",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 09",
-      "image": "https://i.postimg.cc/TP2KYTjQ/620476561-1797376610832036.jpg",
+      "title": "Pyrapuro en la revista youflexing en ingles",
+      "image": "https://i.postimg.cc/TP2KYTjQ/Pyrapuro-en-la-revista-youflexing-en-ingles.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1247,26 +1296,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-010",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 10",
-      "image": "https://i.postimg.cc/SKZJnHVV/662705090-1797375218811022.jpg",
+      "title": "Pyrapuro en traje",
+      "image": "https://i.postimg.cc/pLJ9HmF0/Pyrapuro-en-traje.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1279,26 +1325,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-011",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 11",
-      "image": "https://i.postimg.cc/tJnyCMmn/667586017-1797370046651207.jpg",
+      "title": "Pyrapuro esta tranquilo",
+      "image": "https://i.postimg.cc/CxsZgR8h/Pyrapuro-esta-tranquilo.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1311,26 +1354,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-012",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 12",
-      "image": "https://i.postimg.cc/yNfkD2nG/678816155-1797376742769741.jpg",
+      "title": "Pyrapuro mirando que viene tu prime",
+      "image": "https://i.postimg.cc/tJnyCMmn/Pyrapuro-mirando-que-viene-tu-prime.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1343,26 +1383,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-013",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 13",
-      "image": "https://i.postimg.cc/zGrL6CVn/680507626-1797374929046896.jpg",
+      "title": "Pyrapuro portada de revista youflexing",
+      "image": "https://i.postimg.cc/yNfkD2nG/Pyrapuro-portada-de-revista-youflexing.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1375,26 +1412,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-014",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 14",
-      "image": "https://i.postimg.cc/HjGmJ9fz/75722174-1797370627084144.jpg",
+      "title": "Pyrapuro potable",
+      "image": "https://i.postimg.cc/W3HTVvS3/Pyrapuro-potable.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1407,26 +1441,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-015",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 15",
-      "image": "https://i.postimg.cc/pLJ9HmF0/78459238-1797375036771555.jpg",
+      "title": "Pyrapuro recibiendo el 2027",
+      "image": "https://i.postimg.cc/cHb0WST1/Pyrapuro-recibiendo-el-2027.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1439,26 +1470,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-016",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 16",
-      "image": "https://i.postimg.cc/W3HTVvS3/824595892-1797369570844822.jpg",
+      "title": "Pyrapuro se iba volando",
+      "image": "https://i.postimg.cc/sDSQT6D7/Pyrapuro-se-iba-volando.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1471,26 +1499,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-017",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 17",
-      "image": "https://i.postimg.cc/Kj3FvHs7/866646237-1797369937994407.jpg",
+      "title": "Pyrapuro se quiere banar en el rio",
+      "image": "https://i.postimg.cc/d1xwFYnJ/Pyrapuro-se-quiere-banar-en-el-rio.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1503,26 +1528,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-018",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 18",
-      "image": "https://i.postimg.cc/QVLDBJRP/948408598-1797370465671039.jpg",
+      "title": "Pyrapuro te esta presumiendo",
+      "image": "https://i.postimg.cc/HjGmJ9fz/Pyrapuro-te-esta-presumiendo.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1535,26 +1557,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pyrapuro-019",
       "character": "pyrapuro",
-      "title": "Pyrapuro — 19",
-      "image": "https://i.postimg.cc/D01vPNdk/749115213-1797375690865177.jpg",
+      "title": "Pyrapuro te trajo rosas blancas vestido de blanco",
+      "image": "https://i.postimg.cc/D01vPNdk/Pyrapuro-te-trajo-rosas-blancas-vestido-de-blanco.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pyrapuro",
-        "reportero influencer",
         "humor",
         "noticias",
         "aventuras",
-        "gorrito de aluminio",
+        "reportero de Guenepó City",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1567,29 +1586,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pyrapuro",
         "Pyrapuro",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "reportero de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-001",
       "character": "pexvell",
-      "title": "Pexvell — 1",
-      "image": "https://i.postimg.cc/Y0N7WWMH/1006857222-1797376174581766.jpg",
+      "title": "Pexvell",
+      "image": "https://i.postimg.cc/KYKy5VxH/Pexvell.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1602,30 +1615,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-002",
       "character": "pexvell",
-      "title": "Pexvell — 2",
-      "image": "https://i.postimg.cc/SRL4MMkb/300008895-1797372265711867.jpg",
+      "title": "Pexvell casual",
+      "image": "https://i.postimg.cc/sDysRw47/Pexvell-casual.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1638,30 +1644,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-003",
       "character": "pexvell",
-      "title": "Pexvell — 3",
-      "image": "https://i.postimg.cc/PJbHwwTs/414708772-1797371435245484.jpg",
+      "title": "Pexvell con gente con capucha negra detras",
+      "image": "https://i.postimg.cc/4xxGYyM3/Pexvell-con-gente-con-capucha-negra-detras.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1674,30 +1673,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-004",
       "character": "pexvell",
-      "title": "Pexvell — 4",
-      "image": "https://i.postimg.cc/ncZpt0Gt/52487734-1797375353712952.jpg",
+      "title": "Pexvell de vacaciones",
+      "image": "https://i.postimg.cc/SRL4MMkb/Pexvell-de-vacaciones.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1710,30 +1702,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-005",
       "character": "pexvell",
-      "title": "Pexvell — 5",
-      "image": "https://i.postimg.cc/pVKR7gz2/587421324-1797372078184430.jpg",
+      "title": "Pexvell desvanecido con la luna",
+      "image": "https://i.postimg.cc/dtBvQr5C/Pexvell-desvanecido-con-la-luna.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1746,30 +1731,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-006",
       "character": "pexvell",
-      "title": "Pexvell — 6",
-      "image": "https://i.postimg.cc/15PsZJrn/610058666-1797374147713195.jpg",
+      "title": "Pexvell en el battleroyale",
+      "image": "https://i.postimg.cc/PJbHwwTs/Pexvell-en-el-battleroyale.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1782,30 +1760,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-007",
       "character": "pexvell",
-      "title": "Pexvell — 7",
-      "image": "https://i.postimg.cc/QNchPR1M/645082625-1797370927398166.jpg",
+      "title": "Pexvell en un evento",
+      "image": "https://i.postimg.cc/yYBszvyX/Pexvell-en-un-evento.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1818,30 +1789,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-008",
       "character": "pexvell",
-      "title": "Pexvell — 8",
-      "image": "https://i.postimg.cc/sDysRw47/737413158-1797372388767260.jpg",
+      "title": "Pexvell en un evento para gamers",
+      "image": "https://i.postimg.cc/pVKR7gz2/Pexvell-en-un-evento-para-gamers.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1854,30 +1818,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-009",
       "character": "pexvell",
-      "title": "Pexvell — 9",
-      "image": "https://i.postimg.cc/yYBszvyX/749281875-1797372023206744.jpg",
+      "title": "Pexvell en un mural con texto",
+      "image": "https://i.postimg.cc/ncZpt0Gt/Pexvell-en-un-mural-con-texto.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1890,30 +1847,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-010",
       "character": "pexvell",
-      "title": "Pexvell — 10",
-      "image": "https://i.postimg.cc/dtBvQr5C/809377934-1797372471645059.jpg",
+      "title": "Pexvell escuchando musica",
+      "image": "https://i.postimg.cc/15PsZJrn/Pexvell-escuchando-musica.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1926,30 +1876,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-011",
       "character": "pexvell",
-      "title": "Pexvell — 11",
-      "image": "https://i.postimg.cc/mrcGSqBV/859055400-1797371750250564.jpg",
+      "title": "Pexvell estilo con chaqueta y gafas de los 80s",
+      "image": "https://i.postimg.cc/QNchPR1M/Pexvell-estilo-con-chaqueta-y-gafas-de-los-80s.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1962,30 +1905,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-012",
       "character": "pexvell",
-      "title": "Pexvell — 12",
-      "image": "https://i.postimg.cc/P5VjYhsb/861546107-1797376216678946.jpg",
+      "title": "Pexvell estilo gamers",
+      "image": "https://i.postimg.cc/mrcGSqBV/Pexvell-estilo-gamers.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -1998,30 +1934,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-013",
       "character": "pexvell",
-      "title": "Pexvell — 13",
-      "image": "https://i.postimg.cc/4xxGYyM3/961386775-1797374265270743.jpg",
+      "title": "Pexvell portada de revista youflexing",
+      "image": "https://i.postimg.cc/P5VjYhsb/Pexvell-portada-de-revista-youflexing.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -2034,30 +1963,23 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "pexvell-014",
       "character": "pexvell",
-      "title": "Pexvell — 14",
-      "image": "https://i.postimg.cc/KYKy5VxH/961897979-1797374377882759.jpg",
+      "title": "Pexvell portada de youflexing",
+      "image": "https://i.postimg.cc/Y0N7WWMH/Pexvell-portada-de-youflexing.jpg",
       "resolution": "Resolución original",
       "tags": [
         "pexvell",
         "streamer",
         "dj",
         "gaming",
-        "música",
-        "youpuro",
-        "youflexing tv",
-        "humor",
-        "aventuras",
+        "música electrónica",
         "fondo de pantalla",
         "wallpaper",
         "wallpapers",
@@ -2070,47 +1992,16 @@ window.FALLBACK_CATALOG = {
         "colección digital"
       ],
       "keywords": [
-        "pexvell",
         "Pexvell",
         "fondos de pantalla",
-        "descargar wallpaper",
-        "streamer de Guenepó City",
-        "DJ de Guenepó City"
-      ]
-    },
-    {
-      "id": "embajador-001",
-      "character": "embajador",
-      "title": "Embajador del Multiverso — 01",
-      "image": "https://i.postimg.cc/5NPGk3Pp/202553819-1797371152599721.jpg",
-      "resolution": "Resolución original",
-      "tags": [
-        "embajador del multiverso",
-        "multiverso",
-        "dimensiones",
-        "guardián del umbral",
-        "refracción dimensional",
-        "youpuro universe",
-        "fondo de pantalla",
-        "wallpaper",
-        "fondo para móvil",
-        "smartphone",
-        "personaje original",
-        "colección digital"
-      ],
-      "keywords": [
-        "Embajador del Multiverso",
-        "guardián del Umbral",
-        "fondos de pantalla",
-        "descargar wallpaper",
-        "YouPuro Universe"
+        "descargar wallpaper"
       ]
     },
     {
       "id": "embajador-002",
       "character": "embajador",
-      "title": "Embajador del Multiverso — 02",
-      "image": "https://i.postimg.cc/jdqmX9hB/141180801-1797371252365073.jpg",
+      "title": "El embajador del Multiverso",
+      "image": "https://i.postimg.cc/jdqmX9hB/El-embajador-del-multiverso.jpg",
       "resolution": "Resolución original",
       "tags": [
         "embajador del multiverso",
@@ -2118,48 +2009,136 @@ window.FALLBACK_CATALOG = {
         "dimensiones",
         "guardián del umbral",
         "refracción dimensional",
-        "youpuro universe",
         "fondo de pantalla",
         "wallpaper",
+        "wallpapers",
         "fondo para móvil",
+        "fondo para celular",
         "smartphone",
+        "android",
+        "youpuro universe",
         "personaje original",
         "colección digital"
       ],
       "keywords": [
         "Embajador del Multiverso",
         "guardián del Umbral",
-        "fondos de pantalla",
-        "descargar wallpaper",
+        "YouPuro Universe"
+      ]
+    },
+    {
+      "id": "embajador-003",
+      "character": "embajador",
+      "title": "El embajador del Multiverso",
+      "image": "https://i.postimg.cc/5NPGk3Pp/El-embajador-del-multiverso.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "embajador del multiverso",
+        "multiverso",
+        "dimensiones",
+        "guardián del umbral",
+        "refracción dimensional",
+        "fondo de pantalla",
+        "wallpaper",
+        "wallpapers",
+        "fondo para móvil",
+        "fondo para celular",
+        "smartphone",
+        "android",
+        "youpuro universe",
+        "personaje original",
+        "colección digital"
+      ],
+      "keywords": [
+        "Embajador del Multiverso",
+        "guardián del Umbral",
         "YouPuro Universe"
       ]
     },
     {
       "id": "interguene-001",
       "character": "interguene",
-      "title": "Interguene — 01",
-      "image": "https://i.postimg.cc/vThjyLGv/2571388-1797373132273998.jpg",
+      "title": "Interguene",
+      "image": "https://i.postimg.cc/vThjyLGv/Interguene.jpg",
       "resolution": "Resolución original",
       "tags": [
         "interguene",
         "investigación dimensional",
         "multiverso",
-        "refracción dimensional",
         "contención dimensional",
-        "youpuro universe",
         "fondo de pantalla",
         "wallpaper",
+        "wallpapers",
         "fondo para móvil",
+        "fondo para celular",
         "smartphone",
+        "android",
+        "youpuro universe",
         "personaje original",
         "colección digital"
       ],
       "keywords": [
         "Interguene",
         "investigación dimensional",
-        "fondos de pantalla",
-        "descargar wallpaper",
         "YouPuro Universe"
+      ]
+    },
+    {
+      "id": "weilis-034",
+      "character": "weilis",
+      "title": "Weilis de Blanco con rosas y corona",
+      "image": "https://i.postimg.cc/44trh5dD/Weilis-de-Blanco-con-rosas-y-corona.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "música",
+        "moda",
+        "universo pop",
+        "colección digital",
+        "fondo de pantalla",
+        "wallpaper",
+        "wallpapers",
+        "fondo para móvil",
+        "fondo para celular",
+        "smartphone",
+        "android",
+        "youpuro universe",
+        "personaje original",
+        "colección digital"
+      ],
+      "keywords": [
+        "Weilis",
+        "fondos de pantalla",
+        "descargar wallpaper"
+      ]
+    },
+    {
+      "id": "weilis-035",
+      "character": "weilis",
+      "title": "Weilis retrato animado realista",
+      "image": "https://i.postimg.cc/gcRf6Dj9/Weilis-retrato-animado-realista.jpg",
+      "resolution": "Resolución original",
+      "tags": [
+        "weilis",
+        "música",
+        "moda",
+        "universo pop",
+        "colección digital",
+        "fondo de pantalla",
+        "wallpaper",
+        "wallpapers",
+        "fondo para móvil",
+        "fondo para celular",
+        "smartphone",
+        "android",
+        "youpuro universe",
+        "personaje original",
+        "colección digital"
+      ],
+      "keywords": [
+        "Weilis",
+        "fondos de pantalla",
+        "descargar wallpaper"
       ]
     }
   ]
