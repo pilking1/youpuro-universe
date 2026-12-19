@@ -25,7 +25,7 @@ button{font:inherit}
 .parati-art:has(.image-unavailable){background:radial-gradient(circle at 30% 20%,var(--tone-a),transparent 60%),radial-gradient(circle at 80% 90%,var(--tone-b),transparent 55%),linear-gradient(160deg,#150a2e,#05030b)}
 .parati-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
 .parati-stage.go .parati-art{animation:parati-shrink 1.5s cubic-bezier(.45,0,.2,1)}
-@keyframes parati-shrink{0%,100%{transform:scale(1)}18%,82%{transform:scale(.68)}}
+@keyframes parati-shrink{0%,100%{transform:scale(1)}18%,82%{transform:scale(.97)}}
 .parati-orbit{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0;z-index:2}
 .parati-stage.go .parati-orbit{animation:parati-spin 1.5s cubic-bezier(.5,0,.3,1)}
 .parati-orbit:before{content:"";position:absolute;left:0;top:0;width:calc(var(--card-h)*1.1);height:calc(var(--card-h)*1.1);transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #ffc83d66}
@@ -166,7 +166,7 @@ button{font:inherit}
 }
 @keyframes parati-shrink{
   0%,100%{transform:scale(1)}
-  18%,82%{transform:scale(.68)}
+  18%,82%{transform:scale(.97)}
 }
 .parati-stage.go .parati-orbit{
   animation:parati-spin 1.5s cubic-bezier(.5,0,.3,1) both;
