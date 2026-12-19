@@ -232,12 +232,25 @@
       writeSet(STAR_KEY,stars);writeSet(FAV_KEY,favorites);
       feed.querySelectorAll(".parati-post").forEach(post=>{const item=wallpapers.find(x=>x.id===post.dataset.id);if(item)updateButtons(post,item)});
       markVisiblePosts();
+      observePostViews();
     }catch{
       statsAvailable=false;
       feed.querySelectorAll(".parati-post").forEach(post=>{const item=wallpapers.find(x=>x.id===post.dataset.id);if(item)updateButtons(post,item)});
       notice("Los contadores compartidos aún no están disponibles.");
     }
   }
+  async function refreshStats(){
+    if(document.hidden||!wallpapers.length||!statsAvailable)return;
+    try{
+      const latest=await requestStats(wallpapers.map(item=>item.id));
+      stats=latest;
+      feed.querySelectorAll(".parati-post").forEach(post=>{
+        const item=wallpapers.find(x=>x.id===post.dataset.id);
+        if(item)updateButtons(post,item);
+      });
+    }catch{}
+  }
+  setInterval(refreshStats,8000);
   window.addEventListener("yu:account-data-loaded",()=>{
     favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);
     feed.querySelectorAll(".parati-post").forEach(post=>{
@@ -248,7 +261,7 @@
     loadStats();
   });
   window.addEventListener("yu:account-data-synced",loadStats);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)markVisiblePosts()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){markVisiblePosts();refreshStats()}});
   feedTab.addEventListener("click",()=>show("feed"));
   savedTab.addEventListener("click",()=>show("saved"));
   fetch("/data/wallpapers.json",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}).then(async data=>{render(data);await loadStats()}).catch(()=>{
