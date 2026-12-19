@@ -18,8 +18,15 @@
   const inFlight=new Set();
   const visitorId=getVisitorId();
   let toastTimer=0;
+  const historySeen=new Set();
   function readSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
-  function writeSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch{}}
+  function writeSet(key,set){
+    try{
+      localStorage.setItem(key,JSON.stringify([...set]));
+      if(key===FAV_KEY)window.dispatchEvent(new CustomEvent("yu:favorites-changed",{detail:{ids:[...set]}}));
+      if(key===STAR_KEY)window.dispatchEvent(new CustomEvent("yu:stars-changed",{detail:{ids:[...set]}}));
+    }catch{}
+  }
   function getVisitorId(){
     try{
       let id=localStorage.getItem(VISITOR_KEY);
@@ -33,6 +40,23 @@
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
   function animate(post){post.classList.remove("animate-star");void post.offsetWidth;post.classList.add("animate-star");setTimeout(()=>post.classList.remove("animate-star"),1200)}
+  function markViewed(id){
+    if(!id||historySeen.has(id))return;
+    historySeen.add(id);
+    window.dispatchEvent(new CustomEvent("yu:history-viewed",{detail:{id}}));
+  }
+  function markVisiblePosts(){
+    if(document.hidden)return;
+    feed.querySelectorAll(".parati-post").forEach(post=>{
+      const rect=post.getBoundingClientRect();
+      if(rect.top<window.innerHeight&&rect.bottom>0)markViewed(post.dataset.id);
+    });
+  }
+  let historyTimer=0;
+  feed.addEventListener("scroll",()=>{
+    clearTimeout(historyTimer);
+    historyTimer=setTimeout(markVisiblePosts,300);
+  },{passive:true});
   function formatCount(value){return new Intl.NumberFormat("es-DO").format(Number(value)||0)}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
@@ -94,6 +118,7 @@
       });
       updateButtons(post,item);
     });
+    markVisiblePosts();
   }
   function drawSaved(){
     const items=wallpapers.filter(item=>favorites.has(item.id));
@@ -147,6 +172,15 @@
       notice("Los contadores compartidos aún no están disponibles.");
     }
   }
+  window.addEventListener("yu:account-data-loaded",()=>{
+    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);
+    feed.querySelectorAll(".parati-post").forEach(post=>{
+      const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+      if(item)updateButtons(post,item);
+    });
+    if(!savedView.hidden)drawSaved();
+  });
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)markVisiblePosts()});
   feedTab.addEventListener("click",()=>show("feed"));
   savedTab.addEventListener("click",()=>show("saved"));
   fetch("/data/wallpapers.json",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}).then(async data=>{render(data);await loadStats()}).catch(()=>{
