@@ -1,0 +1,28 @@
+.yu-account-trigger{position:relative;z-index:12;flex:0 0 auto;min-width:38px;height:36px;margin-left:8px;padding:0 9px;border:1px solid #8b5cf677;border-radius:11px;background:#120d20;color:#f6f1ff;font:800 13px/1 "Nunito",sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px #8b5cf622}
+.yu-account-trigger.is-signed-in{max-width:94px;overflow:hidden;text-overflow:ellipsis;color:#39ff88;border-color:#39ff8866}
+.parati-top .yu-account-trigger{position:absolute;left:12px;top:50%;transform:translateY(-50%);margin:0}
+.yu-account-dialog{width:min(92vw,390px);max-width:390px;padding:0;border:1px solid #8b5cf688;border-radius:20px;background:#0b0812;color:#f6f1ff;box-shadow:0 24px 90px #000b}
+.yu-account-dialog::backdrop{background:#030207d9;backdrop-filter:blur(5px)}
+.yu-account-panel{padding:22px}
+.yu-account-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.yu-account-heading span{color:#39ff88;font:800 9px/1.4 "Nunito",sans-serif;letter-spacing:2px}
+.yu-account-heading h2{margin:5px 0 0;font:700 20px/1.25 "Unbounded",sans-serif}
+.yu-account-close{width:32px;height:32px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font-size:24px;cursor:pointer}
+.yu-account-subtitle{margin:0 0 18px;color:#b8aecb;font:600 13px/1.55 "Nunito",sans-serif}
+.yu-account-content form{display:grid;gap:13px}
+.yu-account-content label{display:grid;gap:6px;color:#e8e1f5;font:800 12px "Nunito",sans-serif}
+.yu-account-content label small{color:#9f95b2;font-size:10px;font-weight:600}
+.yu-account-content input:not([type=checkbox]){width:100%;min-height:43px;padding:10px 12px;border:1px solid #ffffff25;border-radius:10px;outline:none;background:#ffffff0b;color:#fff;font:600 14px "Nunito",sans-serif}
+.yu-account-content input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.yu-account-primary,.yu-account-secondary{width:100%;min-height:43px;margin-top:12px;padding:10px 14px;border:1px solid transparent;border-radius:11px;font:900 12px "Nunito",sans-serif;cursor:pointer}
+.yu-account-primary{background:linear-gradient(100deg,#8b5cf6,#6338c9);color:#fff}
+.yu-account-secondary{border-color:#39ff8866;background:#39ff8810;color:#39ff88}
+.yu-account-primary:disabled,.yu-account-secondary:disabled{opacity:.45;cursor:not-allowed}
+.yu-account-link{display:block;margin:12px auto 0;padding:5px;border:0;background:none;color:#b9a4f5;font:800 11px "Nunito",sans-serif;cursor:pointer}
+.yu-account-logout{color:#ff9d9d}
+.yu-account-message{margin:-4px 0 14px;padding:9px 11px;border:1px solid #ff8d8d55;border-radius:9px;background:#ff555510;color:#ffb8b8;font:700 12px/1.4 "Nunito",sans-serif}
+.yu-account-user{padding:15px;border:1px solid #39ff8844;border-radius:12px;background:#39ff880c;color:#39ff88;font:800 18px "Unbounded",sans-serif;text-align:center}
+.yu-recovery-code{margin:8px 0 4px;padding:15px 8px;border:1px dashed #ffc83d88;border-radius:12px;background:#ffc83d0d;color:#ffd76d;font:900 17px/1.5 ui-monospace,monospace;text-align:center;overflow-wrap:anywhere;user-select:all}
+.yu-recovery-confirm{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:9px!important;margin-top:14px;color:#ded6eb!important}
+.yu-recovery-confirm input{width:17px;height:17px;accent-color:#39ff88}
+@media(max-width:380px){.yu-account-panel{padding:18px}.yu-account-heading h2{font-size:17px}.yu-account-trigger{min-width:34px;padding:0 7px}}
