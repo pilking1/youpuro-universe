@@ -59,6 +59,7 @@
   }
 
   function render(view, message = "") {
+    if (view === "recovery-code") pendingRecovery = true;
     const close = pendingRecovery ? "" : '<button class="yu-account-close" type="button" data-close aria-label="Cerrar">×</button>';
     let content = "";
     if (view === "welcome") {
@@ -87,7 +88,6 @@
         '<button class="yu-account-primary" type="submit">Restablecer contraseña</button></form>' +
         '<button class="yu-account-link" data-view="login">Volver a iniciar sesión</button>';
     } else if (view === "recovery-code") {
-      pendingRecovery = true;
       content = '<p class="yu-account-subtitle">Guarda este código ahora. Por seguridad no volverá a mostrarse.</p>' +
         '<div class="yu-recovery-code" id="yu-recovery-code">' + escapeHtml(message) + '</div>' +
         '<button class="yu-account-secondary" type="button" data-copy>Copiar código</button>' +
