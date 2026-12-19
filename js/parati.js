@@ -295,7 +295,11 @@
   };
   feed.addEventListener("touchend",finishPull,{passive:true});
   feed.addEventListener("touchcancel",finishPull,{passive:true});
-  prefsToggle?.addEventListener("click",()=>{const opening=prefsPanel.hidden;prefsPanel.hidden=!opening;prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
+  const closePreferences=()=>{if(!prefsPanel||!prefsToggle)return;prefsPanel.hidden=true;prefsToggle.setAttribute("aria-expanded","false")};
+  prefsToggle?.addEventListener("click",event=>{event.stopPropagation();const opening=prefsPanel.hidden;prefsPanel.hidden=!opening;prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
+  prefsPanel?.addEventListener("click",event=>event.stopPropagation());
+  document.addEventListener("click",event=>{if(!prefsPanel?.hidden&&!prefsPanel.contains(event.target)&&!prefsToggle?.contains(event.target))closePreferences()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!prefsPanel?.hidden)closePreferences()});
   feed.addEventListener("error",event=>{
     const image=event.target;
     if(!(image instanceof HTMLImageElement)||!image.classList.contains("parati-image"))return;
