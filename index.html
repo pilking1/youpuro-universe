@@ -67,13 +67,13 @@
   <link rel="shortcut icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png" type="image/png">
   <link rel="apple-touch-icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png">
   <link rel="stylesheet" href="/css/style.css">
-  <title>YouPuro Universe | El universo YouPuro</title>
   <link rel="stylesheet" href="/css/account.css">
+  <title>YouPuro Universe | El universo YouPuro</title>
 </head>
 <body>
 <header class="topbar" id="inicio">
     <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
-    <a class="topbar-brand" href="#inicio" aria-label="YouPuro Universe — ir al inicio"><img src="https://files.catbox.moe/3lb77f.png" alt="YouPuro Universe"></a>
+    <a class="topbar-brand" href="#inicio" aria-label="YouPuro Universe — ir al inicio"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a>
     <button class="icon-button" id="search-toggle" aria-label="Mostrar búsqueda" aria-expanded="false" title="Buscar">⌕</button>
   </header>
   <section class="search-panel hidden" id="search-panel">
@@ -85,7 +85,7 @@
     <nav class="universe-main-nav" id="menu-principal" aria-label="Menú principal" aria-hidden="true">
       <a href="#inicio">Inicio</a>
       <a href="/favoritos/" class="menu-favorites-link">♥ Favoritos</a>
-      <a href="/parati/">✦ Parati</a>
+      <a href="/parati/" class="menu-parati-link">✦ Parati</a>
       <details class="nav-dropdown">
         <summary>Personajes <span aria-hidden="true">⌄</span></summary>
         <div class="nav-dropdown-panel">
@@ -93,12 +93,13 @@
           <a href="/?character=pexvell#explorar">Pexvell</a>
           <a href="/?character=pyrapuro#explorar">Pyrapuro</a>
           <a href="/?character=interguene#explorar">Interguene</a>
+          <a href="/?character=aqua-sirenin#explorar">AQUA SIRENIN</a>
           <a href="/?character=embajador#explorar">Embajador del Multiverso</a>
           <a href="/?character=zeltraunia#explorar">Zeltraunia</a>
+          <a href="/?character=eztelion-7#explorar">Eztélion-7</a>
         </div>
       </details>
       <a href="#galerias">Galería 3D</a>
-      <a href="#galerias">Visualizador 3D</a>
       <a href="/galeria/#explorar">Biblioteca</a>
       <details class="nav-dropdown nav-universe-dropdown">
         <summary>Explorar universo <span aria-hidden="true">⌄</span></summary>
@@ -147,8 +148,8 @@
     <section class="parati-entry" aria-label="Acceso a Parati">
       <div class="parati-entry-copy">
         <span class="parati-entry-kicker">✦ DESCUBRE ALGO NUEVO</span>
-        <h2>PARATI</h2>
-        <p>Un recorrido vertical por las imágenes del universo YouPuro.</p>
+        <h2>Un universo que no deja de moverse</h2>
+        <p>Desliza, descubre imágenes y guarda tus favoritas.</p>
       </div>
       <a class="parati-entry-button" href="/parati/">Parati <span aria-hidden="true">↗</span></a>
     </section>
@@ -159,11 +160,11 @@
         <div class="home-3d-controls"><button type="button" data-home-3d-prev aria-label="Imagen anterior">‹</button><span id="home-3d-position">01 / 01</span><button type="button" data-home-3d-next aria-label="Imagen siguiente">›</button></div>
         <p class="home-3d-hint">Usa las flechas para explorar. Selecciona una imagen para verla.</p>
       </aside>
+      <a class="gallery-more-link gallery-more-link-middle" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       <div class="gallery-hub-panel gallery-hub-images">
         <div class="section-heading"><div><p class="eyebrow">COLECCIÓN VISUAL</p><h2>Galería de imágenes</h2></div><span class="count" id="home-gallery-count">Fondos destacados</span></div>
         <nav class="filters" id="filters" aria-label="Filtrar por personaje"><button class="filter active" data-filter="all">Todo</button></nav>
         <div class="gallery home-gallery-preview" id="gallery-preview"></div>
-        <a class="gallery-more-link" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     
@@ -179,8 +180,10 @@
         <li><a href="/?character=pyrapuro#explorar">Pyrapuro — fondos de pantalla</a></li>
         <li><a href="/?character=embajador#explorar">Embajador del Multiverso — fondos de pantalla</a></li>
         <li><a href="/?character=interguene#explorar">Interguene — fondos de pantalla</a></li>
+        <li><a href="/?character=aqua-sirenin#explorar">AQUA SIRENIN — fondos de pantalla</a></li>
         <li><a href="/?character=pexvell#explorar">Pexvell — fondos de pantalla</a></li>
-        <li><a href="/?character=zeltraunia#explorar">Zeltraunia Eztélion 7 — fondos de pantalla</a></li>
+        <li><a href="/?character=zeltraunia#explorar">Zeltraunia — fondos de pantalla</a></li>
+        <li><a href="/?character=eztelion-7#explorar">Eztélion-7 — fondos de pantalla</a></li>
       </ul>
     </section>
   </main>
@@ -188,6 +191,7 @@
   
   <dialog id="wallpaper-dialog" class="wallpaper-dialog">
     <button class="close-button" id="close-dialog" aria-label="Cerrar">×</button>
+    <div class="dialog-toast" id="dialog-toast" role="status" aria-live="polite"></div>
     <div class="dialog-art" id="dialog-art"></div>
     <div class="dialog-info"><p class="eyebrow" id="dialog-character"></p><h2 id="dialog-title"></h2><p class="muted" id="dialog-resolution"></p>
       <div class="dialog-actions"><button class="primary-button" id="download-button">Descargar fondo ↓</button><button class="secondary-button" id="dialog-favorite">♡ Favorito</button></div><p class="download-note" id="download-note"></p>
