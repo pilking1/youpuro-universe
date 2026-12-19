@@ -42,7 +42,7 @@
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
   const animationTimers=new WeakMap();
-  function animate(post){post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1650);animationTimers.set(post,timer)}
+  function animate(post){post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1950);animationTimers.set(post,timer)}
   function markViewed(id){
     if(!id||historySeen.has(id))return;
     historySeen.add(id);
