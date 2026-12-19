@@ -1323,3 +1323,14 @@ body > footer { flex-shrink:0; }
 .cylinder-3d-floor{z-index:1;pointer-events:none}
 .cylinder-3d-stage{position:relative;z-index:2}
 .cylinder-3d-card{z-index:2}
+
+
+/* Acceso a Parati en la portada: mantiene las galerías debajo sin alterar su estructura. */
+.parati-entry{max-width:1510px;margin:28px auto 0;padding:17px clamp(18px,3vw,30px);display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #a76aff55;border-radius:15px;background:linear-gradient(105deg,#171024 0%,#100d19 58%,#10170f 100%);box-shadow:0 12px 32px #0005}
+.parati-entry-kicker{display:block;margin-bottom:5px;color:#ffc83d;font-size:9px;font-weight:900;letter-spacing:.2em}
+.parati-entry-copy h2{margin:0;color:#fff;font-family:"Barlow Condensed",Impact,sans-serif;font-size:clamp(25px,3vw,34px);line-height:1;text-transform:uppercase}
+.parati-entry-copy p{margin:6px 0 0;color:#b7afc8;font-size:12px;line-height:1.45}
+.parati-entry-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:13px;min-width:142px;padding:13px 20px;border:1px solid #c69aff88;border-radius:8px;background:linear-gradient(105deg,#8b43cf,#51218b 65%,#345b20);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 20px #8b5cf622;transition:transform .2s,border-color .2s}
+.parati-entry-button:hover{transform:translateY(-2px);border-color:#e4ceff}
+.gallery-hub{padding-top:30px}
+@media(max-width:620px){.parati-entry{margin:20px 14px 0;padding:14px 13px;gap:10px;border-radius:12px}.parati-entry-copy h2{font-size:25px}.parati-entry-copy p{max-width:205px;font-size:10px}.parati-entry-button{min-width:102px;padding:12px 13px;font-size:10px;gap:7px}.gallery-hub{padding-top:22px}}
