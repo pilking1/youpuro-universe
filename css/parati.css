@@ -21,11 +21,16 @@
 .parati-action.starred .parati-action-icon{color:var(--gold);border-color:#ffc83d99;text-shadow:0 0 14px #ffc83d}
 .parati-action.saved .parati-action-icon{color:#ff4568;text-shadow:0 0 12px #ff4568}
 .parati-post.animate-star .parati-image{animation:parati-shrink 1.15s cubic-bezier(.45,0,.2,1);z-index:0}
-.parati-orbit{position:absolute;left:50%;top:45%;width:min(82vw,440px);aspect-ratio:1;border:2px dashed #ffc83d77;border-radius:50%;transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;z-index:3}
-.parati-orbit:after{content:"✦";position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:39px;color:var(--gold);text-shadow:0 0 12px var(--gold),0 0 28px #ffc83d}
-.parati-post.animate-star .parati-orbit{animation:parati-spin 1.15s ease-in-out}
-@keyframes parati-shrink{0%,100%{transform:scale(1)}20%,78%{transform:scale(.78)}}
-@keyframes parati-spin{0%{transform:translate(-50%,-50%) rotate(0) scale(.55);opacity:0}12%,85%{opacity:1}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1);opacity:0}}
+.parati-orbit{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;overflow:visible}
+.parati-orbit:before{content:"";position:absolute;left:50%;top:47%;width:min(88vw,560px);height:min(78vh,760px);border:1px solid #ffc83d38;border-left-color:transparent;border-bottom-color:#ffc83d18;border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg);filter:drop-shadow(0 0 7px #ffc83d55)}
+.parati-comet-trail{position:absolute;left:0;top:0;width:clamp(54px,13vw,104px);height:3px;border-radius:99px;background:linear-gradient(90deg,transparent 0%,#ffb52e55 48%,#fff0b0 100%);box-shadow:0 0 8px #ffc83d,0 0 18px #ffc83d88;offset-path:ellipse(43% 37% at 50% 47%);offset-rotate:auto;offset-distance:-9%;opacity:0}
+.parati-post.animate-star .parati-orbit{opacity:1}
+.parati-orbit:after{content:"✦";position:absolute;left:0;top:0;font-size:clamp(27px,8vw,43px);line-height:1;color:#fff4c2;text-shadow:0 0 5px #fff,0 0 13px var(--gold),0 0 28px #ff9d2e;offset-path:ellipse(43% 37% at 50% 47%);offset-rotate:auto;offset-distance:0%;animation:parati-comet-flight 1.3s cubic-bezier(.2,.65,.25,1) both}
+.parati-post.animate-star .parati-comet-trail{animation:parati-comet-trail-flight 1.3s cubic-bezier(.2,.65,.25,1) both}
+@keyframes parati-shrink{0%,100%{transform:scale(1)}18%,82%{transform:scale(.72)}}
+@keyframes parati-comet-flight{0%{offset-distance:0%;opacity:0;scale:.35}9%{opacity:1;scale:1.15}76%{opacity:1;scale:1}100%{offset-distance:100%;opacity:0;scale:.65}}
+@keyframes parati-comet-trail-flight{0%{offset-distance:-12%;opacity:0;scale:.6}12%{opacity:.95}82%{opacity:.8}100%{offset-distance:88%;opacity:0;scale:.7}}
+@media(prefers-reduced-motion:reduce){.parati-post.animate-star .parati-image{animation:none}.parati-orbit:after,.parati-post.animate-star .parati-comet-trail{animation-duration:.01ms}}
 .parati-loading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:14px}
 .parati-saved{position:fixed;inset:0;overflow:auto;padding:calc(82px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 90% 35% at 50% 0,#2a1259,transparent 70%),var(--bg)}
 .parati-saved[hidden]{display:none}.saved-heading{max-width:1000px;margin:0 auto 22px}.eyebrow{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.2em;margin:0 0 7px}.saved-heading h1{font-size:27px;margin:0}.saved-heading>p:last-child{font-size:13px;color:var(--muted);margin:6px 0}
