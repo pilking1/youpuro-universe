@@ -13,6 +13,7 @@
   let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
   let stats=new Map(),statsAvailable=false,toastTimer=0,hintShown=false;
   const inFlight=new Set();
+  const historySeen=new Set();
   const visitorId=getVisitorId();
   const palettes={
     weilis:["#8b5cf6","#39ff88"],
@@ -22,7 +23,13 @@
     "aqua-sirenin":["#22d3ee","#8b5cf6"]
   };
   function readSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
-  function writeSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch{notice("No se pudo guardar el cambio en este dispositivo.")}}
+  function writeSet(key,set){
+    try{
+      localStorage.setItem(key,JSON.stringify([...set]));
+      if(key===FAV_KEY)window.dispatchEvent(new CustomEvent("yu:favorites-changed",{detail:{ids:[...set]}}));
+      if(key===STAR_KEY)window.dispatchEvent(new CustomEvent("yu:stars-changed",{detail:{ids:[...set]}}));
+    }catch{notice("No se pudo guardar el cambio en este dispositivo.")}
+  }
   function getVisitorId(){
     try{
       let id=localStorage.getItem(VISITOR_KEY);
@@ -143,6 +150,16 @@
     feedTab.setAttribute("aria-selected",String(!saved));savedTab.setAttribute("aria-selected",String(saved));
     if(saved)drawSaved();
   }
+  window.addEventListener("yu:account-data-loaded",()=>{
+    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);
+    feed.querySelectorAll(".parati-post").forEach(post=>{
+      const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+      if(item)updateButtons(post,item);
+    });
+    updateTotal();
+    if(!savedView.hidden)drawSaved();
+    refreshVisibleStats();
+  });
   feedTab.addEventListener("click",()=>show("feed"));savedTab.addEventListener("click",()=>show("saved"));
   feed.addEventListener("error",event=>{
     const image=event.target;
@@ -214,6 +231,7 @@
         if(item)updateButtons(post,item);
       });
       updateTotal();
+      refreshVisibleStats();
     }catch{
       statsAvailable=false;
       feed.querySelectorAll(".parati-post").forEach(post=>{
@@ -223,12 +241,18 @@
       notice("Los contadores compartidos necesitan conexión con el servidor.");
     }
   }
+  function markViewed(id){
+    if(!id||historySeen.has(id))return;
+    historySeen.add(id);
+    window.dispatchEvent(new CustomEvent("yu:history-viewed",{detail:{id}}));
+  }
   async function refreshVisibleStats(){
     if(!statsAvailable||document.hidden)return;
     const ids=[...feed.querySelectorAll(".parati-post")].filter(post=>{
       const rect=post.getBoundingClientRect();
       return rect.top<window.innerHeight&&rect.bottom>0;
     }).map(post=>post.dataset.id).filter(Boolean);
+    ids.forEach(markViewed);
     if(!ids.length)return;
     try{
       const fresh=await requestStats(ids);
