@@ -89,7 +89,8 @@
       ["pexvell", /(?:^|[^a-z])pexvell[a-z0-9]*(?:[^a-z]|$)/],
       ["interguene", /(?:^|[^a-z])interguene[a-z0-9]*(?:[^a-z]|$)/],
       ["embajador", /(?:^|[^a-z])(?:embajador|gueneponense)[a-z0-9]*(?:[^a-z]|$)/],
-      ["zeltraunia", /(?:^|[^a-z])zeltraunia[a-z0-9]*(?:[^a-z]|$)/]
+      ["eztelion-7", /\beztelion\s+7\b/],
+      ["zeltraunia", /\bzeltraunia\b/]
     ];
     const existingUrls = new Set(catalog.wallpapers.map(item => item.image).filter(Boolean));
     const existingIds = new Set(catalog.wallpapers.map(item => item.id));
