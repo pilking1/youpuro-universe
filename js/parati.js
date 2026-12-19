@@ -8,9 +8,13 @@
   const savedTab=document.getElementById("saved-tab");
   const totalNode=document.getElementById("star-total");
   const toastNode=document.getElementById("parati-toast");
+  const prefsToggle=document.getElementById("parati-preferences-toggle");
+  const prefsPanel=document.getElementById("parati-preferences");
+  const PREFS_KEY="yu-preferences";
   const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars",VISITOR_KEY="yu-parati-visitor";
   const STATS_URL="/api/parati-stats";
-  let wallpapers=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
+  let wallpapers=[],feedItems=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
+  let preferences=readPreferences();
   let stats=new Map(),statsAvailable=false,toastTimer=0,hintShown=false;
   const inFlight=new Set();
   const historySeen=new Set();
@@ -23,6 +27,64 @@
     "aqua-sirenin":["#22d3ee","#8b5cf6"]
   };
   function readSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
+  function readPreferences(){
+    try{
+      const value=JSON.parse(localStorage.getItem(PREFS_KEY)||"{}");
+      return value&&typeof value==="object"&&!Array.isArray(value)&&Array.isArray(value.interests)
+        ?{interests:value.interests.filter(id=>typeof id==="string").slice(0,30)}:{interests:[]};
+    }catch{return {interests:[]}}
+  }
+  function savePreferences(){
+    try{
+      localStorage.setItem(PREFS_KEY,JSON.stringify(preferences));
+      window.dispatchEvent(new CustomEvent("yu:account-preferences-changed",{detail:preferences}));
+    }catch{notice("No se pudieron guardar tus gustos en este dispositivo.")}
+  }
+  function shuffle(items){
+    const result=[...items];
+    for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+    return result;
+  }
+  function buildFeedOrder(){
+    const pool=[...wallpapers],total=pool.length;
+    if(total<2)return pool;
+    const personalCount=Math.floor(total*.4),recentCount=Math.round(total*.2),randomCount=total-personalCount-recentCount;
+    const weights=new Map();
+    const addWeight=(id,amount)=>{const item=wallpapers.find(entry=>entry.id===id);if(item)weights.set(item.character,(weights.get(item.character)||0)+amount)};
+    preferences.interests.forEach(id=>weights.set(id,(weights.get(id)||0)+10));
+    stars.forEach(id=>addWeight(id,5));
+    favorites.forEach(id=>addWeight(id,3));
+    readSet("yu-history").forEach(id=>addWeight(id,1));
+    const personalized=shuffle(pool.filter(item=>(weights.get(item.character)||0)>0)
+      .sort((a,b)=>(weights.get(b.character)||0)-(weights.get(a.character)||0))).slice(0,personalCount);
+    const used=new Set(personalized.map(item=>item.id));
+    const remaining=pool.filter(item=>!used.has(item.id));
+    const dated=remaining.filter(item=>Number.isFinite(Date.parse(item.createdAt||"")));
+    const recent=dated.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,recentCount);
+    recent.forEach(item=>used.add(item.id));
+    const rest=pool.filter(item=>!used.has(item.id));
+    const random=shuffle(rest).slice(0,randomCount);
+    const chosen=[...personalized,...recent,...random];
+    if(chosen.length<total){
+      const chosenIds=new Set(chosen.map(item=>item.id));
+      chosen.push(...shuffle(pool.filter(item=>!chosenIds.has(item.id))));
+    }
+    return shuffle(chosen);
+  }
+  function renderPreferences(){
+    if(!prefsPanel)return;
+    prefsPanel.innerHTML='<div class="parati-preferences-heading"><strong>Personaliza Para ti</strong><span>Elige los universos que quieres ver más.</span></div>'+
+      '<div class="parati-interest-list">'+characters.map(item=>'<button type="button" class="parati-interest '+(preferences.interests.includes(item.id)?'selected':'')+'" data-interest="'+safe(item.id)+'" aria-pressed="'+String(preferences.interests.includes(item.id))+'">'+safe(item.name)+'</button>').join("")+'</div>'+
+      '<button type="button" class="parati-interest-reset" id="parati-interest-reset">Restablecer gustos</button>';
+    prefsPanel.querySelectorAll("[data-interest]").forEach(button=>button.addEventListener("click",()=>{
+      const id=button.dataset.interest;
+      preferences.interests=preferences.interests.includes(id)?preferences.interests.filter(value=>value!==id):[...preferences.interests,id];
+      savePreferences();renderPreferences();feedItems=buildFeedOrder();render();feed.scrollTop=0;
+    }));
+    prefsPanel.querySelector("#parati-interest-reset")?.addEventListener("click",()=>{
+      preferences={interests:[]};savePreferences();renderPreferences();feedItems=buildFeedOrder();render();feed.scrollTop=0;
+    });
+  }
   function writeSet(key,set){
     try{
       localStorage.setItem(key,JSON.stringify([...set]));
@@ -118,7 +180,8 @@
   }
   function render(){
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
-    feed.innerHTML=wallpapers.map(item=>postMarkup(item)).join("");
+    feedItems=feedItems.length?feedItems:buildFeedOrder();
+    feed.innerHTML=feedItems.map(item=>postMarkup(item)).join("");
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       const stage=post.querySelector(".parati-stage"),star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
@@ -151,7 +214,7 @@
     if(saved)drawSaved();
   }
   window.addEventListener("yu:account-data-loaded",()=>{
-    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);
+    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);preferences=readPreferences();renderPreferences();
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       if(item)updateButtons(post,item);
@@ -161,6 +224,7 @@
     refreshVisibleStats();
   });
   feedTab.addEventListener("click",()=>show("feed"));savedTab.addEventListener("click",()=>show("saved"));
+  prefsToggle?.addEventListener("click",()=>{const opening=prefsPanel.hidden;prefsPanel.hidden=!opening;prefsToggle.setAttribute("aria-expanded",String(opening));if(opening)renderPreferences()});
   feed.addEventListener("error",event=>{
     const image=event.target;
     if(!(image instanceof HTMLImageElement)||!image.classList.contains("parati-image"))return;
@@ -190,7 +254,7 @@
         const id="imagekit-"+String(file.fileId).replace(/[^a-z0-9_-]/gi,"")+"-"+character,pair=file.url+"|"+character;
         if(seen.has(pair)||ids.has(id))continue;
         const title=name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
-        data.wallpapers.push({id,character,title,image:file.url,download:file.url,tags:Array.isArray(file.tags)?file.tags:[]});
+        data.wallpapers.push({id,character,title,image:file.url,download:file.url,tags:Array.isArray(file.tags)?file.tags:[],createdAt:file.createdAt||file.updatedAt||""});
         seen.add(pair);ids.add(id);
       }
     }
@@ -279,6 +343,8 @@
     characters=data.characters;
     if(imageKitResult.status==="fulfilled")addImageKitFiles(data,imageKitResult.value.files);
     wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&(/^(https:\/\/|\/)/i).test(item.image));
+    renderPreferences();
+    feedItems=buildFeedOrder();
     render();
     await loadStats();
   }
