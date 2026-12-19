@@ -223,6 +223,27 @@
       notice("Los contadores compartidos necesitan conexión con el servidor.");
     }
   }
+  async function refreshVisibleStats(){
+    if(!statsAvailable||document.hidden)return;
+    const ids=[...feed.querySelectorAll(".parati-post")].filter(post=>{
+      const rect=post.getBoundingClientRect();
+      return rect.top<window.innerHeight&&rect.bottom>0;
+    }).map(post=>post.dataset.id).filter(Boolean);
+    if(!ids.length)return;
+    try{
+      const fresh=await requestStats(ids);
+      fresh.forEach((value,id)=>{stats.set(id,value);const item=wallpapers.find(entry=>entry.id===id);if(item)updatePost(item)});
+    }catch{}
+  }
+  let scrollStatsTimer=0;
+  feed.addEventListener("scroll",()=>{
+    clearTimeout(scrollStatsTimer);
+    scrollStatsTimer=setTimeout(refreshVisibleStats,450);
+  },{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshVisibleStats()});
+  window.addEventListener("focus",refreshVisibleStats);
+  setInterval(refreshVisibleStats,30000);
+
   async function loadCatalog(){
     const [catalogResult,imageKitResult]=await Promise.allSettled([
       fetch("/data/wallpapers.json",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}),
