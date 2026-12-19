@@ -1,7 +1,7 @@
 import {
   database, json, readJson, checkOrigin, validUsername, validPassword,
   normalizeUsername, hashRecoveryCode, constantTimeEqual, hashPassword,
-  makeRecoveryCode, consumeRateLimit, createSession, publicUser, verifySecurityAnswer
+  makeRecoveryCode, consumeRateLimit, createSession, publicUser
 } from "../_account.js";
 
 export async function onRequestPost(context) {
@@ -10,7 +10,7 @@ export async function onRequestPost(context) {
   if (!checkOrigin(context.request)) return json({ error: "Solicitud no permitida." }, 403);
   const body = await readJson(context.request);
   if (!body || !validUsername(body.username) ||
-      (!body.recoveryCode && !(typeof body.securityAnswer1 === "string" && typeof body.securityAnswer2 === "string")) ||
+      typeof body.recoveryCode !== "string" || !body.recoveryCode ||
       !validPassword(body.newPassword)) {
     return json({ error: "Revisa el nombre, el código y la nueva contraseña (mínimo 10 caracteres)." }, 400);
   }
@@ -19,18 +19,10 @@ export async function onRequestPost(context) {
   }
   const username = normalizeUsername(body.username);
   const user = await db.prepare(
-    "SELECT id, username, recovery_hash, security_answer_hash_1, security_answer_hash_2 FROM yu_accounts WHERE username = ? LIMIT 1"
+    "SELECT id, username, recovery_hash FROM yu_accounts WHERE username = ? LIMIT 1"
   ).bind(username).first();
-  let verified = false;
-  if (typeof body.securityAnswer1 === "string" && body.securityAnswer1.trim() &&
-      typeof body.securityAnswer2 === "string" && body.securityAnswer2.trim() &&
-      user?.security_answer_hash_1 && user?.security_answer_hash_2) {
-    verified = await verifySecurityAnswer(body.securityAnswer1, user.security_answer_hash_1) &&
-      await verifySecurityAnswer(body.securityAnswer2, user.security_answer_hash_2);
-  } else if (typeof body.recoveryCode === "string" && body.recoveryCode) {
-    const suppliedHash = await hashRecoveryCode(body.recoveryCode);
-    verified = !!user && constantTimeEqual(suppliedHash, user.recovery_hash);
-  }
+  const suppliedHash = await hashRecoveryCode(body.recoveryCode);
+  const verified = !!user && constantTimeEqual(suppliedHash, user.recovery_hash);
   if (!user || !verified) {
     return json({ error: "El nombre de usuario o el código de recuperación no coinciden." }, 401);
   }
