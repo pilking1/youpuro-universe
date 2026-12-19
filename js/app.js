@@ -295,6 +295,13 @@
   function showDialogToast(message) {
     const element = $("#dialog-toast");
     if (!element) return;
+    try {
+      if (sessionStorage.getItem("yu-favorite-hint-shown") === "1") return;
+      sessionStorage.setItem("yu-favorite-hint-shown", "1");
+    } catch {
+      if (showDialogToast.shown) return;
+      showDialogToast.shown = true;
+    }
     element.textContent = message;
     element.classList.add("show");
     clearTimeout(showDialogToast.timer);
