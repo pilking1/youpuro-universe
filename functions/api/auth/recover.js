@@ -9,7 +9,8 @@ export async function onRequestPost(context) {
   if (!db) return json({ error: "La base de datos aún no está configurada." }, 503);
   if (!checkOrigin(context.request)) return json({ error: "Solicitud no permitida." }, 403);
   const body = await readJson(context.request);
-  if (!body || !validUsername(body.username) || typeof body.recoveryCode !== "string" ||
+  if (!body || !validUsername(body.username) ||
+      (!body.recoveryCode && !(typeof body.securityAnswer1 === "string" && typeof body.securityAnswer2 === "string")) ||
       !validPassword(body.newPassword)) {
     return json({ error: "Revisa el nombre, el código y la nueva contraseña (mínimo 10 caracteres)." }, 400);
   }
