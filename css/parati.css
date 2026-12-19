@@ -20,14 +20,14 @@
 .parati-action-icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff38;font-size:25px;line-height:1}
 .parati-action.starred .parati-action-icon{color:var(--gold);border-color:#ffc83d99;text-shadow:0 0 14px #ffc83d}
 .parati-action.saved .parati-action-icon{color:#ff4568;text-shadow:0 0 12px #ff4568}
-:root{--parati-stage-h:min(58dvh,calc(88vw*1.25));--parati-stage-w:calc(var(--parati-stage-h)*.8)}
+:root{--parati-stage-h:min(88dvh,calc(90vw*1.7777778));--parati-stage-w:calc(var(--parati-stage-h)*.5625)}
 .parati-post.animate-star .parati-image{animation:parati-shrink 1.5s cubic-bezier(.45,0,.2,1);z-index:2;left:50%;top:50%;right:auto;bottom:auto;width:var(--parati-stage-w);height:var(--parati-stage-h);object-fit:cover;transform:translate(-50%,-50%);border:1px solid rgba(255,200,61,.35);border-radius:22px;box-shadow:0 20px 60px -20px #8b5cf655}
 .parati-orbit{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:0}
 .parati-post.animate-star .parati-orbit{animation:parati-spin 1.5s cubic-bezier(.5,0,.3,1) both;opacity:1}
 
 .parati-orbit:after{content:"";position:absolute;left:0;top:calc(var(--parati-stage-h)*-.55);width:clamp(26px,7vw,42px);height:clamp(26px,7vw,42px);transform:translate(-50%,-50%);background:linear-gradient(145deg,#fff6c9 0%,#ffc83d 55%,#ff9d2e 100%);clip-path:polygon(50% 0%,62% 35%,98% 36%,69% 58%,80% 94%,50% 72%,20% 94%,31% 58%,2% 36%,38% 35%);filter:drop-shadow(0 0 8px #ffc83d) drop-shadow(0 0 18px #ffc83dcc) drop-shadow(0 0 30px #ff9d2e99)}
 .parati-comet-trail{position:absolute;left:0;top:calc(var(--parati-stage-h)*-.55);width:clamp(38px,10vw,64px);height:4px;transform:translate(-50%,-50%) rotate(90deg) translateX(-28px);border-radius:99px;background:linear-gradient(90deg,transparent,#ffc83d88,#fff8d7);box-shadow:0 0 10px #ffc83d,0 0 22px #ff9d2e99}
-@keyframes parati-shrink{0%,100%{transform:translate(-50%,-50%) scale(1)}18%,82%{transform:translate(-50%,-50%) scale(.88)}}
+@keyframes parati-shrink{0%,100%{transform:translate(-50%,-50%) scale(1)}18%,82%{transform:translate(-50%,-50%) scale(.92)}}
 @keyframes parati-spin{0%{transform:translate(-50%,-50%) rotate(0deg);opacity:0}10%{opacity:1}88%{opacity:1}100%{transform:translate(-50%,-50%) rotate(360deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.parati-post.animate-star .parati-image{animation:none}.parati-post.animate-star .parati-orbit{animation-duration:.01ms}}
 .parati-loading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:14px}
