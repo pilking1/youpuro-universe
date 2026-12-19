@@ -38,12 +38,18 @@ async function readCounts(db,imageIds,visitorHash) {
   ).bind(visitorHash,...imageIds);
   const result=await statement.all();
   const items={};
-  for(const id of imageIds)items[id]={stars:0,saves:0,starred:false,saved:false};
+  for(const id of imageIds)items[id]={stars:0,saves:0,views:0,starred:false,saved:false};
   for(const row of result.results||[]){
     const item=items[row.image_id];
     if(!item)continue;
     if(row.reaction==="star"){item.stars=Number(row.total)||0;item.starred=Number(row.mine)>0}
     if(row.reaction==="save"){item.saves=Number(row.total)||0;item.saved=Number(row.mine)>0}
+  }
+  const viewRows=await db.prepare(
+    "SELECT image_id, COUNT(*) AS total FROM parati_views WHERE image_id IN ("+placeholders+") GROUP BY image_id"
+  ).bind(...imageIds).all();
+  for(const row of viewRows.results||[]){
+    if(items[row.image_id])items[row.image_id].views=Number(row.total)||0;
   }
   return items;
 }
@@ -72,7 +78,19 @@ export async function onRequestPost(context) {
   if(!checkOrigin(context.request))return json({error:"Solicitud no permitida."},403);
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
-  const {imageId,reaction,active,visitorId}=body||{};
+  const {imageId,reaction,active,visitorId,action}=body||{};
+  if(action==="view"){
+    if(!validImageId(imageId))return json({error:"Publicación no válida."},400);
+    try{
+      const visitorHash=await resolveActor(context,visitorId);
+      if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
+      await db.prepare("INSERT INTO parati_views (image_id, visitor_hash) VALUES (?, ?)").bind(imageId,visitorHash).run();
+      const row=await db.prepare("SELECT COUNT(*) AS total FROM parati_views WHERE image_id = ?").bind(imageId).first();
+      return json({views:Number(row?.total)||0});
+    }catch{
+      return json({error:"No se pudo registrar la visualización."},500);
+    }
+  }
   if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"){
     return json({error:"Reacción no válida."},400);
   }
