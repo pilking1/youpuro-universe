@@ -179,7 +179,9 @@
       if(item)updateButtons(post,item);
     });
     if(!savedView.hidden)drawSaved();
+    loadStats();
   });
+  window.addEventListener("yu:account-data-synced",loadStats);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)markVisiblePosts()});
   feedTab.addEventListener("click",()=>show("feed"));
   savedTab.addEventListener("click",()=>show("saved"));
