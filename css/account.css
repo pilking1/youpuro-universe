@@ -26,3 +26,9 @@
 .yu-recovery-confirm{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:9px!important;margin-top:14px;color:#ded6eb!important}
 .yu-recovery-confirm input{width:17px;height:17px;accent-color:#39ff88}
 @media(max-width:380px){.yu-account-panel{padding:18px}.yu-account-heading h2{font-size:17px}.yu-account-trigger{min-width:34px;padding:0 7px}}
+
+.yu-security-questions{margin:4px 0 2px;padding:11px;border:1px solid #8b5cf655;border-radius:11px;background:#8b5cf60b}
+.yu-security-questions summary{color:#c7b4ff;font:800 12px "Nunito",sans-serif;cursor:pointer}
+.yu-security-questions p{color:#a99fba;font:600 11px/1.5 "Nunito",sans-serif}
+.yu-security-questions label{margin-top:10px}
+.yu-account-content [hidden]{display:none!important}
