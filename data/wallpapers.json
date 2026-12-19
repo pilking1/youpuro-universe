@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-19",
   "characters": [
     {
       "id": "weilis",
@@ -28,7 +28,7 @@
     },
     {
       "id": "zeltraunia",
-      "name": "Zeltraunia Eztélion 7",
+      "name": "Zeltraunia",
       "description": "Mundos desconocidos y ciencia ficción.",
       "accent": "gold"
     },
@@ -36,6 +36,18 @@
       "id": "interguene",
       "name": "Interguene",
       "description": "Investigación, vigilancia y contención de anomalías dimensionales.",
+      "accent": "green"
+    },
+    {
+      "id": "eztelion-7",
+      "name": "Eztélion-7",
+      "description": "Colección de Eztélion-7.",
+      "accent": "gold"
+    },
+    {
+      "id": "aqua-sirenin",
+      "name": "AQUA SIRENIN",
+      "description": "La Emperatriz del Reino Submarino.",
       "accent": "green"
     }
   ],
