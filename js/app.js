@@ -15,6 +15,8 @@
   let activeFilter = initialParams.get("character") || "all";
   let query = initialParams.get("q") || "";
   let selected = null;
+  let artworkTapTimer = null;
+  let artworkTapId = null;
 
   function shuffleCatalog() {
     const shuffled = [...catalog.wallpapers];
@@ -78,6 +80,50 @@
     return { ...data, characters, wallpapers };
   }
 
+
+  function mergeImageKitFiles(files) {
+    if (!Array.isArray(files) || !files.length) return 0;
+    const rules = [
+      ["weilis", /(?:^|[^a-z])weilis[a-z0-9]*(?:[^a-z]|$)/],
+      ["pyrapuro", /(?:^|[^a-z])pyrapuro[a-z0-9]*(?:[^a-z]|$)/],
+      ["pexvell", /(?:^|[^a-z])pexvell[a-z0-9]*(?:[^a-z]|$)/],
+      ["interguene", /(?:^|[^a-z])interguene[a-z0-9]*(?:[^a-z]|$)/],
+      ["embajador", /(?:^|[^a-z])(?:embajador|gueneponense)[a-z0-9]*(?:[^a-z]|$)/],
+      ["eztelion-7", /\beztelion\s+7\b/],
+      ["zeltraunia", /\bzeltraunia\b/],
+      ["aqua-sirenin", /\baqua\s+sirenin\b/]
+    ];
+    const existingPairs = new Set(catalog.wallpapers.map(item => (item.image || "") + "|" + item.character));
+    const existingIds = new Set(catalog.wallpapers.map(item => item.id));
+    let added = 0;
+    for (const file of files) {
+      if (!file || !file.fileId || !file.url || !/^https:\/\//i.test(file.url)) continue;
+      const fileName = String(file.name || "").trim();
+      if (!fileName || !/\.(jpe?g|png|webp|avif|gif)$/i.test(fileName)) continue;
+      const searchable = normalize([fileName, ...(Array.isArray(file.tags) ? file.tags : [])].join(" "));
+      const matches = rules.filter(([, pattern]) => pattern.test(searchable)).map(([character]) => character);
+      if (!matches.length) continue;
+      const baseId = "imagekit-" + String(file.fileId).replace(/[^a-z0-9_-]/gi, "");
+      const title = fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+      const tags = Array.isArray(file.tags) ? file.tags.filter(tag => typeof tag === "string") : [];
+      for (const character of matches) {
+        const pair = file.url + "|" + character;
+        const id = baseId + "-" + character;
+        if (existingPairs.has(pair) || existingIds.has(id)) continue;
+        catalog.wallpapers.push({
+          id, character, title, image: file.url, download: file.url,
+          resolution: file.width && file.height ? file.width + " × " + file.height : "Resolución original",
+          tags: [...new Set([characterName(character), "youpuro universe", "fondo de pantalla", "wallpaper", ...tags])],
+          keywords: [...new Set([characterName(character), title, ...tags])]
+        });
+        existingPairs.add(pair);
+        existingIds.add(id);
+        added++;
+      }
+    }
+    return added;
+  }
+
   const characterName = id =>
     catalog.characters.find(character => character.id === id)?.name || id;
 
@@ -97,16 +143,21 @@
 
   function card(item) {
     const saved = favorites.has(item.id);
+    const title = String(item.title || "");
+    const longTitle = title.length > 34;
     return '<article class="wallpaper-card" data-id="' + esc(item.id) + '">' +
-      '<div class="artwork" data-open="' + esc(item.id) +
-      '" role="button" tabindex="0" aria-label="Ver fondo ' + esc(item.title) + '">' +
-      art(item) + '</div><div class="card-meta"><div><strong>' +
-      esc(item.title) + '</strong><small>' + esc(characterName(item.character)) +
-      '</small></div><button class="heart ' + (saved ? "saved" : "") +
+      '<div class="artwork">' +
+      '<div class="artwork-image" data-open="' + esc(item.id) +
+      '" role="button" tabindex="0" aria-label="Ver fondo ' + esc(title) + '">' +
+      art(item) + '</div>' +
+      '<div class="card-overlay"><div class="card-copy">' +
+      '<strong>' + esc(title) + '</strong><small>' + esc(characterName(item.character)) + '</small>' +
+      (longTitle ? '<button class="card-more" type="button" data-expand aria-expanded="false">Ver más</button>' : '') +
+      '</div><button class="heart ' + (saved ? "saved" : "") +
       '" data-heart="' + esc(item.id) + '" aria-label="' +
       (saved ? "Quitar de favoritos" : "Añadir a favoritos") +
-      '" aria-pressed="' + saved + '">' + (saved ? "♥" : "♡") +
-      '</button></div></article>';
+      '" aria-pressed="' + saved + '"><span class="heart-icon" aria-hidden="true"></span></button></div>' +
+      '</div></article>';
   }
 
   function renderFilters() {
@@ -194,9 +245,6 @@
         : "Todavía no hay fondos en esta colección.";
     emptyState.classList.toggle("hidden", items.length > 0);
 
-    const availableIds = new Set(catalog.wallpapers.map(item => item.id));
-    favorites = new Set([...favorites].filter(id => availableIds.has(id)));
-
     // La galería principal y la biblioteca no contienen el panel de Favoritos.
     // Actualizarlo solo cuando sus elementos existen evita detener render()
     // antes de dibujar las pestañas de personajes.
@@ -233,11 +281,35 @@
     }
   }
 
-  function toggleFavorite(id) {
+  function toggleFavorite(id, animate = false) {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     saveFavorites();
     render();
     if (selected?.id === id) updateDialogFavorite();
+    if (animate && favorites.has(id)) {
+      const heart = document.querySelector('.heart[data-heart="' + CSS.escape(id) + '"]');
+      if (heart) {
+        heart.classList.remove("heart-pop");
+        void heart.offsetWidth;
+        heart.classList.add("heart-pop");
+      }
+    }
+  }
+
+  function showDialogToast(message) {
+    const element = $("#dialog-toast");
+    if (!element) return;
+    try {
+      if (sessionStorage.getItem("yu-favorite-hint-shown") === "1") return;
+      sessionStorage.setItem("yu-favorite-hint-shown", "1");
+    } catch {
+      if (showDialogToast.shown) return;
+      showDialogToast.shown = true;
+    }
+    element.textContent = message;
+    element.classList.add("show");
+    clearTimeout(showDialogToast.timer);
+    showDialogToast.timer = setTimeout(() => element.classList.remove("show"), 5200);
   }
 
   function updateDialogFavorite() {
@@ -250,6 +322,7 @@
     if (!selected) return;
 
     $("#dialog-art").innerHTML = art(selected);
+    showDialogToast("Toca 2 veces para dar me gusta ❤️");
     $("#dialog-character").textContent = characterName(selected.character);
     $("#dialog-title").textContent = selected.title;
     $("#dialog-resolution").textContent =
@@ -361,19 +434,50 @@
   }, true);
 
   document.addEventListener("click", event => {
+    const more = event.target.closest("[data-expand]");
+    if (more) {
+      event.preventDefault();
+      event.stopPropagation();
+      const artwork = more.closest(".artwork");
+      const expanded = artwork.classList.toggle("text-expanded");
+      more.setAttribute("aria-expanded", String(expanded));
+      more.textContent = expanded ? "Ver menos" : "Ver más";
+      return;
+    }
     const heart = event.target.closest("[data-heart]");
     if (heart) {
+      event.preventDefault();
       event.stopPropagation();
       toggleFavorite(heart.dataset.heart);
       return;
     }
     const target = event.target.closest("[data-open]");
     if (target) {
-      openWallpaper(target.dataset.open);
-      if (target.closest(".search-panel")) {
-        searchPanel.classList.add("hidden");
-        $("#search-toggle").setAttribute("aria-expanded", "false");
+      event.preventDefault();
+      const id = target.dataset.open;
+      // Un toque abre el fondo; dos toques rápidos seguidos guardan el corazón.
+      if (artworkTapTimer && artworkTapId === id) {
+        clearTimeout(artworkTapTimer);
+        artworkTapTimer = null;
+        artworkTapId = null;
+        toggleFavorite(id, true);
+        return;
       }
+      if (artworkTapTimer) {
+        clearTimeout(artworkTapTimer);
+        artworkTapTimer = null;
+        artworkTapId = null;
+      }
+      artworkTapId = id;
+      artworkTapTimer = setTimeout(() => {
+        artworkTapTimer = null;
+        artworkTapId = null;
+        openWallpaper(id);
+        if (target.closest(".search-panel")) {
+          searchPanel.classList.add("hidden");
+          $("#search-toggle").setAttribute("aria-expanded", "false");
+        }
+      }, 280);
     }
   });
 
@@ -462,11 +566,22 @@
       const response = await fetch(CATALOG_URL, { cache: "no-store" });
       if (response.ok) {
         const remoteCatalog = validCatalog(await response.json());
-        // No reemplazar el respaldo completo por una respuesta vacía o incompleta.
         if (remoteCatalog && remoteCatalog.wallpapers.length > 0) catalog = remoteCatalog;
       }
     } catch {
       console.info("Usando catálogo de respaldo.");
+    }
+    try {
+      const imageKitResponse = await fetch("/api/imagekit", { cache: "no-store" });
+      if (imageKitResponse.ok) {
+        const imageKitData = await imageKitResponse.json();
+        const added = mergeImageKitFiles(imageKitData.files);
+        console.info("ImageKit sincronizado:", imageKitData.total, "archivos revisados;", added, "imágenes nuevas añadidas.");
+      } else {
+        console.warn("ImageKit no respondió correctamente:", imageKitResponse.status);
+      }
+    } catch (error) {
+      console.warn("No se pudo sincronizar ImageKit; se conserva el catálogo existente.", error);
     }
     shuffleCatalog();
     render();
