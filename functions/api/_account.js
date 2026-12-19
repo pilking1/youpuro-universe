@@ -132,6 +132,7 @@ export async function consumeRateLimit(db, request, scope, username, max = 8) {
   const key = await hashHex(scope + "|" + ip + "|" + normalizeUsername(username || ""));
   const now = Math.floor(Date.now() / 1000);
   const windowStart = now - 900;
+  await db.prepare("DELETE FROM yu_auth_limits WHERE window_start < ?").bind(now - 86400).run();
   await db.prepare(
     "INSERT INTO yu_auth_limits (limit_key, attempts, window_start) VALUES (?, 1, ?) " +
     "ON CONFLICT(limit_key) DO UPDATE SET " +
