@@ -1,5 +1,6 @@
 export async function onRequestGet(context) {
-  const privateKey = context.env.IMAGEKIT_PRIVATE_KEY;
+  // En pruebas se prioriza la clave independiente; Production conserva su variable original.
+  const privateKey = context.env.IMAGEKIT_PRIVATE_KEY_PREVIEW || context.env.IMAGEKIT_PRIVATE_KEY;
   if (!privateKey) {
     return Response.json({ error: "ImageKit no está configurado" }, { status: 500 });
   }
