@@ -114,17 +114,20 @@
       const item=wallpapers.find(x=>x.id===post.dataset.id);
       post.querySelector(".parati-star").addEventListener("click",()=>toggleStar(item,post));
       post.querySelector(".parati-heart").addEventListener("click",()=>toggleFavorite(item,post));
-      let lastTap=0;
+      let lastTap=0,lastX=0,lastY=0;
       const postImage=post.querySelector(".parati-image");
-      postImage.addEventListener("click",()=>{
-        const now=Date.now();
-        if(lastTap&&now-lastTap<=550){
+      postImage.addEventListener("pointerup",event=>{
+        if(event.pointerType==="mouse"&&event.button!==0)return;
+        const now=Date.now(),x=event.clientX,y=event.clientY;
+        const closeEnough=Math.hypot(x-lastX,y-lastY)<=64;
+        if(lastTap&&now-lastTap<=750&&closeEnough){
           lastTap=0;
           if(stars.has(item.id))animate(post);else toggleStar(item,post);
         }else{
-          lastTap=now;
+          lastTap=now;lastX=x;lastY=y;
         }
       });
+      postImage.addEventListener("pointercancel",()=>{lastTap=0});
       updateButtons(post,item);
     });
     markVisiblePosts();
