@@ -205,8 +205,8 @@
       const fields = dialog.querySelector("[data-question-fields]");
       const recovery = dialog.querySelector("[data-recovery-label]");
       if (result.questions?.length === 2) {
-        fields.innerHTML = '<label>' + escapeHtml(result.questions[0]) + '<input name="securityAnswer1" maxlength="200" autocomplete="off" required></label>' +
-          '<label>' + escapeHtml(result.questions[1]) + '<input name="securityAnswer2" maxlength="200" autocomplete="off" required></label>';
+        fields.innerHTML = '<label>' + escapeHtml(result.questions[0]) + '<input name="securityAnswer1" maxlength="200" autocomplete="off"></label>' +
+          '<label>' + escapeHtml(result.questions[1]) + '<input name="securityAnswer2" maxlength="200" autocomplete="off"></label>';
         recovery.hidden = false;
         form.elements.recoveryCode.required = false;
       } else {
