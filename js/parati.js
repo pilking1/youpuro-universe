@@ -41,7 +41,8 @@
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
-  function animate(post){post.classList.remove("animate-star");void post.offsetWidth;post.classList.add("animate-star");setTimeout(()=>post.classList.remove("animate-star"),1650)}
+  const animationTimers=new WeakMap();
+  function animate(post){post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1650);animationTimers.set(post,timer)}
   function markViewed(id){
     if(!id||historySeen.has(id))return;
     historySeen.add(id);
@@ -119,7 +120,7 @@
         const now=Date.now();
         if(lastTap&&now-lastTap<=550){
           lastTap=0;
-          toggleStar(item,post);
+          if(stars.has(item.id))animate(post);else toggleStar(item,post);
         }else{
           lastTap=now;
         }
