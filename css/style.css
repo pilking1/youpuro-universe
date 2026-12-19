@@ -1570,3 +1570,19 @@ body > footer { flex-shrink:0; }
 @media (prefers-reduced-motion: reduce) {
   .dialog-toast { transition: none; }
 }
+
+
+/* Enlace "Ver más" centrado entre la experiencia 3D y la colección visual. */
+.gallery-hub { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important; }
+.gallery-more-link-middle {
+  align-self:center;
+  justify-self:center;
+  min-width:112px;
+  margin:0;
+  padding:13px 14px;
+  text-align:center;
+}
+@media(max-width:900px) {
+  .gallery-hub { grid-template-columns:minmax(0,1fr)!important; }
+  .gallery-more-link-middle { justify-self:center; margin:0 auto; }
+}
