@@ -11,6 +11,7 @@
   const prefsToggle=document.getElementById("parati-preferences-toggle");
   const prefsPanel=document.getElementById("parati-preferences");
   const PREFS_KEY="yu-preferences";
+  const FEED_LAST_KEY="yu-parati-last-first";
   const FAV_KEY="yu-favorites",STAR_KEY="yu-parati-stars",VISITOR_KEY="yu-parati-visitor";
   const STATS_URL="/api/parati-stats";
   let wallpapers=[],feedItems=[],characters=[],favorites=readSet(FAV_KEY),stars=readSet(STAR_KEY);
@@ -69,7 +70,18 @@
       const chosenIds=new Set(chosen.map(item=>item.id));
       chosen.push(...shuffle(pool.filter(item=>!chosenIds.has(item.id))));
     }
-    return shuffle(chosen);
+    const ordered=shuffle(chosen);
+    // Evita que la primera recomendación sea la misma que se mostró en la visita anterior.
+    // El orden completo sigue mezclándose en cada carga; esta pequeña memoria solo evita repetir la portada.
+    try{
+      const previousFirst=localStorage.getItem(FEED_LAST_KEY);
+      if(ordered.length>1&&ordered[0].id===previousFirst){
+        const nextIndex=ordered.findIndex(item=>item.id!==previousFirst);
+        if(nextIndex>0)ordered.push(...ordered.splice(0,nextIndex));
+      }
+      if(ordered[0])localStorage.setItem(FEED_LAST_KEY,ordered[0].id);
+    }catch{}
+    return ordered;
   }
   function renderPreferences(){
     if(!prefsPanel)return;
