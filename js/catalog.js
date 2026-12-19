@@ -30,8 +30,14 @@ window.FALLBACK_CATALOG = {
     },
     {
       "id": "zeltraunia",
-      "name": "Zeltraunia Eztélion 7",
+      "name": "Zeltraunia",
       "description": "Mundos desconocidos y ciencia ficción.",
+      "accent": "gold"
+    },
+    {
+      "id": "eztelion-7",
+      "name": "Eztélion-7",
+      "description": "Colección de Eztélion-7.",
       "accent": "gold"
     },
     {
