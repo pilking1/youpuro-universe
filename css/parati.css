@@ -93,7 +93,7 @@ button{font:inherit}
 
 
 .parati-preferences-toggle{position:absolute;left:12px;top:50%;transform:translateY(-50%);border:1px solid #8b5cf655;border-radius:999px;background:#160d2a;color:var(--ink);padding:7px 11px;font-size:12px;font-weight:900;cursor:pointer}
-.parati-preferences{position:fixed;z-index:12;top:calc(58px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:520px;margin:auto;padding:15px;border:1px solid #8b5cf677;border-radius:16px;background:#100a20;box-shadow:0 14px 38px #000b}
+.parati-preferences{position:fixed;z-index:12;top:calc(62px + env(safe-area-inset-top,0px));left:12px;right:auto;width:min(310px,calc(100vw - 24px));max-height:min(55dvh,420px);overflow-y:auto;margin:0;padding:13px;border:1px solid #8b5cf6aa;border-radius:15px;background:rgba(16,10,32,.97);box-shadow:0 12px 32px #000c;backdrop-filter:blur(12px);}
 .parati-preferences[hidden]{display:none}
 .parati-preferences-heading{display:grid;gap:4px;margin-bottom:12px}
 .parati-preferences-heading strong{font:700 13px var(--display)}
@@ -241,3 +241,5 @@ button{font:inherit}
   72%{scale:.75;rotate:600deg;opacity:.9}
   100%{scale:0;rotate:900deg;opacity:0}
 }
+
+@media(min-width:760px){.parati-preferences{left:16px;width:320px;max-height:min(60dvh,460px)}}
