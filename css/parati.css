@@ -230,3 +230,14 @@ button{font:inherit}
 @media(prefers-reduced-motion:reduce){
   .parati-stage.go .parati-orbit{animation:none!important}
 }
+
+/* La estrella nace grande, gira sobre su eje y se encoge hasta desaparecer. */
+.parati-stage.go .parati-orbit-star{
+  animation:parati-star-vanish 1.8s ease-in both;
+}
+@keyframes parati-star-vanish{
+  0%{scale:2.6;rotate:0deg;opacity:1}
+  18%{scale:2.2;rotate:180deg;opacity:1}
+  72%{scale:.75;rotate:600deg;opacity:.9}
+  100%{scale:0;rotate:900deg;opacity:0}
+}
