@@ -1,6 +1,6 @@
 import {
   database, json, readJson, checkOrigin, validUsername, validPassword,
-  normalizeUsername, hashPassword, hashRecoveryCode, makeRecoveryCode, hashSecurityAnswer,
+  normalizeUsername, hashPassword, hashRecoveryCode, makeRecoveryCode,
   consumeRateLimit, createSession, publicUser
 } from "../_account.js";
 
@@ -11,15 +11,6 @@ export async function onRequestPost(context) {
   const body = await readJson(context.request);
   if (!body) return json({ error: "Datos no válidos." }, 400);
   const { username, password } = body;
-  const q1 = typeof body.securityQuestion1 === "string" ? body.securityQuestion1.trim() : "";
-  const q2 = typeof body.securityQuestion2 === "string" ? body.securityQuestion2.trim() : "";
-  const a1 = typeof body.securityAnswer1 === "string" ? body.securityAnswer1 : "";
-  const a2 = typeof body.securityAnswer2 === "string" ? body.securityAnswer2 : "";
-  const hasQuestions = !!(q1 || q2 || a1 || a2);
-  if (hasQuestions && (!q1 || !q2 || !a1.trim() || !a2.trim() ||
-      q1.length > 120 || q2.length > 120 || a1.length > 200 || a2.length > 200)) {
-    return json({ error: "Completa las dos preguntas y respuestas, o deja los cuatro campos vacíos." }, 400);
-  }
   if (!validUsername(username)) {
     return json({ error: "El nombre debe tener entre 3 y 20 caracteres: letras, números o guion bajo." }, 400);
   }
@@ -35,11 +26,9 @@ export async function onRequestPost(context) {
     const id = crypto.randomUUID();
     const passwordHash = await hashPassword(password);
     const recoveryHash = await hashRecoveryCode(recoveryCode);
-    const answerHash1 = hasQuestions ? await hashSecurityAnswer(a1) : null;
-    const answerHash2 = hasQuestions ? await hashSecurityAnswer(a2) : null;
     await db.prepare(
-      "INSERT INTO yu_accounts (id, username, password_hash, recovery_hash, created_at, security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(id, normalized, passwordHash, recoveryHash, Math.floor(Date.now() / 1000), hasQuestions ? q1 : null, answerHash1, hasQuestions ? q2 : null, answerHash2).run();
+      "INSERT INTO yu_accounts (id, username, password_hash, recovery_hash, created_at) VALUES (?, ?, ?, ?, ?)"
+    ).bind(id, normalized, passwordHash, recoveryHash, Math.floor(Date.now() / 1000)).run();
     const cookie = await createSession(db, id);
     return json({ user: publicUser({ id, username: normalized }), recoveryCode }, 201, { "Set-Cookie": cookie });
   } catch {
