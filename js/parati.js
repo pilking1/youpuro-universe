@@ -22,7 +22,9 @@
   function readSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
   function writeSet(key,set){
     try{
-      localStorage.setItem(key,JSON.stringify([...set]));
+      const serialized=JSON.stringify([...set]);
+      if(localStorage.getItem(key)===serialized)return;
+      localStorage.setItem(key,serialized);
       if(key===FAV_KEY)window.dispatchEvent(new CustomEvent("yu:favorites-changed",{detail:{ids:[...set]}}));
       if(key===STAR_KEY)window.dispatchEvent(new CustomEvent("yu:stars-changed",{detail:{ids:[...set]}}));
     }catch{}
