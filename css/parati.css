@@ -43,3 +43,6 @@
 @media(min-width:760px){.parati-post{display:grid;place-items:center}.parati-image{object-fit:cover;background:#05030b}.parati-post:before{background:linear-gradient(90deg,#05030a88,transparent 35%,transparent 65%,#05030a88),linear-gradient(0deg,#05030acc,transparent 45%,#05030a88)}.parati-info{left:max(7vw,calc((100vw - 1000px)/2));bottom:54px;max-width:620px}.parati-rail{right:max(5vw,calc((100vw - 1100px)/2));bottom:54px}}\n
 .parati-action .action-count{min-width:22px;color:#f6f1ff;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9;text-shadow:0 1px 8px #000}
 .parati-action:disabled{opacity:.7;cursor:wait}
+
+.parati-views{cursor:default;pointer-events:none;}
+.parati-views .parati-action-icon{font-size:23px;color:#fff;}
