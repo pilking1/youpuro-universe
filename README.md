@@ -120,3 +120,17 @@ Los cambios en la rama conectada se publican mediante el despliegue automático 
 - No publicar tokens, claves privadas ni credenciales en el repositorio.
 - Validar entradas y respuestas de la función de ImageKit.
 - Distribuir únicamente imágenes propias o con permiso de uso.
+
+
+## Contadores compartidos de Para ti
+
+La función `/api/parati-stats` utiliza una base de datos Cloudflare D1 con el binding `PARATI_DB`. Los corazones de Favoritos siguen guardándose en el navegador del usuario; la tabla solo registra el total agregado y un identificador anónimo del navegador, nunca nombres ni datos personales.
+
+Antes de activar esta función en producción:
+
+1. Crear una base de datos D1 desde Cloudflare y ejecutar el SQL de `migrations/0001_parati_reactions.sql`.
+2. En el proyecto Pages, abrir **Settings → Functions → D1 database bindings**.
+3. Añadir el binding con variable **PARATI_DB** y seleccionar la base de datos creada.
+4. Guardar y volver a desplegar el proyecto.
+
+Los identificadores anónimos se generan por navegador/dispositivo. Sin un sistema de cuentas, no es posible reconocer a una misma persona entre distintos dispositivos o navegadores. Si el usuario borra los datos del navegador, podrá generar un identificador nuevo.
