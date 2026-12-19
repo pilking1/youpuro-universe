@@ -170,6 +170,7 @@
         preferences: readPrefs(),
         visitorId: localStorage.getItem("yu-parati-visitor") || ""
       });
+      window.dispatchEvent(new Event("yu:account-data-synced"));
     } catch (error) {
       if (error.message.includes("Inicia sesión")) {
         user = null;
