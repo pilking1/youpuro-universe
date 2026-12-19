@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07040f">
+  <meta name="description" content="Descubre imágenes y personajes de YouPuro Universe en Parati.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/parati.css">
+  <title>Parati · YouPuro Universe</title>
+</head>
+<body class="parati-page">
+  <header class="parati-top">
+    <a class="parati-back" href="/" aria-label="Volver al inicio">‹</a>
+    <div class="parati-tabs" role="tablist" aria-label="Secciones">
+      <button class="parati-tab active" id="feed-tab" role="tab" aria-selected="true">Para ti</button>
+      <button class="parati-tab" id="saved-tab" role="tab" aria-selected="false">Favoritos</button>
+    </div>
+    <span class="parati-brand">✦ <b>PARATI</b></span>
+  </header>
+  <main>
+    <section id="feed" class="parati-feed" aria-label="Publicaciones para ti">
+      <div class="parati-loading">Cargando el universo…</div>
+    </section>
+    <section id="saved-view" class="parati-saved" hidden>
+      <div class="saved-heading"><p class="eyebrow">TU COLECCIÓN PERSONAL</p><h1>Favoritos</h1><p>Las imágenes que guardas se quedan en este dispositivo.</p></div>
+      <div class="saved-grid" id="saved-grid"></div>
+      <p class="saved-empty" id="saved-empty" hidden>Aún no has guardado imágenes. Usa el corazón en Parati para añadirlas aquí.</p>
+    </section>
+  </main>
+  <div class="parati-toast" id="parati-toast" role="status" aria-live="polite"></div>
+  <script src="/js/parati.js" defer></script>
+</body>
+</html>
