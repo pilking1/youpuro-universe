@@ -1,0 +1,89 @@
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store, max-age=0"
+};
+
+function json(data, status=200) {
+  return new Response(JSON.stringify(data), {status, headers:JSON_HEADERS});
+}
+
+function validVisitor(value) {
+  return typeof value==="string" && /^[a-f0-9-]{36}$/i.test(value);
+}
+
+function validImageId(value) {
+  return typeof value==="string" && value.length>0 && value.length<=180 && /^[a-zA-Z0-9_-]+$/.test(value);
+}
+
+async function hashVisitor(value) {
+  const bytes=new TextEncoder().encode(value);
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+
+async function readCounts(db,imageIds,visitorHash) {
+  if(!imageIds.length)return {};
+  const placeholders=imageIds.map(()=>"?").join(",");
+  const statement=db.prepare(
+    "SELECT image_id, reaction, COUNT(*) AS total, " +
+    "SUM(CASE WHEN visitor_hash = ? THEN 1 ELSE 0 END) AS mine " +
+    "FROM parati_reactions WHERE image_id IN ("+placeholders+") GROUP BY image_id, reaction"
+  ).bind(visitorHash,...imageIds);
+  const result=await statement.all();
+  const items={};
+  for(const id of imageIds)items[id]={stars:0,saves:0,starred:false,saved:false};
+  for(const row of result.results||[]){
+    const item=items[row.image_id];
+    if(!item)continue;
+    if(row.reaction==="star"){item.stars=Number(row.total)||0;item.starred=Number(row.mine)>0}
+    if(row.reaction==="save"){item.saves=Number(row.total)||0;item.saved=Number(row.mine)>0}
+  }
+  return items;
+}
+
+export async function onRequestGet(context) {
+  const db=context.env.PARATI_DB;
+  if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
+  const params=new URL(context.request.url).searchParams;
+  const rawIds=params.get("ids")||"";
+  const ids=[...new Set(rawIds.split(",").filter(Boolean))];
+  const visitor=params.get("visitor");
+  if(!ids.length||ids.length>70||ids.some(id=>!validImageId(id))||!validVisitor(visitor)){
+    return json({error:"Solicitud de contadores no válida."},400);
+  }
+  try{
+    const visitorHash=await hashVisitor(visitor);
+    const items=await readCounts(db,ids,visitorHash);
+    return json({items});
+  }catch{
+    return json({error:"No se pudieron consultar los contadores."},500);
+  }
+}
+
+export async function onRequestPost(context) {
+  const db=context.env.PARATI_DB;
+  if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
+  let body;
+  try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
+  const {imageId,reaction,active,visitorId}=body||{};
+  if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"||!validVisitor(visitorId)){
+    return json({error:"Reacción no válida."},400);
+  }
+  try{
+    const visitorHash=await hashVisitor(visitorId);
+    if(active){
+      await db.prepare(
+        "INSERT INTO parati_reactions (image_id, reaction, visitor_hash) VALUES (?, ?, ?) " +
+        "ON CONFLICT(image_id, reaction, visitor_hash) DO NOTHING"
+      ).bind(imageId,reaction,visitorHash).run();
+    }else{
+      await db.prepare(
+        "DELETE FROM parati_reactions WHERE image_id = ? AND reaction = ? AND visitor_hash = ?"
+      ).bind(imageId,reaction,visitorHash).run();
+    }
+    const items=await readCounts(db,[imageId],visitorHash);
+    return json({item:items[imageId]});
+  }catch{
+    return json({error:"No se pudo actualizar la reacción."},500);
+  }
+}
