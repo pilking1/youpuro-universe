@@ -179,3 +179,7 @@
  .parati-info{left:max(5vw,calc((100vw - 900px)/2));bottom:58px}
  .parati-rail{right:max(5vw,calc((100vw - 1000px)/2));bottom:58px}
 }
+
+
+/* DIMENSIA: ocultar el acceso de cuenta de la cabecera; la sincronización sigue activa */
+.parati-top .yu-account-trigger{display:none!important}
