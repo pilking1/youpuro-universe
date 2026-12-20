@@ -170,11 +170,13 @@ import { createViewTracker } from "./views-tracker.js";
     renderTasteGroup(tasteThemes,THEME_OPTIONS,preferences.themes,"themes");
   }
   let activeView="feed";
-  function show(which){
+  const viewOrder=["feed","tastes","saved"];
+  function show(which,motion){
     const saved=which==="saved",tastes=which==="tastes";
+    const previous=activeView;
     activeView=which;
     const target=saved?savedView:(tastes?tastesView:feed);
-    const direction=which==="feed"?"back":"forward";
+    const direction=motion||(viewOrder.indexOf(which)>viewOrder.indexOf(previous)?"forward":"back");
     feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
     [feed,savedView,tastesView].forEach(view=>view.classList.remove("parati-view-enter-forward","parati-view-enter-back"));
     void target.offsetWidth;
@@ -183,31 +185,32 @@ import { createViewTracker } from "./views-tracker.js";
     feedTab.classList.toggle("active",!saved&&!tastes);savedTab.classList.toggle("active",saved);tastesTab.classList.toggle("active",tastes);
     feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
     if(saved)drawSaved();if(tastes)renderTastes();
-    /* No reconstruir el feed al volver: conserva exactamente la posición de desplazamiento. */
+    /* El feed conserva su posición al cambiar de sección. */
   }
-  /* Navegación horizontal única: elimina los manejadores anteriores por vista. */
+  /* Un solo navegador de gestos para las tres vistas de VISOR. */
   let horizontalGestureStart=null;
   const viewsRoot=document.querySelector("main");
   viewsRoot.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse"&&event.button!==0)return;
     if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
-    const rect=event.target.closest("#feed,#saved-view,#tastes-view")?.getBoundingClientRect();
-    if(!rect)return;
-    const x=event.clientX-rect.left,y=event.clientY-rect.top;
-    const inCenter=x>rect.width*.2&&x<rect.width*.8&&y>rect.height*.2&&y<rect.height*.8;
-    horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId,view:activeView}:null;
+    const view=event.target.closest("#feed,#saved-view,#tastes-view");
+    if(!view)return;
+    horizontalGestureStart={x:event.clientX,y:event.clientY,id:event.pointerId,view:activeView,time:performance.now()};
   },{passive:true});
-  viewsRoot.addEventListener("pointerup",event=>{
+  document.addEventListener("pointerup",event=>{
     const start=horizontalGestureStart;horizontalGestureStart=null;
     if(!start||start.id!==event.pointerId||start.view!==activeView)return;
     const dx=event.clientX-start.x,dy=event.clientY-start.y;
-    if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
-    const order=["feed","tastes","saved"];
-    const index=order.indexOf(start.view);
-    const destination=order[(index+(dx<0?1:order.length-1))%order.length];
-    show(destination);
+    const elapsed=Math.max(1,performance.now()-start.time);
+    const distance=Math.abs(dx);
+    const threshold=elapsed<260?42:58;
+    if(distance<threshold||distance<=Math.abs(dy)*1.18)return;
+    const direction=dx<0?"forward":"back";
+    const index=viewOrder.indexOf(start.view);
+    const destination=viewOrder[(index+(dx<0?1:viewOrder.length-1))%viewOrder.length];
+    show(destination,direction);
   },{passive:true});
-  viewsRoot.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
+  document.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
