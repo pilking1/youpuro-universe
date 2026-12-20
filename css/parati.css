@@ -259,3 +259,17 @@ main{
   overflow-y:auto;
   overscroll-behavior:contain;
 }
+
+/* VISOR: el texto viaja con cada panel y permanece nítido al terminar el gesto. */
+.parati-info{
+  opacity:1;
+  visibility:visible;
+  transform:none;
+  transition:none;
+  backface-visibility:hidden;
+}
+.parati-info h2,.parati-info p,.parati-handle{
+  opacity:1;
+  visibility:visible;
+  transform:none;
+}
