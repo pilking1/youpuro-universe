@@ -170,8 +170,10 @@ import { createViewTracker } from "./views-tracker.js";
     renderTasteGroup(tasteCategories,CATEGORY_OPTIONS,preferences.categories,"categories");
     renderTasteGroup(tasteThemes,THEME_OPTIONS,preferences.themes,"themes");
   }
+  let activeView="feed";
   function show(which){
     const saved=which==="saved",tastes=which==="tastes";
+    activeView=which;
     const target=saved?savedView:(tastes?tastesView:feed);
     const direction=which==="feed"?"back":"forward";
     feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
@@ -184,31 +186,29 @@ import { createViewTracker } from "./views-tracker.js";
     if(saved)drawSaved();if(tastes)renderTastes();
     /* No reconstruir el feed al volver: conserva exactamente la posición de desplazamiento. */
   }
+  /* Navegación horizontal única: elimina los manejadores anteriores por vista. */
   let horizontalGestureStart=null;
-  function enableViewSwipe(view,nextView,previousView){
-    view.addEventListener("pointerdown",event=>{
-      if(event.pointerType==="mouse"&&event.button!==0)return;
-      if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
-      const rect=view.getBoundingClientRect();
-      const x=event.clientX-rect.left,y=event.clientY-rect.top;
-      const inCenter=x>rect.width*.2&&x<rect.width*.8&&y>rect.height*.2&&y<rect.height*.8;
-      horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId,nextView,previousView}:null;
-    },{passive:true});
-    view.addEventListener("pointerup",event=>{
-      const start=horizontalGestureStart;horizontalGestureStart=null;
-      if(!start||start.id!==event.pointerId)return;
-      const dx=event.clientX-start.x,dy=event.clientY-start.y;
-      if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
-      /* Deslizar a la izquierda avanza; a la derecha retrocede. */
-      const destination=dx<0?start.nextView:start.previousView;
-      if(destination)show(destination);
-    },{passive:true});
-    view.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
-  }
-  /* Izquierda: VISOR → Favoritos → Gustos → VISOR. Derecha: recorrido inverso. */
-  enableViewSwipe(feed,"saved",null);
-  enableViewSwipe(savedView,"tastes","feed");
-  enableViewSwipe(tastesView,"feed","saved");
+  const viewsRoot=document.querySelector("main");
+  viewsRoot.addEventListener("pointerdown",event=>{
+    if(event.pointerType==="mouse"&&event.button!==0)return;
+    if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
+    const rect=event.target.closest("#feed,#saved-view,#tastes-view")?.getBoundingClientRect();
+    if(!rect)return;
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const inCenter=x>rect.width*.2&&x<rect.width*.8&&y>rect.height*.2&&y<rect.height*.8;
+    horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId,view:activeView}:null;
+  },{passive:true});
+  viewsRoot.addEventListener("pointerup",event=>{
+    const start=horizontalGestureStart;horizontalGestureStart=null;
+    if(!start||start.id!==event.pointerId||start.view!==activeView)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
+    const order=["feed","saved","tastes"];
+    const index=order.indexOf(start.view);
+    const destination=order[(index+(dx<0?1:order.length-1))%order.length];
+    show(destination);
+  },{passive:true});
+  viewsRoot.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
