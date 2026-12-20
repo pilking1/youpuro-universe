@@ -19,8 +19,6 @@ const APP_SHELL = [
   "/js/views-tracker.js",
   "/js/account.js",
   "/css/account.css",
-  "/js/account.js",
-  "/css/account.css",
   "/data/wallpapers.json",
   "/assets/icons/icon.svg"
 ];
