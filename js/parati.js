@@ -1,3 +1,4 @@
+import { createViewTracker } from "./views-tracker.js";
 (() => {
   "use strict";
   const feed=document.getElementById("feed");
@@ -19,9 +20,6 @@
   const visitorId=getVisitorId();
   let toastTimer=0;
   const historySeen=new Set();
-  const viewTimers=new WeakMap();
-  const viewVisible=new WeakSet();
-  let viewObserver=null;
   function readSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
   function writeSet(key,set){
     try{
@@ -41,6 +39,22 @@
       return id;
     }catch{return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
   }
+  const viewTracker=createViewTracker({
+    getVisitorId:()=>visitorId,
+    root:feed,
+    threshold:.65,
+    minVisibleMs:1000,
+    onResult:result=>{
+      const item=wallpapers.find(entry=>entry.id===result.contentId);
+      if(!item)return;
+      const current=stats.get(item.id)||{stars:0,saves:0,views:0};
+      if(typeof result.views==="number")current.views=result.views;
+      else if(result.counted)current.views=(Number(current.views)||0)+1;
+      stats.set(item.id,current);
+      const post=feed.querySelector('.parati-post[data-id="'+CSS.escape(item.id)+'"]');
+      if(post)updateButtons(post,item);
+    }
+  });
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
@@ -75,52 +89,11 @@
     if(viewCount)viewCount.textContent=statsAvailable?formatCount(itemStats.views):"—";
     star.disabled=inFlight.has(item.id+"|star");heart.disabled=inFlight.has(item.id+"|save");
   }
-  async function registerView(item,post){
-    if(!statsAvailable)return;
-    const current=stats.get(item.id)||{stars:0,saves:0,views:0};
-    current.views=(Number(current.views)||0)+1;
-    stats.set(item.id,current);
-    updateButtons(post,item);
-    try{
-      const response=await fetch(STATS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"view",imageId:item.id,visitorId})});
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok||typeof payload.views!=="number")throw new Error(payload.error||"view");
-      current.views=payload.views;
-      stats.set(item.id,current);
-      updateButtons(post,item);
-    }catch{
-      current.views=Math.max(0,(Number(current.views)||1)-1);
-      stats.set(item.id,current);
-      updateButtons(post,item);
-    }
-  }
   function observePostViews(){
-    if(!("IntersectionObserver" in window))return;
-    if(viewObserver)viewObserver.disconnect();
-    viewObserver=new IntersectionObserver(entries=>{
-      for(const entry of entries){
-        const post=entry.target;
-        if(entry.isIntersecting&&entry.intersectionRatio>=.65){
-          if(viewVisible.has(post))continue;
-          viewVisible.add(post);
-          const timer=setTimeout(()=>{
-            viewTimers.delete(post);
-            const rect=post.getBoundingClientRect();
-            const visibleHeight=Math.max(0,Math.min(rect.bottom,window.innerHeight)-Math.max(rect.top,0));
-            if(visibleHeight/Math.max(1,rect.height)>=.65){
-              const item=wallpapers.find(x=>x.id===post.dataset.id);
-              if(item)registerView(item,post);
-            }
-          },1000);
-          viewTimers.set(post,timer);
-        }else{
-          viewVisible.delete(post);
-          const timer=viewTimers.get(post);
-          if(timer){clearTimeout(timer);viewTimers.delete(post)}
-        }
-      }
-    },{root:feed,threshold:[0,.65,1]});
-    feed.querySelectorAll(".parati-post").forEach(post=>viewObserver.observe(post));
+    feed.querySelectorAll(".parati-post").forEach(post=>{
+      const item=wallpapers.find(entry=>entry.id===post.dataset.id);
+      if(item)viewTracker.observe(post,{contentType:"image",contentId:item.id});
+    });
   }
   async function sendReaction(imageId,reaction,active){
     const response=await fetch(STATS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageId,reaction,active,visitorId})});
