@@ -232,3 +232,15 @@
   .parati-view-enter-forward,.parati-view-enter-back{animation:none!important}
   .parati-tab{transition:none}
 }
+
+
+/* VISOR: navegación superior centrada */
+.parati-tabs{justify-content:center!important}
+.parati-top{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:420px){
+  .parati-tabs{gap:clamp(8px,2.8vw,13px)!important}
+  .parati-tab{padding-inline:5px!important;font-size:11px}
+}
+/* Gesto horizontal desde el centro: abre Gustos; el vertical sigue desplazando publicaciones */
+.parati-feed{touch-action:pan-y pinch-zoom}
+.parati-image{touch-action:pan-y pinch-zoom}
