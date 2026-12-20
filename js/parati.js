@@ -15,7 +15,6 @@ import { createViewTracker } from "./views-tracker.js";
   const savedTab=document.getElementById("saved-tab");
   const toastNode=document.getElementById("parati-toast");
   const globalStarsNode=document.getElementById("global-stars-count");
-  const rocketNode=document.getElementById("parati-rocket");
   const tastesTab=document.getElementById("tastes-tab");
   let globalStars=0;
   const FAV_KEY="yu-favorites";
@@ -80,7 +79,7 @@ import { createViewTracker } from "./views-tracker.js";
     return handles[id]||"@"+String(id||"YouPuro").replace(/[^a-z0-9]/gi,"");
   }
   const animationTimers=new WeakMap();
-  function animate(post){if(rocketNode){rocketNode.classList.remove("rocket-launch");void rocketNode.offsetWidth;rocketNode.classList.add("rocket-launch");}post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1950);animationTimers.set(post,timer)}
+  function animate(post){post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1950);animationTimers.set(post,timer)}
   function markViewed(id){
     if(!id||historySeen.has(id))return;
     historySeen.add(id);
