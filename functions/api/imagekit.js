@@ -1,13 +1,13 @@
+import { resolveImageKitKey, imagekitUnavailableResponse } from "../_lib/imagekit-key.js";
+
 export async function onRequestGet(context) {
-  const privateKey = context.env.IMAGEKIT_PRIVATE_KEY;
-  if (!privateKey) {
-    return Response.json({ error: "ImageKit no está configurado" }, { status: 500 });
-  }
+  const k = resolveImageKitKey(context.env);
+  if (!k.ok) return imagekitUnavailableResponse(k);
 
   // Todas las imágenes de la colección están actualmente en esta carpeta.
   // Puede cambiarse desde Cloudflare sin modificar el código.
   const folderPath = context.env.IMAGEKIT_FOLDER_PATH || "/YouPuro Universe";
-  const credentials = btoa(`${privateKey}:`);
+  const credentials = btoa(`${k.key}:`);
   const files = [];
   const pageSize = 1000;
   const maxPages = 5;
