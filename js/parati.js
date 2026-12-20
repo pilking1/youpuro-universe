@@ -218,7 +218,9 @@ import { createViewTracker } from "./views-tracker.js";
       if(commit)show(state.destination);
       else{clearDragStyles();state.next.hidden=true;}
     };
-    state.next.addEventListener("transitionend",complete,{once:true});
+    state.next.addEventListener("transitionend",event=>{
+      if(event.target===state.next&&event.propertyName==="transform")complete();
+    },{once:true});
     setTimeout(complete,320);
   }
   viewsRoot.addEventListener("pointerdown",event=>{
