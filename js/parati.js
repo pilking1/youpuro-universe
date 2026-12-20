@@ -185,27 +185,29 @@ import { createViewTracker } from "./views-tracker.js";
     /* No reconstruir el feed al volver: conserva exactamente la posición de desplazamiento. */
   }
   let horizontalGestureStart=null;
-  function enableViewSwipe(view,nextView){
+  function enableViewSwipe(view,nextView,previousView){
     view.addEventListener("pointerdown",event=>{
       if(event.pointerType==="mouse"&&event.button!==0)return;
       if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
       const rect=view.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
       const inCenter=x>rect.width*.2&&x<rect.width*.8&&y>rect.height*.2&&y<rect.height*.8;
-      horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId,nextView}:null;
+      horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId,nextView,previousView}:null;
     },{passive:true});
     view.addEventListener("pointerup",event=>{
       const start=horizontalGestureStart;horizontalGestureStart=null;
       if(!start||start.id!==event.pointerId)return;
       const dx=event.clientX-start.x,dy=event.clientY-start.y;
-      if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.35)show(start.nextView);
+      if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
+      /* Deslizar a la izquierda avanza; a la derecha retrocede. */
+      show(dx<0?start.nextView:start.previousView);
     },{passive:true});
     view.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
   }
-  /* Navegación por etapas: VISOR → Favoritos → Gustos → VISOR. */
-  enableViewSwipe(feed,"saved");
-  enableViewSwipe(savedView,"tastes");
-  enableViewSwipe(tastesView,"feed");
+  /* Izquierda: VISOR → Favoritos → Gustos → VISOR. Derecha: recorrido inverso. */
+  enableViewSwipe(feed,"saved","tastes");
+  enableViewSwipe(savedView,"tastes","feed");
+  enableViewSwipe(tastesView,"feed","saved");
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
