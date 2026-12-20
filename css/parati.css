@@ -67,3 +67,20 @@
 .parati-action.saved .parati-action-icon{color:#ff304f;text-shadow:0 0 12px #ff304f}
 .parati-tab#saved-tab span{color:#ff304f;font-size:16px}
 @media(max-width:380px){.parati-top{padding-inline:8px;gap:5px}.parati-tabs{gap:9px}.parati-global-stars{min-width:58px}.parati-rocket{font-size:23px}}
+
+/* VISOR — panel de personalización */
+.parati-tastes{position:fixed;inset:0;overflow-y:auto;padding:calc(88px + env(safe-area-inset-top,0px)) 18px calc(34px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 90% 30% at 50% 0,#28134c,transparent 72%),var(--bg);scrollbar-width:thin}
+.parati-tastes[hidden]{display:none}
+.tastes-heading,.tastes-section,.tastes-footer{max-width:760px;margin-left:auto;margin-right:auto}
+.tastes-heading{margin-bottom:28px}
+.tastes-heading h1{font-size:30px;line-height:1.1;margin:0}
+.tastes-heading>p:last-child,.tastes-section>p{color:var(--muted);font-size:13px;line-height:1.55}
+.tastes-section{padding:20px 0;border-top:1px solid #ffffff16}
+.tastes-section h2{font-size:17px;margin:0}
+.tastes-section>p{margin:5px 0 14px}
+.taste-chips{display:flex;flex-wrap:wrap;gap:9px}
+.taste-chip{border:1px solid #ffffff24;border-radius:999px;background:#ffffff08;color:#e9e1f6;padding:10px 14px;font-size:12px;font-weight:750;cursor:pointer;min-height:40px}
+.taste-chip.selected{border-color:#a77aff;background:#713bd633;color:#fff;box-shadow:inset 0 0 0 1px #a77aff55}
+.tastes-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;color:var(--muted);font-size:11px}
+#tastes-reset{border:1px solid #ffffff30;border-radius:9px;background:transparent;color:#fff;padding:9px 12px;font-weight:700}
+@media(min-width:760px){.parati-tastes{padding-left:7vw;padding-right:7vw}.tastes-heading h1{font-size:36px}}
