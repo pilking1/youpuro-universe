@@ -1,4 +1,6 @@
 import { getSession, accountActorHash, hashHex, checkOrigin } from "./_account.js";
+import { handleViewAction } from "../_lib/parati-views-handler.js";
+import { getViewCounts } from "../_lib/views.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -45,11 +47,19 @@ async function readCounts(db,imageIds,visitorHash) {
     if(row.reaction==="star"){item.stars=Number(row.total)||0;item.starred=Number(row.mine)>0}
     if(row.reaction==="save"){item.saves=Number(row.total)||0;item.saved=Number(row.mine)>0}
   }
-  const viewRows=await db.prepare(
-    "SELECT image_id, COUNT(*) AS total FROM parati_views WHERE image_id IN ("+placeholders+") GROUP BY image_id"
-  ).bind(...imageIds).all();
-  for(const row of viewRows.results||[]){
-    if(items[row.image_id])items[row.image_id].views=Number(row.total)||0;
+
+  // Fase 1: el contador agregado es la fuente principal. Si la migración aún no existe,
+  // se conserva temporalmente la lectura antigua para que el endpoint siga siendo compatible.
+  try {
+    const views=await getViewCounts(db,"image",imageIds);
+    for(const id of imageIds)items[id].views=Number(views.get(id))||0;
+  } catch {
+    const viewRows=await db.prepare(
+      "SELECT image_id, COUNT(*) AS total FROM parati_views WHERE image_id IN ("+placeholders+") GROUP BY image_id"
+    ).bind(...imageIds).all();
+    for(const row of viewRows.results||[]){
+      if(items[row.image_id])items[row.image_id].views=Number(row.total)||0;
+    }
   }
   return items;
 }
@@ -79,18 +89,27 @@ export async function onRequestPost(context) {
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
   const {imageId,reaction,active,visitorId,action}=body||{};
+
   if(action==="view"){
-    if(!validImageId(imageId))return json({error:"Publicación no válida."},400);
     try{
-      const visitorHash=await resolveActor(context,visitorId);
-      if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
-      await db.prepare("INSERT INTO parati_views (image_id, visitor_hash) VALUES (?, ?)").bind(imageId,visitorHash).run();
-      const row=await db.prepare("SELECT COUNT(*) AS total FROM parati_views WHERE image_id = ?").bind(imageId).first();
-      return json({views:Number(row?.total)||0});
+      const user=await getSession(context);
+      const actorHash=user?await accountActorHash(user.id):null;
+      const result=await handleViewAction({db,body,actorHash,allowLegacyEventId:true});
+      if(result.status!==200){
+        const messages={
+          invalid_visitor:"Identificador de visitante no válido.",
+          invalid_content_id:"Publicación no válida.",
+          invalid_content_type:"Tipo de contenido no válido.",
+          invalid_event_id:"Identificador de visita no válido."
+        };
+        return json({error:messages[result.body.error]||"No se pudo registrar la visualización."},result.status);
+      }
+      return json({views:Number(result.body.views)||0,counted:!!result.body.counted,eventId:result.body.eventId});
     }catch{
-      return json({error:"No se pudo registrar la visualización."},500);
+      return json({error:"No se pudo registrar la visualización."},503);
     }
   }
+
   if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"){
     return json({error:"Reacción no válida."},400);
   }
