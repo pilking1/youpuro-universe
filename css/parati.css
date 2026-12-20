@@ -63,8 +63,8 @@
 .parati-character{color:#fff;display:flex;align-items:center;gap:6px}
 .parati-character:after{content:none}
 .parati-handle{display:inline-flex;align-items:center;gap:5px}
-.verified-badge{display:inline-grid;place-items:center;width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:#2589ff;color:#fff;font-size:10px;font-weight:1000;line-height:1;text-shadow:none;box-shadow:0 0 8px #2589ff55}
-.parati-character.video-verified~.parati-handle .verified-badge{background:#873cff;box-shadow:0 0 8px #873cff55}
+.verified-badge{display:inline-grid;place-items:center;width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:#e53945;color:#fff;font-size:10px;font-weight:1000;line-height:1;text-shadow:none;box-shadow:0 0 8px #e5394555}
+
 .parati-heart .parati-action-icon{color:#fff}
 .parati-action.saved .parati-action-icon{color:#ff304f;text-shadow:0 0 12px #ff304f}
 .parati-tab#saved-tab span{color:#ff304f;font-size:16px}
@@ -90,7 +90,7 @@
 
 /* VISOR — identidad fija de cada personaje */
 .parati-author{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px}
-.parati-author .parati-character{margin:0}
+
 .parati-handle{color:#eee8ff;font-size:12px;font-weight:750;letter-spacing:.01em;text-transform:none;text-shadow:0 1px 8px #000,0 0 10px #6f35b8}
 
 /* Cohete CSS dentro de un círculo: órbita confinada al indicador */
