@@ -6,7 +6,7 @@
 // Nunca definir IMAGEKIT_KEY_VAR en Production. Este modulo no contiene ni registra ningun valor secreto.
 
 const DEFAULT_VAR = 'IMAGEKIT_PRIVATE_KEY';
-const ALLOWED_VAR = /^IMAGEKIT_PRIVATE_KEY(_[0-9]+)?$/; // lista cerrada: no se puede leer otra variable cualquiera
+const ALLOWED_VAR = /^IMAGEKIT_PRIVATE_KEY(?:_[A-Za-z0-9]+)*$/; // admite sufijos de texto y numeros, sin permitir nombres ajenos
 
 // Devuelve { ok:true, varName, key } o { ok:false, varName, error }.
 // - IMAGEKIT_KEY_VAR ausente o vacia/solo espacios  -> se trata como NO configurada: usa IMAGEKIT_PRIVATE_KEY.
