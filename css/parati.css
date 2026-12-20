@@ -226,3 +226,22 @@
 /* Gesto horizontal: navegación entre VISOR, Favoritos y Gustos. */
 .parati-feed{touch-action:pan-y pinch-zoom}
 .parati-image{touch-action:pan-y pinch-zoom}
+
+/* VISOR: gestos disponibles en toda la superficie de las tres vistas. */
+#feed,.parati-saved,.parati-tastes{
+  touch-action:pan-y pinch-zoom;
+  overscroll-behavior-x:contain;
+}
+.parati-view-enter-forward{animation:visor-swipe-in-forward .34s cubic-bezier(.18,.72,.22,1) both}
+.parati-view-enter-back{animation:visor-swipe-in-back .34s cubic-bezier(.18,.72,.22,1) both}
+@keyframes visor-swipe-in-forward{
+  from{opacity:.72;transform:translate3d(7%,0,0);filter:blur(2px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@keyframes visor-swipe-in-back{
+  from{opacity:.72;transform:translate3d(-7%,0,0);filter:blur(2px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .parati-view-enter-forward,.parati-view-enter-back{animation:none!important}
+}
