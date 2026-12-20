@@ -172,10 +172,17 @@ import { createViewTracker } from "./views-tracker.js";
   }
   function show(which){
     const saved=which==="saved",tastes=which==="tastes";
+    const target=saved?savedView:(tastes?tastesView:feed);
+    const direction=which==="feed"?"back":"forward";
     feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
+    [feed,savedView,tastesView].forEach(view=>view.classList.remove("parati-view-enter-forward","parati-view-enter-back"));
+    void target.offsetWidth;
+    target.classList.add(direction==="back"?"parati-view-enter-back":"parati-view-enter-forward");
+    target.addEventListener("animationend",()=>target.classList.remove("parati-view-enter-forward","parati-view-enter-back"),{once:true});
     feedTab.classList.toggle("active",!saved&&!tastes);savedTab.classList.toggle("active",saved);tastesTab.classList.toggle("active",tastes);
     feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
-    if(saved)drawSaved();if(tastes)renderTastes();if(which==="feed"&&catalogData)render(catalogData);
+    if(saved)drawSaved();if(tastes)renderTastes();
+    /* No reconstruir el feed al volver: conserva exactamente la posición de desplazamiento. */
   }
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
