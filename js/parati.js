@@ -200,12 +200,13 @@ import { createViewTracker } from "./views-tracker.js";
       const dx=event.clientX-start.x,dy=event.clientY-start.y;
       if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
       /* Deslizar a la izquierda avanza; a la derecha retrocede. */
-      show(dx<0?start.nextView:start.previousView);
+      const destination=dx<0?start.nextView:start.previousView;
+      if(destination)show(destination);
     },{passive:true});
     view.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
   }
   /* Izquierda: VISOR → Favoritos → Gustos → VISOR. Derecha: recorrido inverso. */
-  enableViewSwipe(feed,"saved","tastes");
+  enableViewSwipe(feed,"saved",null);
   enableViewSwipe(savedView,"tastes","feed");
   enableViewSwipe(tastesView,"feed","saved");
   function preferenceScore(item){
