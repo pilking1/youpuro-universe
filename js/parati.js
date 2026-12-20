@@ -190,11 +190,13 @@ import { createViewTracker } from "./views-tracker.js";
   }
   function finishCarouselMove(direction,commit){
     const children=[...viewsRoot.children];
-    const current=children[1];
     const target=direction==="next"?children[2]:children[0];
     const destination=target===feed?"feed":target===savedView?"saved":"tastes";
-    viewsRoot.style.transition="transform "+(commit?"270ms":"190ms")+" cubic-bezier(.22,.72,.18,1)";
-    viewsRoot.style.transform=commit?(direction==="next"?"translate3d(-200vw,0,0)":"translate3d(0,0,0)"):"translate3d(-100vw,0,0)";
+    const width=viewsRoot.clientWidth||window.innerWidth;
+    const center=-width;
+    const destinationX=commit?(direction==="next"?-width*2:0):center;
+    viewsRoot.style.transition="transform "+(commit?"280ms":"200ms")+" cubic-bezier(.22,.72,.18,1)";
+    viewsRoot.style.transform="translate3d("+destinationX+"px,0,0)";
     let completed=false;
     const complete=()=>{
       if(completed)return;completed=true;
@@ -205,13 +207,16 @@ import { createViewTracker } from "./views-tracker.js";
         updateTabs();
       }
       viewsRoot.style.transition="none";
-      viewsRoot.style.transform="translate3d(-100vw,0,0)";
+      viewsRoot.style.transform="translate3d("+(-width)+"px,0,0)";
       void viewsRoot.offsetWidth;
     };
-    viewsRoot.addEventListener("transitionend",event=>{
-      if(event.target===viewsRoot&&event.propertyName==="transform")complete();
-    },{once:true});
-    setTimeout(complete,320);
+    const onEnd=event=>{
+      if(event.target!==viewsRoot||event.propertyName!=="transform")return;
+      viewsRoot.removeEventListener("transitionend",onEnd);
+      complete();
+    };
+    viewsRoot.addEventListener("transitionend",onEnd);
+    setTimeout(()=>{viewsRoot.removeEventListener("transitionend",onEnd);complete()},360);
   }
   function show(which){
     if(which===activeView)return;
@@ -241,7 +246,7 @@ import { createViewTracker } from "./views-tracker.js";
       viewsRoot.style.transition="none";
     }
     state.dx=dx;
-    viewsRoot.style.transform="translate3d("+(-window.innerWidth+dx)+"px,0,0)";
+    viewsRoot.style.transform="translate3d("+(-(viewsRoot.clientWidth||window.innerWidth)+dx)+"px,0,0)";
   },{passive:true});
   document.addEventListener("pointerup",event=>{
     const state=horizontalGesture;
@@ -252,7 +257,7 @@ import { createViewTracker } from "./views-tracker.js";
     const elapsed=Math.max(1,performance.now()-state.time);
     const distance=Math.abs(dx);
     const velocity=distance/elapsed;
-    const threshold=Math.max(58,window.innerWidth*.16);
+    const threshold=Math.max(58,(viewsRoot.clientWidth||window.innerWidth)*.16);
     const commit=distance>=threshold||velocity>.55;
     if(Math.abs(dx)<=Math.abs(dy)*1.15){finishCarouselMove("next",false);return}
     finishCarouselMove(dx<0?"next":"previous",commit);
@@ -291,6 +296,7 @@ import { createViewTracker } from "./views-tracker.js";
       const postImage=post.querySelector(".parati-image");
       postImage.addEventListener("pointerup",event=>{
         if(event.pointerType==="mouse"&&event.button!==0)return;
+        if(horizontalGesture&&horizontalGesture.id===event.pointerId&&horizontalGesture.dragging){lastTap=0;return}
         const now=Date.now(),x=event.clientX,y=event.clientY;
         const closeEnough=Math.hypot(x-lastX,y-lastY)<=64;
         if(lastTap&&now-lastTap<=750&&closeEnough){
