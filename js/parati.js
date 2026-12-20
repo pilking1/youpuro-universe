@@ -211,7 +211,10 @@ import { createViewTracker } from "./views-tracker.js";
     state.next.style.transition="transform "+duration+" cubic-bezier(.22,.72,.18,1)";
     state.current.style.transform=commit?"translate3d("+(-sign*width)+"px,0,0)":"translate3d(0,0,0)";
     state.next.style.transform=commit?"translate3d(0,0,0)":"translate3d("+(sign*width)+"px,0,0)";
+    let completed=false;
     const complete=()=>{
+      if(completed)return;
+      completed=true;
       if(commit)show(state.destination);
       else{clearDragStyles();state.next.hidden=true;}
     };
