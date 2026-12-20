@@ -99,6 +99,6 @@
   43%{transform:translateX(118vw) rotate(45deg) scale(.72);opacity:0}
   50%{transform:translateX(-112vw) rotate(-135deg) scale(.72);opacity:0}
   57%{transform:translateX(-108vw) rotate(-135deg) scale(.82);opacity:1}
-  100%{transform:translateX(0) rotate(-180deg) scale(1);opacity:1}
+  100%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.parati-rocket.rocket-launch{animation:none}}
