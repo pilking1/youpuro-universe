@@ -12,21 +12,25 @@
 </head>
 <body class="parati-page">
   <header class="parati-top">
-    <a class="parati-back" href="/" aria-label="Volver al inicio">‹</a>
-    <div class="parati-tabs" role="tablist" aria-label="Secciones">
-      <button class="parati-tab active" id="feed-tab" role="tab" aria-selected="true">Para ti</button>
-      <button class="parati-tab" id="saved-tab" role="tab" aria-selected="false">Favoritos</button>
+    <nav class="parati-tabs" role="tablist" aria-label="Secciones">
+      <button class="parati-tab" id="tastes-tab" type="button" role="tab" aria-selected="false">Gustos</button>
+      <button class="parati-tab" id="saved-tab" type="button" role="tab" aria-selected="false"><span aria-hidden="true">♥</span> Favoritos</button>
+      <button class="parati-tab active" id="feed-tab" type="button" role="tab" aria-selected="true">DIMENSIA</button>
+    </nav>
+    <div class="parati-global-stars" aria-label="Estrellas globales de YouPuro Universe">
+      <span class="parati-global-count" id="global-stars-count">—</span>
+      <span class="parati-rocket" id="parati-rocket" aria-hidden="true">🚀</span>
+      <span class="parati-global-sparkles" aria-hidden="true">✦ ✧</span>
     </div>
-    <span class="parati-brand">✦ <b>PARATI</b></span>
   </header>
   <main>
-    <section id="feed" class="parati-feed" aria-label="Publicaciones para ti">
+    <section id="feed" class="parati-feed" aria-label="Publicaciones de DIMENSIA">
       <div class="parati-loading">Cargando el universo…</div>
     </section>
     <section id="saved-view" class="parati-saved" hidden>
-      <div class="saved-heading"><p class="eyebrow">TU COLECCIÓN PERSONAL</p><h1>Favoritos</h1><p>Las imágenes que guardas se quedan en este dispositivo.</p></div>
+      <div class="saved-heading"><p class="eyebrow">TU COLECCIÓN PERSONAL</p><h1>Favoritos</h1><p>El contenido que guardas se queda en tus Favoritos.</p></div>
       <div class="saved-grid" id="saved-grid"></div>
-      <p class="saved-empty" id="saved-empty" hidden>Aún no has guardado imágenes. Usa el corazón en Parati para añadirlas aquí.</p>
+      <p class="saved-empty" id="saved-empty" hidden>Aún no has guardado imágenes. Usa el corazón de una publicación para añadirla aquí.</p>
     </section>
   </main>
   <div class="parati-toast" id="parati-toast" role="status" aria-live="polite"></div>
