@@ -184,6 +184,22 @@ import { createViewTracker } from "./views-tracker.js";
     if(saved)drawSaved();if(tastes)renderTastes();
     /* No reconstruir el feed al volver: conserva exactamente la posición de desplazamiento. */
   }
+  let horizontalGestureStart=null;
+  feed.addEventListener("pointerdown",event=>{
+    if(event.pointerType==="mouse"&&event.button!==0)return;
+    if(event.target.closest("button,a,[role='button']"))return;
+    const rect=feed.getBoundingClientRect();
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const inCenter=x>rect.width*.2&&x<rect.width*.8&&y>rect.height*.2&&y<rect.height*.8;
+    horizontalGestureStart=inCenter?{x:event.clientX,y:event.clientY,id:event.pointerId}:null;
+  },{passive:true});
+  feed.addEventListener("pointerup",event=>{
+    const start=horizontalGestureStart;horizontalGestureStart=null;
+    if(!start||start.id!==event.pointerId)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.35)show("tastes");
+  },{passive:true});
+  feed.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
