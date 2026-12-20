@@ -183,3 +183,52 @@
 
 /* DIMENSIA: ocultar el acceso de cuenta de la cabecera; la sincronización sigue activa */
 .parati-top .yu-account-trigger{display:none!important}
+
+
+/* VISOR: pestañas transparentes y cambio de vistas fluido */
+.parati-tab{
+  position:relative;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding-left:7px;
+  padding-right:7px;
+  transition:color .24s ease,opacity .24s ease;
+}
+.parati-tab.active{
+  color:#fff;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.parati-tab.active::after{
+  content:"";
+  position:absolute;
+  left:7px;
+  right:7px;
+  bottom:-7px;
+  height:2px;
+  border-radius:2px;
+  background:var(--violet);
+  transform-origin:center;
+  animation:visor-tab-underline .28s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes visor-tab-underline{
+  from{transform:scaleX(.25);opacity:.35}
+  to{transform:scaleX(1);opacity:1}
+}
+.parati-view-enter-forward{animation:visor-view-from-right .32s cubic-bezier(.22,.7,.2,1) both}
+.parati-view-enter-back{animation:visor-view-from-left .32s cubic-bezier(.22,.7,.2,1) both}
+@keyframes visor-view-from-right{
+  from{opacity:.35;transform:translate3d(34px,0,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes visor-view-from-left{
+  from{opacity:.35;transform:translate3d(-34px,0,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .parati-view-enter-forward,.parati-view-enter-back{animation:none!important}
+  .parati-tab{transition:none}
+}
