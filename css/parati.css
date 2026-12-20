@@ -108,3 +108,74 @@
 .parati-rocket.rocket-launch .parati-rocket-ship{animation:visor-rocket-spin 1.8s linear both}
 @keyframes visor-rocket-spin{from{transform:translateX(-50%) rotate(42deg)}to{transform:translateX(-50%) rotate(402deg)}}
 @media(prefers-reduced-motion:reduce){.parati-rocket.rocket-launch .parati-rocket-orbit,.parati-rocket.rocket-launch .parati-rocket-ship{animation:none}}
+
+
+/* DIMENSIA — cabecera y composición visual de referencia */
+.parati-top{
+  height:72px;
+  grid-template-columns:minmax(0,1fr) auto;
+  padding:0 16px;
+  gap:12px;
+  background:linear-gradient(180deg,rgba(8,5,18,.96),rgba(8,5,18,.78));
+  border-bottom:1px solid rgba(177,137,255,.18);
+  backdrop-filter:blur(14px);
+}
+.parati-tabs{justify-content:flex-start;gap:clamp(8px,2.4vw,20px)}
+.parati-tab{
+  height:38px;
+  padding:0 13px;
+  border:1px solid transparent;
+  border-radius:999px;
+  color:#c7bddb;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.01em;
+}
+.parati-tab.active{
+  color:#fff;
+  border:1px solid rgba(173,123,255,.55);
+  background:linear-gradient(135deg,rgba(119,65,210,.34),rgba(57,28,105,.3));
+  box-shadow:0 0 18px rgba(132,76,220,.14);
+}
+.parati-global-stars{gap:5px;min-width:58px;color:#fff}
+.parati-global-symbol{color:#c7a0ff;font-size:21px;text-shadow:0 0 12px #9d5cff}
+.parati-global-count{font-size:12px}
+.parati-info{left:18px;right:82px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.parati-author{margin-bottom:9px}
+.parati-handle{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(8,5,18,.58);
+  backdrop-filter:blur(10px);
+  color:#fff;font-size:13px;font-weight:850;
+  text-shadow:none;
+}
+.verified-badge{
+  width:16px;height:16px;flex-basis:16px;
+  background:#e53945;color:#fff;
+  box-shadow:0 0 10px rgba(229,57,69,.42);
+}
+.parati-info h2{font-size:clamp(19px,4.8vw,27px);letter-spacing:-.025em}
+.parati-info p{max-width:42ch;font-size:12px;color:#f0eafa}
+.parati-rail{gap:19px;right:13px}
+.parati-action-icon{
+  width:44px;height:44px;
+  background:rgba(13,8,25,.48);
+  border:1px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(9px);
+}
+.parati-action.starred .parati-action-icon{background:rgba(123,75,190,.48)}
+.parati-action.saved .parati-action-icon{background:rgba(145,24,65,.42)}
+@media(max-width:380px){
+ .parati-top{height:66px;padding-inline:8px;gap:4px}
+ .parati-tabs{gap:5px}
+ .parati-tab{padding:0 9px;font-size:11px}
+ .parati-global-stars{min-width:45px}
+ .parati-global-symbol{font-size:18px}
+}
+@media(min-width:760px){
+ .parati-post{max-width:100%;margin:0 auto}
+ .parati-info{left:max(5vw,calc((100vw - 900px)/2));bottom:58px}
+ .parati-rail{right:max(5vw,calc((100vw - 1000px)/2));bottom:58px}
+}
