@@ -171,46 +171,90 @@ import { createViewTracker } from "./views-tracker.js";
   }
   let activeView="feed";
   const viewOrder=["feed","tastes","saved"];
-  function show(which,motion){
+  function show(which){
     const saved=which==="saved",tastes=which==="tastes";
-    const previous=activeView;
     activeView=which;
-    const target=saved?savedView:(tastes?tastesView:feed);
-    const direction=motion||(viewOrder.indexOf(which)>viewOrder.indexOf(previous)?"forward":"back");
-    feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
-    [feed,savedView,tastesView].forEach(view=>view.classList.remove("parati-view-enter-forward","parati-view-enter-back"));
-    void target.offsetWidth;
-    target.classList.add(direction==="back"?"parati-view-enter-back":"parati-view-enter-forward");
-    target.addEventListener("animationend",()=>target.classList.remove("parati-view-enter-forward","parati-view-enter-back"),{once:true});
+    [feed,savedView,tastesView].forEach(view=>{
+      view.hidden=view!==(saved?savedView:(tastes?tastesView:feed));
+      view.classList.remove("parati-view-enter-forward","parati-view-enter-back");
+      view.style.removeProperty("position");view.style.removeProperty("inset");
+      view.style.removeProperty("width");view.style.removeProperty("height");
+      view.style.removeProperty("z-index");view.style.removeProperty("transform");
+      view.style.removeProperty("transition");view.style.removeProperty("pointer-events");
+      view.style.removeProperty("will-change");
+    });
     feedTab.classList.toggle("active",!saved&&!tastes);savedTab.classList.toggle("active",saved);tastesTab.classList.toggle("active",tastes);
     feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
     if(saved)drawSaved();if(tastes)renderTastes();
-    /* El feed conserva su posición al cambiar de sección. */
   }
-  /* Un solo navegador de gestos para las tres vistas de VISOR. */
-  let horizontalGestureStart=null;
+  /* Carrusel continuo: las dos vistas se mueven con el dedo durante el gesto. */
   const viewsRoot=document.querySelector("main");
+  let horizontalGesture=null;
+  const viewElement=name=>name==="feed"?feed:(name==="saved"?savedView:tastesView);
+  function prepareDragView(view,z){
+    view.hidden=false;
+    Object.assign(view.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",zIndex:String(z),transition:"none",willChange:"transform",pointerEvents:"none"});
+  }
+  function clearDragStyles(){
+    [feed,savedView,tastesView].forEach(view=>{
+      ["position","inset","width","height","z-index","transform","transition","pointer-events","will-change"].forEach(prop=>view.style.removeProperty(prop));
+    });
+  }
+  function finishGesture(commit){
+    const state=horizontalGesture;if(!state)return;
+    horizontalGesture=null;
+    if(!state.dragging)return;
+    const width=window.innerWidth;
+    const sign=state.dx<0?-1:1;
+    const duration=commit?"260ms":"190ms";
+    state.current.style.transition="transform "+duration+" cubic-bezier(.22,.72,.18,1)";
+    state.next.style.transition="transform "+duration+" cubic-bezier(.22,.72,.18,1)";
+    state.current.style.transform=commit?"translate3d("+(-sign*width)+"px,0,0)":"translate3d(0,0,0)";
+    state.next.style.transform=commit?"translate3d(0,0,0)":"translate3d("+(sign*width)+"px,0,0)";
+    const complete=()=>{
+      if(commit)show(state.destination);
+      else{clearDragStyles();state.next.hidden=true;}
+    };
+    state.next.addEventListener("transitionend",complete,{once:true});
+    setTimeout(complete,320);
+  }
   viewsRoot.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse"&&event.button!==0)return;
     if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
     const view=event.target.closest("#feed,#saved-view,#tastes-view");
     if(!view)return;
-    horizontalGestureStart={x:event.clientX,y:event.clientY,id:event.pointerId,view:activeView,time:performance.now()};
+    horizontalGesture={x:event.clientX,y:event.clientY,dx:0,id:event.pointerId,view:activeView,time:performance.now(),dragging:false};
+  },{passive:true});
+  document.addEventListener("pointermove",event=>{
+    const state=horizontalGesture;
+    if(!state||state.id!==event.pointerId||state.view!==activeView)return;
+    const dx=event.clientX-state.x,dy=event.clientY-state.y;
+    if(!state.dragging){
+      if(Math.abs(dx)<7||Math.abs(dx)<=Math.abs(dy)*1.2)return;
+      state.dragging=true;
+      const index=viewOrder.indexOf(state.view);
+      const nextIndex=(index+(dx<0?1:viewOrder.length-1))%viewOrder.length;
+      state.destination=viewOrder[nextIndex];
+      state.current=viewElement(state.view);state.next=viewElement(state.destination);
+      prepareDragView(state.current,3);prepareDragView(state.next,2);
+    }
+    state.dx=dx;
+    const width=window.innerWidth;
+    const bounded=Math.max(-width,Math.min(width,dx));
+    const nextOffset=bounded+(dx<0?width:-width);
+    state.current.style.transform="translate3d("+bounded+"px,0,0)";
+    state.next.style.transform="translate3d("+nextOffset+"px,0,0)";
   },{passive:true});
   document.addEventListener("pointerup",event=>{
-    const start=horizontalGestureStart;horizontalGestureStart=null;
-    if(!start||start.id!==event.pointerId||start.view!==activeView)return;
-    const dx=event.clientX-start.x,dy=event.clientY-start.y;
-    const elapsed=Math.max(1,performance.now()-start.time);
-    const distance=Math.abs(dx);
-    const threshold=elapsed<260?42:58;
-    if(distance<threshold||distance<=Math.abs(dy)*1.18)return;
-    const direction=dx<0?"forward":"back";
-    const index=viewOrder.indexOf(start.view);
-    const destination=viewOrder[(index+(dx<0?1:viewOrder.length-1))%viewOrder.length];
-    show(destination,direction);
+    const state=horizontalGesture;
+    if(!state||state.id!==event.pointerId)return;
+    const dx=event.clientX-state.x,dy=event.clientY-state.y;
+    const elapsed=Math.max(1,performance.now()-state.time);
+    const threshold=Math.max(68,window.innerWidth*.18);
+    const commit=state.dragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.2;
+    finishGesture(commit);
   },{passive:true});
-  document.addEventListener("pointercancel",()=>{horizontalGestureStart=null},{passive:true});
+  document.addEventListener("pointercancel",()=>finishGesture(false),{passive:true});
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
