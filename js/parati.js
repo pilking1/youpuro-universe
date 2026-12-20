@@ -171,7 +171,7 @@ import { createViewTracker } from "./views-tracker.js";
     feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
     feedTab.classList.toggle("active",!saved&&!tastes);savedTab.classList.toggle("active",saved);tastesTab.classList.toggle("active",tastes);
     feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
-    if(saved)drawSaved();if(tastes)renderTastes();
+    if(saved)drawSaved();if(tastes)renderTastes();if(which==="feed"&&catalogData)render(catalogData);
   }
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
@@ -222,8 +222,7 @@ import { createViewTracker } from "./views-tracker.js";
     savedGrid.innerHTML=items.map(item=>'<button class="saved-card" type="button" data-id="'+safe(item.id)+'"><img src="'+safe(item.image)+'" alt="" loading="lazy"><span>'+safe(item.title)+'</span></button>').join("");
     savedEmpty.hidden=items.length>0;
     savedGrid.querySelectorAll(".saved-card").forEach(card=>card.addEventListener("click",()=>{
-      const target=feed.querySelector('[data-id="'+CSS.escape(card.dataset.id)+'"]');
-      show("feed");if(target)target.scrollIntoView({behavior:"smooth"});
+      show("feed");const target=feed.querySelector('[data-id="'+CSS.escape(card.dataset.id)+'"]');if(target)target.scrollIntoView({behavior:"smooth"});
     }));
   }
   async function requestStats(ids){
@@ -279,7 +278,8 @@ import { createViewTracker } from "./views-tracker.js";
   setInterval(refreshStats,8000);
   window.addEventListener("yu:account-data-loaded",()=>{
     favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);preferences=readPreferences();renderTastes();
-    feed.querySelectorAll(".parati-post").forEach(post=>{
+    if(catalogData)render(catalogData);
+    else feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       if(item)updateButtons(post,item);
     });
