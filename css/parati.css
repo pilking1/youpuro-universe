@@ -84,3 +84,21 @@
 .tastes-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;color:var(--muted);font-size:11px}
 #tastes-reset{border:1px solid #ffffff30;border-radius:9px;background:transparent;color:#fff;padding:9px 12px;font-weight:700}
 @media(min-width:760px){.parati-tastes{padding-left:7vw;padding-right:7vw}.tastes-heading h1{font-size:36px}}
+
+
+/* VISOR — identidad fija de cada personaje */
+.parati-author{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px}
+.parati-author .parati-character{margin:0}
+.parati-handle{color:#eee8ff;font-size:12px;font-weight:750;letter-spacing:.01em;text-transform:none;text-shadow:0 1px 8px #000,0 0 10px #6f35b8}
+
+/* Cohete: sale por un borde y regresa desde el opuesto */
+.parati-rocket.rocket-launch{animation:visor-rocket-cross-universe 2.2s ease-in-out both;will-change:transform,opacity}
+@keyframes visor-rocket-cross-universe{
+  0%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}
+  36%{transform:translateX(112vw) rotate(38deg) scale(.82);opacity:1}
+  43%{transform:translateX(118vw) rotate(45deg) scale(.72);opacity:0}
+  50%{transform:translateX(-112vw) rotate(-135deg) scale(.72);opacity:0}
+  57%{transform:translateX(-108vw) rotate(-135deg) scale(.82);opacity:1}
+  100%{transform:translateX(0) rotate(-180deg) scale(1);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.parati-rocket.rocket-launch{animation:none}}
