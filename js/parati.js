@@ -187,8 +187,9 @@
     feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
     if(saved)drawSaved();if(tastes)renderTastes();
   }
-  /* Carrusel continuo: las dos vistas se mueven con el dedo durante el gesto. */
+  /* Navegación horizontal continua entre Gustos, Favoritos y VISOR. */
   const viewsRoot=document.querySelector("main");
+  const tabsByView={feed:feedTab,tastes:tastesTab,saved:savedTab};
   let horizontalGesture=null;
   const viewElement=name=>name==="feed"?feed:(name==="saved"?savedView:tastesView);
   function prepareDragView(view,z){
@@ -200,17 +201,26 @@
       ["position","inset","width","height","z-index","transform","transition","pointer-events","will-change"].forEach(prop=>view.style.removeProperty(prop));
     });
   }
+  function setActiveTab(which){
+    Object.entries(tabsByView).forEach(([name,tab])=>{
+      const active=name===which;
+      tab.classList.toggle("active",active);
+      tab.setAttribute("aria-selected",String(active));
+    });
+  }
   function finishGesture(commit){
-    const state=horizontalGesture;if(!state)return;
+    const state=horizontalGesture;
+    if(!state)return;
     horizontalGesture=null;
     if(!state.dragging)return;
     const width=window.innerWidth;
-    const sign=state.dx<0?-1:1;
-    const duration=commit?"260ms":"190ms";
-    state.current.style.transition="transform "+duration+" cubic-bezier(.22,.72,.18,1)";
-    state.next.style.transition="transform "+duration+" cubic-bezier(.22,.72,.18,1)";
-    state.current.style.transform=commit?"translate3d("+(-sign*width)+"px,0,0)":"translate3d(0,0,0)";
-    state.next.style.transform=commit?"translate3d(0,0,0)":"translate3d("+(sign*width)+"px,0,0)";
+    const direction=state.dx<0?-1:1;
+    const duration=commit?230:180;
+    if(commit)setActiveTab(state.destination);
+    state.current.style.transition="transform "+duration+"ms cubic-bezier(.22,.72,.18,1)";
+    state.next.style.transition="transform "+duration+"ms cubic-bezier(.22,.72,.18,1)";
+    state.current.style.transform=commit?"translate3d("+(-direction*width)+"px,0,0)":"translate3d(0,0,0)";
+    state.next.style.transform=commit?"translate3d(0,0,0)":"translate3d("+(direction*width)+"px,0,0)";
     let completed=false;
     const complete=()=>{
       if(completed)return;
@@ -221,27 +231,30 @@
     state.next.addEventListener("transitionend",event=>{
       if(event.target===state.next&&event.propertyName==="transform")complete();
     },{once:true});
-    setTimeout(complete,320);
+    window.setTimeout(complete,duration+70);
   }
   viewsRoot.addEventListener("pointerdown",event=>{
-    if(event.pointerType==="mouse"&&event.button!==0)return;
+    if(!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0))return;
     if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
     const view=event.target.closest("#feed,#saved-view,#tastes-view");
     if(!view)return;
-    horizontalGesture={x:event.clientX,y:event.clientY,dx:0,id:event.pointerId,view:activeView,time:performance.now(),dragging:false};
+    horizontalGesture={x:event.clientX,y:event.clientY,lastX:event.clientX,lastTime:performance.now(),dx:0,id:event.pointerId,view:activeView,dragging:false};
   },{passive:true});
   document.addEventListener("pointermove",event=>{
     const state=horizontalGesture;
     if(!state||state.id!==event.pointerId||state.view!==activeView)return;
     const dx=event.clientX-state.x,dy=event.clientY-state.y;
     if(!state.dragging){
-      if(Math.abs(dx)<7||Math.abs(dx)<=Math.abs(dy)*1.2)return;
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.15){horizontalGesture=null;return;}
+      if(Math.abs(dx)<9||Math.abs(dx)<=Math.abs(dy)*1.2)return;
       state.dragging=true;
       const index=viewOrder.indexOf(state.view);
       const nextIndex=(index+(dx<0?1:viewOrder.length-1))%viewOrder.length;
       state.destination=viewOrder[nextIndex];
-      state.current=viewElement(state.view);state.next=viewElement(state.destination);
-      prepareDragView(state.current,3);prepareDragView(state.next,2);
+      state.current=viewElement(state.view);
+      state.next=viewElement(state.destination);
+      prepareDragView(state.current,3);
+      prepareDragView(state.next,2);
     }
     state.dx=dx;
     const width=window.innerWidth;
@@ -249,16 +262,24 @@
     const nextOffset=bounded+(dx<0?width:-width);
     state.current.style.transform="translate3d("+bounded+"px,0,0)";
     state.next.style.transform="translate3d("+nextOffset+"px,0,0)";
+    state.velocity=(event.clientX-state.lastX)/Math.max(1,performance.now()-state.lastTime);
+    state.lastX=event.clientX;
+    state.lastTime=performance.now();
   },{passive:true});
   document.addEventListener("pointerup",event=>{
     const state=horizontalGesture;
     if(!state||state.id!==event.pointerId)return;
     const dx=event.clientX-state.x,dy=event.clientY-state.y;
-    const threshold=Math.max(68,window.innerWidth*.18);
-    const commit=state.dragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.2;
+    const distance=Math.abs(dx);
+    const threshold=Math.max(58,Math.min(112,window.innerWidth*.16));
+    const fastEnough=distance>34&&Math.abs(state.velocity||0)>.48;
+    const commit=state.dragging&&(distance>=threshold||fastEnough)&&distance>Math.abs(dy)*1.2;
     finishGesture(commit);
   },{passive:true});
-  document.addEventListener("pointercancel",()=>finishGesture(false),{passive:true});
+  document.addEventListener("pointercancel",()=>{
+    if(horizontalGesture?.dragging)finishGesture(false);
+    else horizontalGesture=null;
+  },{passive:true});
   function preferenceScore(item){
     const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
     const characterMatch=preferences.characters.includes(item.character)?5:0;
