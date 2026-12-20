@@ -61,8 +61,10 @@
 @keyframes visor-rocket-flight{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}35%{transform:translate(28px,-48px) rotate(32deg) scale(.72);opacity:.15}65%{transform:translate(-18px,-20px) rotate(-18deg) scale(.82);opacity:.45}100%{transform:translate(0,0) rotate(0) scale(1);opacity:1}}
 .parati-post.animate-star .parati-orbit{filter:hue-rotate(235deg) saturate(1.4)}
 .parati-character{color:#fff;display:flex;align-items:center;gap:6px}
-.parati-character:after{content:"✓";display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#ed3348;color:#fff;font-size:10px;font-weight:1000;letter-spacing:0;text-shadow:none}
-.parati-character.video-verified:after{background:#873cff}
+.parati-character:after{content:none}
+.parati-handle{display:inline-flex;align-items:center;gap:5px}
+.verified-badge{display:inline-grid;place-items:center;width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:#2589ff;color:#fff;font-size:10px;font-weight:1000;line-height:1;text-shadow:none;box-shadow:0 0 8px #2589ff55}
+.parati-character.video-verified~.parati-handle .verified-badge{background:#873cff;box-shadow:0 0 8px #873cff55}
 .parati-heart .parati-action-icon{color:#fff}
 .parati-action.saved .parati-action-icon{color:#ff304f;text-shadow:0 0 12px #ff304f}
 .parati-tab#saved-tab span{color:#ff304f;font-size:16px}
@@ -91,14 +93,17 @@
 .parati-author .parati-character{margin:0}
 .parati-handle{color:#eee8ff;font-size:12px;font-weight:750;letter-spacing:.01em;text-transform:none;text-shadow:0 1px 8px #000,0 0 10px #6f35b8}
 
-/* Cohete: sale por un borde y regresa desde el opuesto */
-.parati-rocket.rocket-launch{animation:visor-rocket-cross-universe 2.2s ease-in-out both;will-change:transform,opacity}
-@keyframes visor-rocket-cross-universe{
-  0%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}
-  36%{transform:translateX(112vw) rotate(38deg) scale(.82);opacity:1}
-  43%{transform:translateX(118vw) rotate(45deg) scale(.72);opacity:0}
-  50%{transform:translateX(-112vw) rotate(-135deg) scale(.72);opacity:0}
-  57%{transform:translateX(-108vw) rotate(-135deg) scale(.82);opacity:1}
-  100%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}
-}
-@media(prefers-reduced-motion:reduce){.parati-rocket.rocket-launch{animation:none}}
+/* Cohete CSS dentro de un círculo: órbita confinada al indicador */
+.parati-rocket{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #9b70efaa;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,#261344 0%,#10091f 72%);box-shadow:inset 0 0 10px #8b5cf633,0 0 10px #8b5cf644;filter:none}
+.parati-rocket-orbit{position:absolute;inset:4px;border:1px dashed #b78cff66;border-radius:50%;}
+.parati-rocket.rocket-launch .parati-rocket-orbit{animation:visor-rocket-orbit 1.8s linear both}
+.parati-rocket-ship{position:absolute;left:50%;top:1px;width:11px;height:19px;transform:translateX(-50%) rotate(42deg);border-radius:65% 65% 42% 42%;background:linear-gradient(90deg,#c6cbd8 0%,#fff 48%,#aeb8ca 100%);border:1px solid #fff;box-shadow:0 0 5px #c7aaff88}
+.parati-rocket-ship:before,.parati-rocket-ship:after{content:"";position:absolute;bottom:1px;width:5px;height:8px;background:#8b5cf6;border-radius:2px 2px 1px 1px}
+.parati-rocket-ship:before{left:-4px;transform:rotate(-22deg)}
+.parati-rocket-ship:after{right:-4px;transform:rotate(22deg)}
+.rocket-window{position:absolute;top:4px;left:3px;width:4px;height:4px;border-radius:50%;background:#54dfff;border:1px solid #fff;box-shadow:0 0 4px #54dfff}
+.rocket-flame{position:absolute;left:3px;bottom:-6px;width:4px;height:7px;border-radius:50% 50% 65% 65%;background:linear-gradient(#fff5a8,#ff9c37 65%,transparent);filter:drop-shadow(0 0 3px #ff9c37)}
+@keyframes visor-rocket-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.parati-rocket.rocket-launch .parati-rocket-ship{animation:visor-rocket-spin 1.8s linear both}
+@keyframes visor-rocket-spin{from{transform:translateX(-50%) rotate(42deg)}to{transform:translateX(-50%) rotate(402deg)}}
+@media(prefers-reduced-motion:reduce){.parati-rocket.rocket-launch .parati-rocket-orbit,.parati-rocket.rocket-launch .parati-rocket-ship{animation:none}}
