@@ -76,7 +76,13 @@ export async function onRequestGet(context) {
   try{
     const visitorHash=await resolveActor(context,visitor);
     if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
-    return json({items:await readCounts(db,ids,visitorHash)});
+    const items=await readCounts(db,ids,visitorHash);
+    let globalStars;
+    if(params.get("global")==="1"){
+      const total=await db.prepare("SELECT COUNT(*) AS total FROM parati_reactions WHERE reaction = ?").bind("star").first();
+      globalStars=Number(total?.total)||0;
+    }
+    return json(globalStars===undefined?{items}:{items,globalStars});
   }catch{
     return json({error:"No se pudieron consultar los contadores."},500);
   }
