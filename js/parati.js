@@ -230,6 +230,7 @@ import { createViewTracker } from "./views-tracker.js";
   updateTabs();
   let horizontalGesture=null;
   viewsRoot.addEventListener("pointerdown",event=>{
+    if(event.pointerType==="touch")return;
     if(event.pointerType==="mouse"&&event.button!==0)return;
     if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
     const panel=event.target.closest("#feed,#saved-view,#tastes-view");
@@ -237,6 +238,7 @@ import { createViewTracker } from "./views-tracker.js";
     horizontalGesture={x:event.clientX,y:event.clientY,id:event.pointerId,time:performance.now(),dragging:false};
   },{passive:true});
   document.addEventListener("pointermove",event=>{
+    if(event.pointerType==="touch")return;
     const state=horizontalGesture;
     if(!state||state.id!==event.pointerId)return;
     const dx=event.clientX-state.x,dy=event.clientY-state.y;
@@ -249,6 +251,7 @@ import { createViewTracker } from "./views-tracker.js";
     viewsRoot.style.transform="translate3d("+(-(viewsRoot.clientWidth||window.innerWidth)+dx)+"px,0,0)";
   },{passive:true});
   document.addEventListener("pointerup",event=>{
+    if(event.pointerType==="touch")return;
     const state=horizontalGesture;
     if(!state||state.id!==event.pointerId)return;
     horizontalGesture=null;
@@ -265,6 +268,49 @@ import { createViewTracker } from "./views-tracker.js";
   document.addEventListener("pointercancel",()=>{
     if(!horizontalGesture)return;
     const state=horizontalGesture;horizontalGesture=null;
+    if(state.dragging)finishCarouselMove("next",false);
+  },{passive:true});
+  /* Respaldo táctil nativo para móviles: el carrusel sigue el dedo en touchmove. */
+  let touchGesture=null;
+  viewsRoot.addEventListener("touchstart",event=>{
+    if(event.touches.length!==1)return;
+    if(event.target.closest("button,a,[role='button'],input,textarea,select"))return;
+    const panel=event.target.closest("#feed,#saved-view,#tastes-view");
+    if(!panel)return;
+    const touch=event.touches[0];
+    touchGesture={x:touch.clientX,y:touch.clientY,time:performance.now(),dragging:false};
+  },{passive:true});
+  document.addEventListener("touchmove",event=>{
+    const state=touchGesture;
+    if(!state||event.touches.length!==1)return;
+    const touch=event.touches[0];
+    const dx=touch.clientX-state.x,dy=touch.clientY-state.y;
+    if(!state.dragging){
+      if(Math.abs(dx)<6||Math.abs(dx)<=Math.abs(dy)*1.15)return;
+      state.dragging=true;
+      viewsRoot.style.transition="none";
+    }
+    event.preventDefault();
+    viewsRoot.style.transform="translate3d("+(-(viewsRoot.clientWidth||window.innerWidth)+dx)+"px,0,0)";
+  },{passive:false});
+  document.addEventListener("touchend",event=>{
+    const state=touchGesture;
+    if(!state)return;
+    const touch=event.changedTouches[0];
+    touchGesture=null;
+    if(!state.dragging||!touch)return;
+    const dx=touch.clientX-state.x,dy=touch.clientY-state.y;
+    const elapsed=Math.max(1,performance.now()-state.time);
+    const distance=Math.abs(dx);
+    const velocity=distance/elapsed;
+    const threshold=Math.max(58,(viewsRoot.clientWidth||window.innerWidth)*.16);
+    const commit=distance>=threshold||velocity>.55;
+    if(Math.abs(dx)<=Math.abs(dy)*1.15){finishCarouselMove("next",false);return}
+    finishCarouselMove(dx<0?"next":"previous",commit);
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{
+    if(!touchGesture)return;
+    const state=touchGesture;touchGesture=null;
     if(state.dragging)finishCarouselMove("next",false);
   },{passive:true});
   function preferenceScore(item){
