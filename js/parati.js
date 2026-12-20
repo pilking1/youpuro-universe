@@ -3,6 +3,12 @@ import { createViewTracker } from "./views-tracker.js";
   "use strict";
   const feed=document.getElementById("feed");
   const savedView=document.getElementById("saved-view");
+  const tastesView=document.getElementById("tastes-view");
+  const tasteCharacters=document.getElementById("taste-characters");
+  const tasteCategories=document.getElementById("taste-categories");
+  const tasteThemes=document.getElementById("taste-themes");
+  const tastesStatus=document.getElementById("tastes-status");
+  const tastesReset=document.getElementById("tastes-reset");
   const savedGrid=document.getElementById("saved-grid");
   const savedEmpty=document.getElementById("saved-empty");
   const feedTab=document.getElementById("feed-tab");
@@ -15,8 +21,13 @@ import { createViewTracker } from "./views-tracker.js";
   const FAV_KEY="yu-favorites";
   const STAR_KEY="yu-parati-stars";
   const VISITOR_KEY="yu-parati-visitor";
+  const PREFS_KEY="yu-preferences";
+  const CATEGORY_OPTIONS=["Música","Humor","Gaming","Ciencia ficción","Multiverso","Moda","Noticias","Aventuras","Investigación"];
+  const THEME_OPTIONS=["Portales y dimensiones","Cultura pop","Universos futuristas","Entretenimiento","Misterios y anomalías","Estilo y moda","Videojuegos","Historias y personajes"];
   const STATS_URL="/api/parati-stats";
   let wallpapers=[];
+  let catalogData=null;
+  let preferences=readPreferences();
   let favorites=readSet(FAV_KEY);
   let stars=readSet(STAR_KEY);
   let stats=new Map(),statsAvailable=false;
@@ -59,6 +70,8 @@ import { createViewTracker } from "./views-tracker.js";
       if(post)updateButtons(post,item);
     }
   });
+  function readPreferences(){try{const value=JSON.parse(localStorage.getItem(PREFS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?{characters:Array.isArray(value.characters)?value.characters:[],categories:Array.isArray(value.categories)?value.categories:[],themes:Array.isArray(value.themes)?value.themes:[]}: {characters:[],categories:[],themes:[]}}catch{return {characters:[],categories:[],themes:[]}}}
+  function savePreferences(){preferences={characters:[...new Set(preferences.characters)],categories:[...new Set(preferences.categories)],themes:[...new Set(preferences.themes)]};try{localStorage.setItem(PREFS_KEY,JSON.stringify(preferences))}catch{};window.dispatchEvent(new CustomEvent("yu:account-preferences-changed",{detail:preferences}));if(tastesStatus)tastesStatus.textContent="Preferencias guardadas en este dispositivo.";}
   function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
@@ -137,8 +150,48 @@ import { createViewTracker } from "./views-tracker.js";
     const src=safe(item.image);
     return '<article class="parati-post" data-id="'+safe(item.id)+'"><div class="parati-image-fallback"></div><img class="parati-image" src="'+src+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-orbit" aria-hidden="true"><span class="parati-comet-trail"></span><span class="parati-star-art"></span></div><div class="parati-info"><div class="parati-character '+verificationClass+'">'+character+'</div><h2>'+title+'</h2><p>'+safe((item.tags||[]).slice(0,3).join(" · "))+'</p></div><div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon">✦</span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button><button class="parati-action parati-heart" type="button" aria-label="Añadir a Favoritos"><span class="parati-action-icon">♥</span><span class="action-label">Favoritos</span><span class="action-count" data-count="saves">—</span></button><div class="parati-action parati-views" aria-label="Visualizaciones"><span class="parati-action-icon">◉</span><span class="action-label">Vistas</span><span class="action-count" data-views>—</span></div></div></article>';
   }
+  function renderTasteGroup(container,items,selected,group){
+    if(!container)return;
+    container.innerHTML=items.map(item=>{const value=typeof item==="string"?item:item.id;const label=typeof item==="string"?item:item.name;return '<button type="button" class="taste-chip'+(selected.includes(value)?" selected":"")+'" data-group="'+group+'" data-value="'+safe(value)+'" aria-pressed="'+selected.includes(value)+'">'+safe(label)+'</button>'}).join("");
+    container.querySelectorAll(".taste-chip").forEach(button=>button.addEventListener("click",()=>{
+      const key=button.dataset.group,value=button.dataset.value,set=new Set(preferences[key]||[]);
+      if(set.has(value))set.delete(value);else set.add(value);
+      preferences={...preferences,[key]:[...set]};button.classList.toggle("selected",set.has(value));button.setAttribute("aria-pressed",String(set.has(value)));
+      savePreferences();
+    }));
+  }
+  function renderTastes(){
+    if(!catalogData)return;
+    renderTasteGroup(tasteCharacters,catalogData.characters||[],preferences.characters,"characters");
+    renderTasteGroup(tasteCategories,CATEGORY_OPTIONS,preferences.categories,"categories");
+    renderTasteGroup(tasteThemes,THEME_OPTIONS,preferences.themes,"themes");
+  }
+  function show(which){
+    const saved=which==="saved",tastes=which==="tastes";
+    feed.hidden=saved||tastes;savedView.hidden=!saved;tastesView.hidden=!tastes;
+    feedTab.classList.toggle("active",!saved&&!tastes);savedTab.classList.toggle("active",saved);tastesTab.classList.toggle("active",tastes);
+    feedTab.setAttribute("aria-selected",String(!saved&&!tastes));savedTab.setAttribute("aria-selected",String(saved));tastesTab.setAttribute("aria-selected",String(tastes));
+    if(saved)drawSaved();if(tastes)renderTastes();
+  }
+  function preferenceScore(item){
+    const tags=(item.tags||[]).concat(item.keywords||[]).map(value=>String(value).toLocaleLowerCase("es"));
+    const characterMatch=preferences.characters.includes(item.character)?5:0;
+    const categoryTerms={"Música":["música","musica","dj"],"Humor":["humor","sátira","satira"],"Gaming":["gaming","videojuego","gamer","battle"],"Ciencia ficción":["ciencia ficción","ciencia ficcion","futurista"],"Multiverso":["multiverso","dimensiones","dimensional","portal"],"Moda":["moda","estilo","ropa"],"Noticias":["noticias","reportero","investigación","investigacion"],"Aventuras":["aventuras","historia"]};
+    const themeTerms={"Portales y dimensiones":["portal","dimensión","dimension","multiverso"],"Cultura pop":["pop","música","musica","entretenimiento"],"Universos futuristas":["futurista","ciencia ficción","ciencia ficcion","espacial"],"Entretenimiento":["humor","entretenimiento","show"],"Misterios y anomalías":["anomalía","anomalia","misterio","investigación"],"Estilo y moda":["moda","estilo"],"Videojuegos":["gaming","videojuego","gamer","battle"],"Historias y personajes":["historia","personaje","aventura"]};
+    let score=characterMatch;
+    preferences.categories.forEach(key=>{if((categoryTerms[key]||[]).some(term=>tags.some(tag=>tag.includes(term))))score+=3});
+    preferences.themes.forEach(key=>{if((themeTerms[key]||[]).some(term=>tags.some(tag=>tag.includes(term))))score+=2});
+    return score;
+  }
+  function personalizeFeed(items){
+    if(!preferences.characters.length&&!preferences.categories.length&&!preferences.themes.length)return items;
+    return items.map((item,index)=>({item,index,score:preferenceScore(item),shuffle:Math.random()})).sort((a,b)=>b.score-a.score||a.shuffle-b.shuffle).map(entry=>entry.item);
+  }
   function render(data){
-    wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&/^https:\/\//.test(item.image));
+    catalogData=data;
+    preferences=readPreferences();
+    wallpapers=personalizeFeed(data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&/^https:\/\//.test(item.image)));
+    renderTastes();
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';return}
     feed.innerHTML=wallpapers.map(item=>postMarkup(item,data)).join("");
     feed.querySelectorAll(".parati-post").forEach(post=>{
@@ -172,13 +225,6 @@ import { createViewTracker } from "./views-tracker.js";
       const target=feed.querySelector('[data-id="'+CSS.escape(card.dataset.id)+'"]');
       show("feed");if(target)target.scrollIntoView({behavior:"smooth"});
     }));
-  }
-  function show(which){
-    const saved=which==="saved";
-    feed.hidden=saved;savedView.hidden=!saved;
-    feedTab.classList.toggle("active",!saved);savedTab.classList.toggle("active",saved);
-    feedTab.setAttribute("aria-selected",String(!saved));savedTab.setAttribute("aria-selected",String(saved));
-    if(saved)drawSaved();
   }
   async function requestStats(ids){
     const result=new Map();
@@ -232,7 +278,7 @@ import { createViewTracker } from "./views-tracker.js";
   }
   setInterval(refreshStats,8000);
   window.addEventListener("yu:account-data-loaded",()=>{
-    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);
+    favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);preferences=readPreferences();renderTastes();
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       if(item)updateButtons(post,item);
@@ -244,7 +290,8 @@ import { createViewTracker } from "./views-tracker.js";
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){markVisiblePosts();refreshStats()}});
   feedTab.addEventListener("click",()=>show("feed"));
   savedTab.addEventListener("click",()=>show("saved"));
-  if(tastesTab)tastesTab.addEventListener("click",()=>notice("Gustos: la personalización de recomendaciones se activará en el siguiente paso."));
+  if(tastesTab)tastesTab.addEventListener("click",()=>show("tastes"));
+  if(tastesReset)tastesReset.addEventListener("click",()=>{preferences={characters:[],categories:[],themes:[]};savePreferences();renderTastes();notice("Tus gustos se restablecieron.");});
   fetch("/data/wallpapers.json",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}).then(async data=>{render(data);await loadStats()}).catch(()=>{
     feed.innerHTML='<div class="parati-loading">No pudimos cargar el catálogo. Vuelve a intentarlo.</div>';
   });
