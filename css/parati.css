@@ -96,6 +96,7 @@
 /* Cohete CSS dentro de un círculo: órbita confinada al indicador */
 .parati-rocket{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #9b70efaa;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,#261344 0%,#10091f 72%);box-shadow:inset 0 0 10px #8b5cf633,0 0 10px #8b5cf644;filter:none}
 .parati-rocket-orbit{position:absolute;inset:4px;border:1px dashed #b78cff66;border-radius:50%;}
+.parati-rocket.rocket-launch{animation:none!important;transform:none!important}
 .parati-rocket.rocket-launch .parati-rocket-orbit{animation:visor-rocket-orbit 1.8s linear both}
 .parati-rocket-ship{position:absolute;left:50%;top:1px;width:11px;height:19px;transform:translateX(-50%) rotate(42deg);border-radius:65% 65% 42% 42%;background:linear-gradient(90deg,#c6cbd8 0%,#fff 48%,#aeb8ca 100%);border:1px solid #fff;box-shadow:0 0 5px #c7aaff88}
 .parati-rocket-ship:before,.parati-rocket-ship:after{content:"";position:absolute;bottom:1px;width:5px;height:8px;background:#8b5cf6;border-radius:2px 2px 1px 1px}
