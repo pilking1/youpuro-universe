@@ -202,7 +202,7 @@ import { createViewTracker } from "./views-tracker.js";
     if(!start||start.id!==event.pointerId||start.view!==activeView)return;
     const dx=event.clientX-start.x,dy=event.clientY-start.y;
     if(Math.abs(dx)<65||Math.abs(dx)<=Math.abs(dy)*1.35)return;
-    const order=["feed","saved","tastes"];
+    const order=["feed","tastes","saved"];
     const index=order.indexOf(start.view);
     const destination=order[(index+(dx<0?1:order.length-1))%order.length];
     show(destination);
