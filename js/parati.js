@@ -169,8 +169,6 @@ import { createViewTracker } from "./views-tracker.js";
     renderTasteGroup(tasteCategories,CATEGORY_OPTIONS,preferences.categories,"categories");
     renderTasteGroup(tasteThemes,THEME_OPTIONS,preferences.themes,"themes");
   }
-  let activeView="feed";
-  const viewOrder=["feed","tastes","saved"];
   const viewsRoot=document.querySelector("main");
   let activeView="feed";
   const viewOrder=["feed","tastes","saved"];
