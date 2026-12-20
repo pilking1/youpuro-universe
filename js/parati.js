@@ -8,6 +8,10 @@ import { createViewTracker } from "./views-tracker.js";
   const feedTab=document.getElementById("feed-tab");
   const savedTab=document.getElementById("saved-tab");
   const toastNode=document.getElementById("parati-toast");
+  const globalStarsNode=document.getElementById("global-stars-count");
+  const rocketNode=document.getElementById("parati-rocket");
+  const tastesTab=document.getElementById("tastes-tab");
+  let globalStars=0;
   const FAV_KEY="yu-favorites";
   const STAR_KEY="yu-parati-stars";
   const VISITOR_KEY="yu-parati-visitor";
@@ -59,7 +63,7 @@ import { createViewTracker } from "./views-tracker.js";
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2400)}
   function characterName(id,data){return data.characters.find(x=>x.id===id)?.name||id||"YouPuro Universe"}
   const animationTimers=new WeakMap();
-  function animate(post){post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1950);animationTimers.set(post,timer)}
+  function animate(post){if(rocketNode){rocketNode.classList.remove("rocket-launch");void rocketNode.offsetWidth;rocketNode.classList.add("rocket-launch");}post.classList.remove("animate-star");const oldTimer=animationTimers.get(post);if(oldTimer)clearTimeout(oldTimer);void post.offsetWidth;post.classList.add("animate-star");const timer=setTimeout(()=>{post.classList.remove("animate-star");animationTimers.delete(post)},1950);animationTimers.set(post,timer)}
   function markViewed(id){
     if(!id||historySeen.has(id))return;
     historySeen.add(id);
@@ -78,11 +82,12 @@ import { createViewTracker } from "./views-tracker.js";
     historyTimer=setTimeout(markVisiblePosts,300);
   },{passive:true});
   function formatCount(value){return new Intl.NumberFormat("es-DO").format(Number(value)||0)}
+  function updateGlobalStars(value){if(typeof value==="number"&&Number.isFinite(value)){globalStars=value;if(globalStarsNode)globalStarsNode.textContent=formatCount(globalStars)}}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
     const itemStats=stats.get(item.id)||{};
     star.classList.toggle("starred",stars.has(item.id));star.querySelector(".action-label").textContent=stars.has(item.id)?"Con estrella":"Estrella";
-    heart.classList.toggle("saved",favorites.has(item.id));heart.querySelector(".action-label").textContent=favorites.has(item.id)?"Guardado":"Guardar";
+    heart.classList.toggle("saved",favorites.has(item.id));heart.querySelector(".action-label").textContent=favorites.has(item.id)?"En Favoritos":"Favoritos";
     star.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats.stars):"—";
     heart.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats.saves):"—";
     const viewCount=post.querySelector("[data-views]");
@@ -128,8 +133,9 @@ import { createViewTracker } from "./views-tracker.js";
   function postMarkup(item,data){
     const title=safe(item.title||characterName(item.character,data));
     const character=safe(characterName(item.character,data));
+    const verificationClass=item.type==="video"?"video-verified":"character-verified";
     const src=safe(item.image);
-    return '<article class="parati-post" data-id="'+safe(item.id)+'"><div class="parati-image-fallback"></div><img class="parati-image" src="'+src+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-orbit" aria-hidden="true"><span class="parati-comet-trail"></span><span class="parati-star-art"></span></div><div class="parati-info"><div class="parati-character">'+character+'</div><h2>'+title+'</h2><p>'+safe((item.tags||[]).slice(0,3).join(" · "))+'</p></div><div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon">✦</span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon">♥</span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button><div class="parati-action parati-views" aria-label="Visualizaciones"><span class="parati-action-icon">◉</span><span class="action-label">Vistas</span><span class="action-count" data-views>—</span></div></div></article>';
+    return '<article class="parati-post" data-id="'+safe(item.id)+'"><div class="parati-image-fallback"></div><img class="parati-image" src="'+src+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-orbit" aria-hidden="true"><span class="parati-comet-trail"></span><span class="parati-star-art"></span></div><div class="parati-info"><div class="parati-character '+verificationClass+'">'+character+'</div><h2>'+title+'</h2><p>'+safe((item.tags||[]).slice(0,3).join(" · "))+'</p></div><div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon">✦</span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button><button class="parati-action parati-heart" type="button" aria-label="Añadir a Favoritos"><span class="parati-action-icon">♥</span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button><div class="parati-action parati-views" aria-label="Visualizaciones"><span class="parati-action-icon">◉</span><span class="action-label">Vistas</span><span class="action-count" data-views>—</span></div></div></article>';
   }
   function render(data){
     wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&/^https:\/\//.test(item.image));
@@ -177,10 +183,11 @@ import { createViewTracker } from "./views-tracker.js";
   async function requestStats(ids){
     const result=new Map();
     for(let i=0;i<ids.length;i+=70){
-      const query="?ids="+encodeURIComponent(ids.slice(i,i+70).join(","))+"&visitor="+encodeURIComponent(visitorId);
+      const query="?ids="+encodeURIComponent(ids.slice(i,i+70).join(","))+"&visitor="+encodeURIComponent(visitorId)+(i===0?"&global=1":"");
       const response=await fetch(STATS_URL+query,{cache:"no-store"});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok||!payload.items)throw new Error(payload.error||"No se pudieron cargar los contadores.");
+      if(typeof payload.globalStars==="number")updateGlobalStars(payload.globalStars);
       Object.entries(payload.items).forEach(([id,value])=>result.set(id,value));
     }
     return result;
@@ -237,6 +244,7 @@ import { createViewTracker } from "./views-tracker.js";
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){markVisiblePosts();refreshStats()}});
   feedTab.addEventListener("click",()=>show("feed"));
   savedTab.addEventListener("click",()=>show("saved"));
+  if(tastesTab)tastesTab.addEventListener("click",()=>notice("Gustos: la personalización de recomendaciones se activará en el siguiente paso."));
   fetch("/data/wallpapers.json",{cache:"no-cache"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()}).then(async data=>{render(data);await loadStats()}).catch(()=>{
     feed.innerHTML='<div class="parati-loading">No pudimos cargar el catálogo. Vuelve a intentarlo.</div>';
   });
