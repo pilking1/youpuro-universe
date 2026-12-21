@@ -48,7 +48,11 @@ export async function onRequestPost(context) {
     ).bind(id, normalized, normalizedKey, passwordHash, recoveryHash, Math.floor(Date.now() / 1000), hasQuestions ? q1 : null, answerHash1, hasQuestions ? q2 : null, answerHash2).run();
     const cookie = await createSession(db, id);
     return json({ user: publicUser({ id, username: normalized }), recoveryCode }, 201, { "Set-Cookie": cookie });
-  } catch {
-    return json({ error: "Ese nombre no está disponible, el usuario está ocupado" }, 409);
+  } catch (error) {
+    const message = String(error?.message || error || "");
+    if (/UNIQUE constraint failed: yu_accounts\\.(username|username_normalized)/i.test(message)) {
+      return json({ error: "Ese nombre de usuario ya está ocupado.", code: "username_taken" }, 409);
+    }
+    return json({ error: "No se pudo completar el registro por un error de base de datos o sesión.", code: "registration_failed" }, 500);
   }
 }
