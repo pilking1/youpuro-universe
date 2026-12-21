@@ -12,6 +12,9 @@
   const feedTab=document.getElementById("feed-tab");
   const savedTab=document.getElementById("saved-tab");
   const totalNode=document.getElementById("star-total");
+  const nav=document.getElementById("parati-tabs");
+  let currentView="feed";
+  const reduceMotion=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
   const toastNode=document.getElementById("parati-toast");
   const prefsToggle=document.getElementById("parati-preferences-toggle");
   const prefsPanel=document.getElementById("parati-preferences");
@@ -37,6 +40,30 @@
     "eztelion-7":["#c026d3","#39ff88"],zeltraunia:["#8b5cf6","#22d3ee"],
     "aqua-sirenin":["#22d3ee","#8b5cf6"]
   };
+  // Avatar por personaje: utiliza la imagen cargada más recientemente en ImageKit.
+  let characterAvatars=new Map();
+  function imageTimestamp(item){
+    const raw=item?.createdAt||item?.updatedAt||"";
+    if(typeof raw==="number"&&Number.isFinite(raw))return raw;
+    const parsed=Date.parse(String(raw));
+    return Number.isFinite(parsed)?parsed:0;
+  }
+  function rebuildCharacterAvatars(){
+    const latest=new Map();
+    for(const item of wallpapers){
+      if(!item||typeof item.character!=="string"||typeof item.image!=="string")continue;
+      const timestamp=imageTimestamp(item);
+      const current=latest.get(item.character);
+      if(!current||timestamp>current.timestamp){
+        latest.set(item.character,{src:item.thumbnail||item.image,timestamp});
+      }
+    }
+    characterAvatars=new Map([...latest].map(([id,value])=>[id,value.src]));
+  }
+  function getCharacterAvatar(character){
+    return characterAvatars.get(character)||"/assets/icons/icon.svg";
+  }
+
   function readSet(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
   function readPreferences(){
     try{
@@ -95,7 +122,7 @@
   }
   function renderPreferences(){
     if(!prefsPanel)return;
-    prefsPanel.innerHTML='<div class="parati-preferences-heading"><strong>Personaliza Para ti</strong><span>Elige los universos que quieres ver más.</span></div>'+
+    prefsPanel.innerHTML='<div class="parati-preferences-heading"><strong>Personaliza el Visor</strong><span>Elige los universos que quieres ver más.</span></div>'+
       '<div class="parati-interest-list">'+characters.map(item=>'<button type="button" class="parati-interest '+(preferences.interests.includes(item.id)?'selected':'')+'" data-interest="'+safe(item.id)+'" aria-pressed="'+String(preferences.interests.includes(item.id))+'">'+safe(item.name)+'</button>').join("")+'</div>'+
       '<button type="button" class="parati-interest-reset" id="parati-interest-reset">Restablecer gustos</button>';
     prefsPanel.querySelectorAll("[data-interest]").forEach(button=>button.addEventListener("click",()=>{
@@ -128,21 +155,82 @@
   function notice(message){toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),2800)}
   function characterName(id){return characters.find(item=>item.id===id)?.name||id||"YouPuro Universe"}
   function palette(id){return palettes[id]||["#8b5cf6","#39ff88"]}
-  function animate(post){const stage=post.querySelector(".parati-stage");stage.classList.remove("go");void stage.offsetWidth;stage.classList.add("go");setTimeout(()=>stage.classList.remove("go"),1900)}
+  // ---- Destello de estrella: flash, rayos, anillos, chispas y una estrella que vuela al contador ----
+  function celebrate(post,origin){
+    const stage=post.querySelector(".parati-stage");
+    stage.classList.remove("go");void stage.offsetWidth;stage.classList.add("go");
+    setTimeout(()=>stage.classList.remove("go"),1200);
+    if(reduceMotion.matches)return;
+    const rect=stage.getBoundingClientRect();
+    const x=origin?origin.x:rect.left+rect.width/2,y=origin?origin.y:rect.top+rect.height*.45;
+    const lx=x-rect.left,ly=y-rect.top;
+    const colors=["#ffffff","#ffe9a0","#d9a8ff","#a855f7","#ffc83d"];
+    let sparks="";
+    for(let i=0;i<18;i++){
+      const angle=Math.round((360/18)*i+(Math.random()*16-8));
+      const dist=Math.round(70+Math.random()*(i%2?110:70));
+      const size=i%3===0?Math.round(11+Math.random()*7):Math.round(3+Math.random()*4);
+      sparks+='<i class="fx-spark'+(i%3===0?' k':'')+'" style="--a:'+angle+'deg;--d:'+dist+'px;--s:'+size+'px;--c:'+colors[i%colors.length]+';--t:'+(Math.random()*.12).toFixed(2)+'s;--dur:'+(.7+Math.random()*.5).toFixed(2)+'s"></i>';
+    }
+    const layer=document.createElement("div");
+    layer.className="fx-layer";layer.setAttribute("aria-hidden","true");
+    layer.innerHTML='<div class="fx-flash" style="--x:'+lx+'px;--y:'+ly+'px"></div>'+
+      '<div class="fx-burst" style="left:'+lx+'px;top:'+ly+'px"><i class="fx-ring"></i><i class="fx-ring r2"></i>'+
+      '<i class="fx-flare"></i><i class="fx-flare v"></i><i class="fx-flare d1"></i><i class="fx-flare d2"></i>'+sparks+'</div>';
+    stage.appendChild(layer);
+    setTimeout(()=>layer.remove(),1500);
+    flyStar(post,x,y);
+    if(navigator.vibrate)try{navigator.vibrate(12)}catch{}
+  }
+  function flyStar(post,x,y){
+    const target=post.querySelector(".parati-star .parati-action-icon");
+    if(!target||!target.animate)return;
+    const tr=target.getBoundingClientRect();
+    if(!tr.width)return;
+    const tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;
+    const at=(scale,rot,px,py)=>"translate("+px+"px,"+py+"px) translate(-50%,-50%) scale("+scale+") rotate("+rot+"deg)";
+    const trail=6;
+    for(let i=trail;i>=0;i--){
+      const lead=i===0,el=document.createElement("i");
+      el.className="fx-flyer"+(lead?"":" ghost");el.setAttribute("aria-hidden","true");
+      el.innerHTML="<b></b>";document.body.appendChild(el);
+      const o=lead?1:Math.max(.08,.6-i*.09);
+      const frames=[
+        {transform:at(0,-40,x,y),opacity:0,offset:0},
+        {transform:at(1.55,0,x,y),opacity:lead?1:0,offset:.28},
+        {transform:at(1.3,24,x,y),opacity:lead?1:0,offset:.42},
+        {transform:at(.5,400,tx,ty),opacity:lead?1:0,offset:1}
+      ];
+      if(!lead)frames[2].opacity=o,frames[3].opacity=0;
+      const anim=el.animate(frames,{duration:1100,delay:i*40,easing:"cubic-bezier(.45,0,.2,1)",fill:"both"});
+      anim.finished.then(()=>{el.remove();if(lead)landStar(post)}).catch(()=>el.remove());
+    }
+  }
+  function landStar(post){
+    const star=post.querySelector(".parati-star");
+    if(!star)return;
+    star.classList.remove("landed");void star.offsetWidth;star.classList.add("landed");
+    setTimeout(()=>star.classList.remove("landed"),900);
+  }
   function pop(button){button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop")}
-  function updateTotal(){totalNode.textContent=String(stars.size)}
+  function updateTotal(){totalNode.textContent=formatCount(stars.size)}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
     const hasStar=stars.has(item.id),hasFavorite=favorites.has(item.id),itemStats=stats.get(item.id);
     star.classList.toggle("starred",hasStar);star.querySelector(".action-label").textContent=hasStar?"Con estrella":"Estrella";
-    star.setAttribute("aria-pressed",String(hasStar));
+    star.setAttribute("aria-pressed",String(hasStar));star.setAttribute("aria-label",hasStar?"Quitar estrella":"Dar estrella");
     heart.classList.toggle("saved",hasFavorite);heart.querySelector(".action-label").textContent=hasFavorite?"Guardado":"Guardar";
-    heart.setAttribute("aria-pressed",String(hasFavorite));
+    heart.setAttribute("aria-pressed",String(hasFavorite));heart.setAttribute("aria-label",hasFavorite?"Quitar de Favoritos":"Guardar en Favoritos");
     star.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.stars||0):"—";
     heart.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.saves||0):"—";
     star.disabled=inFlight.has(item.id+"|star");heart.disabled=inFlight.has(item.id+"|save");
   }
-  function formatCount(value){return new Intl.NumberFormat("es-DO").format(Number(value)||0)}
+  function formatCount(value){
+    const n=Number(value)||0;
+    if(n>=1000000)return (n/1000000).toFixed(n<10000000?1:0).replace(/\.0$/,"")+"M";
+    if(n>=1000)return (n/1000).toFixed(n<10000?1:0).replace(/\.0$/,"")+"K";
+    return String(n);
+  }
   function updatePost(item){const post=feed.querySelector('.parati-post[data-id="'+CSS.escape(item.id)+'"]');if(post)updateButtons(post,item)}
   async function sendReaction(itemId,reaction,active){
     const response=await fetch(STATS_URL,{
@@ -153,16 +241,16 @@
     if(!response.ok||!payload.item)throw new Error(payload.error||"No se pudo guardar la reacción.");
     return payload.item;
   }
-  async function toggleReaction(item,post,reaction,force){
+  async function toggleReaction(item,post,reaction,force,origin){
     const key=item.id+"|"+reaction;
     if(inFlight.has(key))return;
     const set=reaction==="star"?stars:favorites;
     const wasActive=set.has(item.id);
-    if(force&&wasActive){animate(post);return}
+    if(force&&wasActive){celebrate(post,origin);return}
     const next=!wasActive;
     if(next)set.add(item.id);else set.delete(item.id);
     writeSet(reaction==="star"?STAR_KEY:FAV_KEY,set);
-    if(reaction==="star"&&next)animate(post);
+    if(reaction==="star"&&next)celebrate(post,origin);
     updateButtons(post,item);updateTotal();
     if(!statsAvailable){
       notice(reaction==="save"?(next?"Guardado en este dispositivo. El contador compartido aún no está disponible.":"Eliminado de este dispositivo. El contador compartido aún no está disponible."):"El contador compartido aún no está disponible.");
@@ -184,58 +272,89 @@
       inFlight.delete(key);updateButtons(post,item);updateTotal();
     }
   }
-  function toggleStar(item,post,force){toggleReaction(item,post,"star",force)}
+  function toggleStar(item,post,force,origin){toggleReaction(item,post,"star",force,origin)}
   function toggleFavorite(item,post){toggleReaction(item,post,"save",false)}
-  function postMarkup(item){
-    const character=safe(characterName(item.character));
-    const wallpaperTitle=safe(item.title||characterName(item.character));
+  function postMarkup(item,index,total){
+    const title=safe(item.title||characterName(item.character));
     const handle=safe(String(item.character||"youpuro").toLowerCase().replace(/[^a-z0-9]/g,""));
+    const avatar=safe(getCharacterAvatar(item.character));
     const colors=palette(item.character);
-    const description=safe(item.description||item.title||"Descubre esta imagen del universo YouPuro.");
+    const extra=item.description&&item.description!==item.title?'<p class="parati-description">'+safe(item.description)+'</p>':"";
     const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
     const image=safe(item.thumbnail||item.image);
-    return '<article class="parati-post" data-id="'+safe(item.id)+'" style="--glow:'+colors[0]+'55;--tone-a:'+colors[0]+'66;--tone-b:'+colors[1]+'44;--shadow:'+colors[0]+'">'+
-      '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+wallpaperTitle+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="parati-card-copy"><div class="parati-card-name">'+character+'</div><div class="parati-card-role">Universo YouPuro</div></div></div><div class="parati-orbit" aria-hidden="true"><span class="parati-comet-trail"></span><span class="parati-orbit-star">✦</span></div></div>'+
-      '<div class="parati-rail"><button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i></span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button><button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button></div>'+
-      '<div class="parati-info"><h2>@'+handle+'</h2><p class="parati-description">'+description+'</p>'+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
-      (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+'</article>';
+    const progress=Math.max(3,Math.round((index+1)/Math.max(total,1)*100));
+    return '<article class="parati-post" data-id="'+safe(item.id)+'" style="--glow:'+colors[0]+'55;--tone-a:'+colors[0]+'66;--tone-b:'+colors[1]+'44;--shadow:'+colors[0]+';--progress:'+progress+'%">'+
+      '<div class="parati-frame">'+
+      '<div class="parati-stage"><div class="parati-art"><img class="parati-image" src="'+image+'" alt="'+title+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div></div>'+
+      '<div class="parati-scrim" aria-hidden="true"></div>'+
+      '<div class="parati-rail">'+
+        '<button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i><i class="parati-twinkle t1"></i><i class="parati-twinkle t2"></i><i class="parati-twinkle t3"></i></span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button>'+
+        '<button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button>'+
+      '</div>'+
+      '<div class="parati-info"><div class="parati-author"><span class="parati-avatar" aria-hidden="true"><img src="'+avatar+'" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="parati-handle">@'+handle+'</span><span class="parati-verified" role="img" aria-label="Cuenta verificada"></span></div><h2 class="parati-title">'+title+'</h2>'+extra+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
+      (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+
+      '<div class="parati-progress" aria-hidden="true"><i></i></div>'+
+      '</div></article>';
   }
+  const postObserver="IntersectionObserver" in window?new IntersectionObserver(entries=>{
+    entries.forEach(entry=>entry.target.classList.toggle("in-view",entry.isIntersecting&&entry.intersectionRatio>=.6));
+  },{root:feed,threshold:[0,.6,1]}):null;
   function render(){
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
     feedItems=feedItems.length?feedItems:buildFeedOrder();
+    postObserver?.disconnect();
     feed.innerHTML="";
     feed.appendChild(refreshIndicator);
-    feed.insertAdjacentHTML("beforeend",feedItems.map(item=>postMarkup(item)).join(""));
+    feed.insertAdjacentHTML("beforeend",feedItems.map((item,index)=>postMarkup(item,index,feedItems.length)).join(""));
     feed.querySelectorAll(".parati-post").forEach(post=>{
       const item=wallpapers.find(entry=>entry.id===post.dataset.id);
       const stage=post.querySelector(".parati-stage"),star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
-      let lastTap=0;
-      stage.addEventListener("click",()=>{
+      let lastTap=0,lastX=0,lastY=0;
+      stage.addEventListener("click",event=>{
         const now=Date.now();
-        if(now-lastTap<330){lastTap=0;toggleStar(item,post,true);hideHint()}
-        else lastTap=now;
+        if(now-lastTap<330&&Math.hypot(event.clientX-lastX,event.clientY-lastY)<64){lastTap=0;toggleStar(item,post,true,{x:event.clientX,y:event.clientY});hideHint()}
+        else{lastTap=now;lastX=event.clientX;lastY=event.clientY}
       });
       star.addEventListener("click",()=>{pop(star);toggleStar(item,post,false);hideHint()});
       heart.addEventListener("click",()=>{pop(heart);toggleFavorite(item,post)});
       updateButtons(post,item);
+      postObserver?.observe(post);
     });
     updateTotal();
   }
   function hideHint(){if(hintShown)return;hintShown=true;feed.querySelectorAll(".parati-hint").forEach(node=>node.classList.add("off"))}
   function drawSaved(){
     const items=wallpapers.filter(item=>favorites.has(item.id));
-    savedGrid.innerHTML=items.map(item=>'<button class="saved-card" type="button" data-id="'+safe(item.id)+'"><img src="'+safe(item.thumbnail||item.image)+'" alt="" loading="lazy"><span>'+safe(item.title||characterName(item.character))+'</span></button>').join("");
+    savedGrid.innerHTML=items.map((item,index)=>'<button class="saved-card" type="button" style="--i:'+Math.min(index,12)+'" data-id="'+safe(item.id)+'"><img src="'+safe(item.thumbnail||item.image)+'" alt="" loading="lazy"><span>'+safe(item.title||characterName(item.character))+'</span></button>').join("");
     savedEmpty.hidden=items.length>0;
     savedGrid.querySelectorAll(".saved-card").forEach(card=>card.addEventListener("click",()=>{
       const target=feed.querySelector('[data-id="'+CSS.escape(card.dataset.id)+'"]');
-      show("feed");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+      show("feed");if(target)target.scrollIntoView({block:"start"});
     }));
   }
+  function placeIndicator(){
+    const tab=currentView==="saved"?savedTab:feedTab;
+    if(!nav||!tab)return;
+    nav.style.setProperty("--ind-x",(tab.offsetLeft-4)+"px");
+    nav.style.setProperty("--ind-w",(tab.offsetWidth+8)+"px");
+  }
+  function closePreferences(){
+    if(!prefsPanel||prefsPanel.hidden)return;
+    prefsPanel.hidden=true;prefsPanel.style.display="none";prefsToggle?.setAttribute("aria-expanded","false");
+  }
   function show(which){
-    const saved=which==="saved";feed.hidden=saved;savedView.hidden=!saved;
+    const saved=which==="saved",target=saved?"saved":"feed";
+    if(target===currentView)return;
+    currentView=target;
+    // El Visor queda a la derecha y Favoritos a la izquierda: al cambiar, los paneles se deslizan en horizontal.
+    feed.classList.toggle("is-after",saved);
+    savedView.classList.toggle("is-before",!saved);
+    feed.inert=saved;savedView.inert=!saved;
+    feed.setAttribute("aria-hidden",String(saved));savedView.setAttribute("aria-hidden",String(!saved));
     feedTab.classList.toggle("active",!saved);savedTab.classList.toggle("active",saved);
     feedTab.setAttribute("aria-selected",String(!saved));savedTab.setAttribute("aria-selected",String(saved));
-    if(saved)drawSaved();
+    placeIndicator();closePreferences();
+    if(saved){drawSaved();savedView.scrollTop=0}
   }
   window.addEventListener("yu:account-data-loaded",()=>{
     favorites=readSet(FAV_KEY);stars=readSet(STAR_KEY);preferences=readPreferences();renderPreferences();
@@ -244,20 +363,37 @@
       if(item)updateButtons(post,item);
     });
     updateTotal();
-    if(!savedView.hidden)drawSaved();
+    if(currentView==="saved")drawSaved();
     refreshVisibleStats();
   });
   feedTab.addEventListener("click",()=>show("feed"));savedTab.addEventListener("click",()=>show("saved"));
+  // Deslizar en horizontal también cambia de sección.
+  let swipeX=0,swipeY=0,swipeTrack=false;
+  document.addEventListener("touchstart",event=>{
+    if(event.touches.length!==1||event.target.closest?.("#parati-preferences,dialog"))return;
+    swipeTrack=true;swipeX=event.touches[0].clientX;swipeY=event.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener("touchend",event=>{
+    if(!swipeTrack)return;swipeTrack=false;
+    const touch=event.changedTouches[0],dx=touch.clientX-swipeX,dy=touch.clientY-swipeY;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    if(dx<0&&currentView==="saved")show("feed");
+    else if(dx>0&&currentView==="feed")show("saved");
+  },{passive:true});
+  window.addEventListener("resize",placeIndicator);
+  placeIndicator();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeIndicator);
+  setTimeout(placeIndicator,500);
 
   async function refreshFeed(){
     if(refreshing)return;
     refreshing=true;
     refreshIndicator.classList.add("refreshing");
-    refreshIndicator.textContent="Actualizando Para ti…";
+    refreshIndicator.textContent="Actualizando el Visor…";
     try{
       await loadCatalog();
       feed.scrollTop=0;
-      refreshIndicator.textContent="¡Para ti está actualizado!";
+      refreshIndicator.textContent="¡El Visor está actualizado!";
     }catch{
       refreshIndicator.textContent="No se pudo actualizar. Inténtalo de nuevo.";
     }finally{
@@ -270,7 +406,7 @@
   }
 
   feed.addEventListener("touchstart",event=>{
-    if(refreshing||savedView.hidden===false||feed.scrollTop>0)return;
+    if(refreshing||currentView==="saved"||feed.scrollTop>0)return;
     const touch=event.touches[0];
     pullStartY=touch.clientY;
     pullDistance=0;
@@ -418,6 +554,7 @@
     characters=data.characters;
     if(imageKitResult.status==="fulfilled")addImageKitFiles(data,imageKitResult.value.files);
     wallpapers=data.wallpapers.filter(item=>item&&typeof item.id==="string"&&typeof item.image==="string"&&(/^(https:\/\/|\/)/i).test(item.image));
+    rebuildCharacterAvatars();
     renderPreferences();
     feedItems=buildFeedOrder();
     render();
