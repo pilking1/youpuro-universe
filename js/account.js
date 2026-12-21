@@ -90,7 +90,7 @@
         '<button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
     }
     dialog.innerHTML = '<section class="yu-account-panel"><div class="yu-account-heading"><div><span>YOUPURO UNIVERSE</span><h2 id="yu-account-title">Tu cuenta</h2></div>' + close + '</div>' +
-      (message && view !== "recovery-code" ? '<p class="yu-account-message" role="alert">' + escapeHtml(message) + '</p>' : '') +
+      (message ? '<p class="yu-account-message" role="alert">' + escapeHtml(message) + '</p>' : '') +
       '<div class="yu-account-content">' + content + '</div></section>';
     dialog.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => render(button.dataset.view)));
     dialog.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeDialog));
