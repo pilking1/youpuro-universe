@@ -253,7 +253,7 @@
   function postMarkup(item,index,total){
     const title=safe(item.title||characterName(item.character));
     const handle=safe(String(item.character||"youpuro").toLowerCase().replace(/[^a-z0-9]/g,""));
-    const pinkVerified=["weilis","zeltraunia","aqua-sirenin","eztelion7"].includes(handle);
+    const pinkVerified=["weilis","zeltraunia","aquasirenin","eztelion7"].includes(handle);
     const colors=palette(item.character);
     const extra=item.description&&item.description!==item.title?'<p class="parati-description">'+safe(item.description)+'</p>':"";
     const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
@@ -267,7 +267,7 @@
         '<button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i><i class="parati-twinkle t1"></i><i class="parati-twinkle t2"></i><i class="parati-twinkle t3"></i></span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button>'+
         '<button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button>'+
       '</div>'+
-      '<div class="parati-info"><div class="parati-author"><span class="parati-avatar" aria-hidden="true"><img src="/assets/icons/icon.svg" alt="" width="40" height="40"></span><span class="parati-handle">@'+handle+'</span><span class="parati-verified"+(pinkVerified?" parati-verified--pink":"")' role="img" aria-label="Cuenta verificada"></span></div><h2 class="parati-title">'+title+'</h2>'+extra+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
+      '<div class="parati-info"><div class="parati-author"><span class="parati-avatar" aria-hidden="true"><img src="/assets/icons/icon.svg" alt="" width="40" height="40"></span><span class="parati-handle">@'+handle+'</span><span class="parati-verified'+(pinkVerified?" parati-verified--pink":"")+'" role="img" aria-label="Cuenta verificada"></span></div><h2 class="parati-title">'+title+'</h2>'+extra+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
       (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+
       '<div class="parati-progress" aria-hidden="true"><i></i></div>'+
       '</div></article>';
