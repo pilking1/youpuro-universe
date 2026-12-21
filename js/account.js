@@ -76,7 +76,7 @@
         '<button class="yu-account-link" data-view="recover">Recuperar acceso con código</button>';
     } else if (view === "register") {
       content = '<p class="yu-account-subtitle">No pediremos correo, teléfono ni nombre real.</p>' +
-        '<form data-action="register"><label>Nombre de usuario<input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required><small>3–20 caracteres: letras, números o guion bajo.</small></label>' +
+        '<form data-action="register"><label>Nombre de usuario<input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required><small>3–20 caracteres: letras, números o guion bajo.</small><small data-username-status aria-live="polite"></small></label>' +
         '<label>Contraseña<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required><small>Mínimo 10 caracteres.</small></label>' +
         '<details class="yu-security-questions"><summary>Preguntas de seguridad (opcional)</summary>' +
         '<p>Inventa dos preguntas y sus respuestas. Puedes usar letras, números, emojis y símbolos. Si las configuras, ambas serán necesarias para recuperar la cuenta.</p>' +
