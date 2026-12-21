@@ -279,7 +279,7 @@
     const handle=safe(String(item.character||"youpuro").toLowerCase().replace(/[^a-z0-9]/g,""));
     const avatar=safe(getCharacterAvatar(item.character));
     const colors=palette(item.character);
-    const pinkVerified=["weilis","zeltraunia","aqua-sirenin","eztelion-7"].includes(String(item.character||"").toLowerCase());
+    const pinkVerified=["weilis","zeltraunia","aquasirenin","eztelion7"].includes(handle);
     const extra=item.description&&item.description!==item.title?'<p class="parati-description">'+safe(item.description)+'</p>':"";
     const tags=Array.isArray(item.tags)?item.tags.filter(x=>typeof x==="string").slice(0,3).map(x=>"#"+safe(x.replace(/^#/,"").replace(/\s+/g,""))).join(" "):"";
     const image=safe(item.thumbnail||item.image);
