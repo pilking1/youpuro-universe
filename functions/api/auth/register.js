@@ -54,7 +54,7 @@ export async function onRequestPost(context) {
     ).run();
   } catch (error) {
     const message = String(error?.message || "");
-    if (/UNIQUE constraint failed/i.test(message)) {
+    if (/UNIQUE constraint failed: yu_accounts\.(username|username_normalized)/i.test(message)) {
       return json({ error: RESERVED_MESSAGE, code: "err_username_taken" }, 409);
     }
     return json({ error: "No se pudo guardar la cuenta.", code: "err_insert" }, 500);
