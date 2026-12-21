@@ -186,8 +186,12 @@ body.parati-page .parati-top .yu-account-trigger.is-signed-in::after{
   filter:drop-shadow(0 2px 5px #ff174a99);
 }
 .parati-verified::before{
-  content:"";position:absolute;inset:3px;border:1px solid #ffffff9c;border-radius:50%;
-  background:radial-gradient(circle at 35% 25%,#ffffff26,transparent 68%);
+  content:"";position:absolute;inset:2px;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#ffffff30,transparent 70%);
+}
+.parati-verified--pink{
+  background:linear-gradient(145deg,#ffb4dc 0%,#ff69b4 46%,#c21870 100%);
+  filter:drop-shadow(0 2px 5px #ff4fa899);
 }
 .parati-verified::after{
   content:"";position:absolute;left:10px;top:7px;width:6px;height:10px;
