@@ -1,6 +1,6 @@
 import {
   database, json, readJson, checkOrigin, validUsername, validPassword,
-  normalizeUsername, hashPassword, hashRecoveryCode, makeRecoveryCode, hashSecurityAnswer,
+  normalizeUsername, normalizeUsernameKey, isReservedUsername, hashPassword, hashRecoveryCode, makeRecoveryCode, hashSecurityAnswer,
   consumeRateLimit, createSession, publicUser
 } from "../_account.js";
 
@@ -23,6 +23,12 @@ export async function onRequestPost(context) {
   if (!validUsername(username)) {
     return json({ error: "El nombre debe tener entre 3 y 20 caracteres: letras, números o guion bajo." }, 400);
   }
+  const normalizedKey = normalizeUsernameKey(username);
+  try {
+    if (await isReservedUsername(db, username)) return json({ error: "Ese nombre no está disponible, el usuario está ocupado" }, 409);
+  } catch {
+    return json({ error: "No se pudo comprobar el nombre de usuario." }, 503);
+  }
   if (!validPassword(password)) {
     return json({ error: "La contraseña debe tener entre 10 y 128 caracteres." }, 400);
   }
@@ -38,11 +44,11 @@ export async function onRequestPost(context) {
     const answerHash1 = hasQuestions ? await hashSecurityAnswer(a1) : null;
     const answerHash2 = hasQuestions ? await hashSecurityAnswer(a2) : null;
     await db.prepare(
-      "INSERT INTO yu_accounts (id, username, password_hash, recovery_hash, created_at, security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(id, normalized, passwordHash, recoveryHash, Math.floor(Date.now() / 1000), hasQuestions ? q1 : null, answerHash1, hasQuestions ? q2 : null, answerHash2).run();
+      "INSERT INTO yu_accounts (id, username, username_normalized, password_hash, recovery_hash, created_at, security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, normalized, normalizedKey, passwordHash, recoveryHash, Math.floor(Date.now() / 1000), hasQuestions ? q1 : null, answerHash1, hasQuestions ? q2 : null, answerHash2).run();
     const cookie = await createSession(db, id);
     return json({ user: publicUser({ id, username: normalized }), recoveryCode }, 201, { "Set-Cookie": cookie });
   } catch {
-    return json({ error: "Ese nombre de usuario ya está ocupado. Prueba con otro." }, 409);
+    return json({ error: "Ese nombre no está disponible, el usuario está ocupado" }, 409);
   }
 }
