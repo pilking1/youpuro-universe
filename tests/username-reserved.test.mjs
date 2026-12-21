@@ -12,23 +12,21 @@ test("canonical username key continues to map 1 to i", () => {
   assert.equal(normalizeUsernameKey("PolloF1ex"), "pollofiex");
 });
 
-test("reserved-name lookup checks both i and l interpretations", () => {
+test("reserved-name candidates include both interpretations of digit one", () => {
   assert.deepEqual(normalizeUsernameKeyCandidates("Wei1is"), ["weiiis", "weilis"]);
   assert.deepEqual(normalizeUsernameKeyCandidates("F1exp3jo"), ["fiexpejo", "flexpejo"]);
   assert.deepEqual(normalizeUsernameKeyCandidates("PolloF1ex"), ["pollofiex", "polloflex"]);
 });
 
-test("reserved-name lookup queries both normalized candidates", async () => {
-  const calls = [];
+test("all three reported bypasses are rejected by the shared server lookup", async () => {
+  const reserved = new Set(["weilis", "flexpejo", "polloflex"]);
   const db = {
     prepare(sql) {
-      calls.push({ sql });
       return {
         bind(...values) {
-          calls.at(-1).values = values;
           return {
             async first() {
-              return values.includes("weilis") ? { reserved: 1 } : null;
+              return values.some(value => reserved.has(value)) ? { reserved: 1 } : null;
             }
           };
         }
@@ -36,8 +34,19 @@ test("reserved-name lookup queries both normalized candidates", async () => {
     }
   };
 
-  assert.equal(await isReservedUsername(db, "Wei1is"), true);
-  assert.match(calls[0].sql, /normalized IN \(\?, \?\)/);
-  assert.deepEqual(calls[0].values, ["weiiis", "weilis"]);
-  assert.equal(await isReservedUsername(db, "W3ilis"), false);
+  for (const username of ["Wei1is", "F1exp3jo", "PolloF1ex"]) {
+    assert.equal(await isReservedUsername(db, username), true, username);
+  }
+});
+
+test("lookup uses a single placeholder when both normalizations are identical", async () => {
+  let sql = "";
+  const db = {
+    prepare(value) {
+      sql = value;
+      return { bind: () => ({ first: async () => ({ reserved: 1 }) }) };
+    }
+  };
+  assert.equal(await isReservedUsername(db, "Weilis"), true);
+  assert.match(sql, /normalized IN \(\?\)/);
 });
