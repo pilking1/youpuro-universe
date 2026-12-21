@@ -113,6 +113,6 @@ test('rate-limits repeated bootstrap attempts', async () => {
 test('migration enforces a single owner even under concurrent bootstrap requests', async () => {
   const sql = await readFile(new URL('../migrations/0007_unique_owner.sql', import.meta.url), 'utf8');
   assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS idx_yu_account_roles_single_owner/i);
-  assert.match(sql, /ON yu_account_roles\\s*\\(role\\)/i);
-  assert.match(sql, /WHERE role\\s*=\\s*'owner'/i);
+  assert.match(sql, /ON yu_account_roles\s*\(role\)/i);
+  assert.match(sql, /WHERE role\s*=\s*'owner'/i);
 });
