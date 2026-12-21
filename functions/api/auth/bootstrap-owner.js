@@ -50,6 +50,8 @@ export async function onRequestPost({ request, env }) {
   const password = validatePassword(body && body.password);
   if (!password.ok) return fail(400, 'err_password', password.error);
 
+  // Se declara fuera del try para reutilizar el ID al crear la sesión y responder.
+  let id;
   try {
     // Estas comprobaciones ofrecen errores claros; el índice único de la migración
     // 0007 es la protección definitiva frente a solicitudes simultáneas.
@@ -68,7 +70,7 @@ export async function onRequestPost({ request, env }) {
     ).bind('youpuro').first();
     if (!reserved) return fail(409, 'reservation_missing', 'La reserva oficial de YouPuro no está configurada.');
 
-    const id = crypto.randomUUID();
+    id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
     const passwordHash = await hashPassword(body.password);
 
