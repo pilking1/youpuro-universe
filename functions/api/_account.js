@@ -211,49 +211,8 @@ export async function accountActorHash(userId) {
   return hashHex("youpuro-account:" + userId);
 }
 
-export function makeRecoveryCode() {
-  const raw = randomHex(16).toUpperCase();
-  return raw.match(/.{1,8}/g).join("-");
-}
-
-export async function hashRecoveryCode(code) {
-  return hashHex(String(code || "").replace(/[^a-f0-9]/gi, "").toLowerCase());
-}
-
 export function publicUser(user) {
   return { id: user.id, username: user.username };
 }
 
 
-export function normalizeSecurityAnswer(value) {
-  return String(value || "").normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("und");
-}
-
-export async function hashSecurityAnswer(answer) {
-  const normalized = normalizeSecurityAnswer(answer);
-  const iterations = 600000;
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey("raw", encoder.encode(normalized), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-  );
-  return "pbkdf2$" + iterations + "$" + toHex(salt) + "$" + toHex(new Uint8Array(bits));
-}
-
-export async function verifySecurityAnswer(answer, stored) {
-  if (typeof stored !== "string") return false;
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-  const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
-  try {
-    const salt = new Uint8Array(parts[2].match(/.{2}/g).map(x => parseInt(x, 16)));
-    const key = await crypto.subtle.importKey("raw", encoder.encode(normalizeSecurityAnswer(answer)), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-    );
-    return constantTimeEqual(toHex(new Uint8Array(bits)), parts[3]);
-  } catch {
-    return false;
-  }
-}
