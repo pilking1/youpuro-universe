@@ -4,36 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07040f">
-  <meta name="description" content="Descubre imágenes y personajes de YouPuro Universe en Parati.">
+  <meta name="description" content="Explora imágenes y personajes de YouPuro Universe en el Visor.">
   <link rel="manifest" href="/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/parati.css">
   <link rel="stylesheet" href="/css/account.css">
-  <title>Para ti · YouPuro Universe</title>
+  <title>Visor · YouPuro Universe</title>
 </head>
 <body class="parati-page">
   <header class="parati-top">
-    <nav class="parati-tabs" aria-label="Secciones de Parati">
-      <button class="parati-tab" id="saved-tab" type="button" aria-selected="false">Favoritos</button>
-      <button class="parati-tab active" id="feed-tab" type="button" aria-selected="true">Para ti</button>
+    <button class="parati-pill parati-pill--gustos" id="parati-preferences-toggle" type="button" aria-controls="parati-preferences" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M16 7h5M3 17h5M12 17h9"/><circle cx="14" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      <span class="pill-label pill-label--gustos">Gustos</span>
+    </button>
+    <nav class="parati-tabs" id="parati-tabs" role="tablist" aria-label="Secciones del Visor">
+      <button class="parati-tab parati-pill" id="saved-tab" type="button" role="tab" aria-selected="false" aria-controls="saved-view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5577"/><stop offset="1" stop-color="#e0183f"/></linearGradient></defs><path fill="url(#hg)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Favoritos</span>
+      </button>
+      <button class="parati-tab parati-tab--main active" id="feed-tab" type="button" role="tab" aria-selected="true" aria-controls="feed">Visor</button>
+      <span class="parati-indicator" aria-hidden="true"></span>
     </nav>
-    <button class="parati-preferences-toggle" id="parati-preferences-toggle" type="button" aria-controls="parati-preferences" aria-expanded="false">✧ Gustos</button>
-    <div class="parati-total" title="Estrellas que has dado desde este dispositivo" aria-label="Tus imágenes con estrella en este dispositivo"><span class="star-shape" aria-hidden="true">✦</span><b id="star-total">0</b></div>
   </header>
-  <aside class="parati-preferences" id="parati-preferences" hidden aria-label="Preferencias de Para ti"></aside>
+  <div class="parati-total" title="Estrellas que has dado desde este dispositivo" aria-label="Tus imágenes con estrella en este dispositivo"><i class="mini-star" aria-hidden="true"></i><b id="star-total">0</b></div>
+  <aside class="parati-preferences" id="parati-preferences" hidden aria-label="Preferencias del Visor"></aside>
   <main>
-    <section id="feed" class="parati-feed" aria-label="Publicaciones para ti">
+    <section id="feed" class="parati-panel parati-feed" role="tabpanel" aria-label="Publicaciones del Visor">
       <div class="parati-loading">Cargando el universo…</div>
     </section>
-    <section id="saved-view" class="parati-saved" hidden>
+    <section id="saved-view" class="parati-panel parati-saved is-before" role="tabpanel" aria-label="Favoritos" inert aria-hidden="true">
       <h1>Favoritos</h1>
       <p class="saved-subtitle">Solo tú ves las imágenes que guardas aquí.</p>
       <div class="saved-grid" id="saved-grid"></div>
       <div class="saved-empty" id="saved-empty" hidden>
         <span class="empty-heart" aria-hidden="true">♥</span>
-        <p><b>Aún no guardas nada</b>Toca el corazón en una publicación de Para ti y aparecerá aquí.</p>
+        <p><b>Aún no guardas nada</b>Toca el corazón en una publicación del Visor y aparecerá aquí.</p>
       </div>
     </section>
   </main>
