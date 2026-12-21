@@ -1,17 +1,13 @@
-// Revoca la sesión actual y expira la cookie del navegador.
-import {
-  database, json, checkOrigin, deleteCurrentSession, expiredSessionCookie
-} from "../_account.js";
+// POST /api/auth/logout
+import { json, fail, deleteSession, sessionCookie } from '../_account.js';
 
-export async function onRequestPost(context) {
-  if (!database(context)) {
-    return json({ error: "Servicio no disponible", code: "err_db" }, 500, { "Set-Cookie": expiredSessionCookie() });
-  }
-  if (!checkOrigin(context.request)) return json({ error: "Solicitud no permitida" }, 403);
+export async function onRequestPost({ request, env }) {
+  const db = env.PARATI_DB;
+  if (!db) return fail(500, 'err_config', 'El servicio de cuentas no está configurado.');
   try {
-    await deleteCurrentSession(context);
-    return json({ ok: true }, 200, { "Set-Cookie": expiredSessionCookie() });
+    await deleteSession(request, db);
   } catch {
-    return json({ error: "No se pudo cerrar la sesión.", code: "err_logout" }, 500);
+    // Aunque falle el borrado, se limpia la cookie del navegador.
   }
+  return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
 }
