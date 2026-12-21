@@ -20,6 +20,7 @@
 .yu-account-primary:disabled,.yu-account-secondary:disabled{opacity:.45;cursor:not-allowed}
 .yu-account-link{display:block;margin:12px auto 0;padding:5px;border:0;background:none;color:#b9a4f5;font:800 11px "Nunito",sans-serif;cursor:pointer}
 .yu-account-logout{color:#ff9d9d}
+ .yu-account-warning{margin:0;padding:9px 11px;border:1px solid #ffcc6655;border-radius:9px;background:#ffcc660d;color:#ffd98a;font:700 11px/1.45 "Nunito",sans-serif}
 .yu-account-message{margin:-4px 0 14px;padding:9px 11px;border:1px solid #ff8d8d55;border-radius:9px;background:#ff555510;color:#ffb8b8;font:700 12px/1.4 "Nunito",sans-serif}
 .yu-account-user{padding:15px;border:1px solid #39ff8844;border-radius:12px;background:#39ff880c;color:#39ff88;font:800 18px "Unbounded",sans-serif;text-align:center}
 @media(max-width:380px){.yu-account-panel{padding:18px}.yu-account-heading h2{font-size:17px}.yu-account-trigger{min-width:34px;padding:0 7px}}
