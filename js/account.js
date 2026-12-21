@@ -95,6 +95,11 @@
         '<label>Nueva contraseña<input name="newPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>' +
         '<button class="yu-account-primary" type="submit">Restablecer contraseña</button></form>' +
         '<button class="yu-account-link" data-view="login">Volver a iniciar sesión</button>';
+    } else if (view === "username") {
+      content = '<p class="yu-account-subtitle">Elige un nombre nuevo para tu cuenta.</p>' +
+        '<form data-action="username"><label>Nuevo nombre de usuario<input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required><small>3–20 caracteres: letras, números o guion bajo.</small><small data-username-status aria-live="polite"></small></label>' +
+        '<button class="yu-account-primary" type="submit">Guardar nombre</button></form>' +
+        '<button class="yu-account-link" data-view="profile">Cancelar</button>';
     } else if (view === "recovery-code") {
       content = '<p class="yu-account-subtitle">Guarda este código ahora. Por seguridad no volverá a mostrarse.</p>' +
         '<div class="yu-recovery-code" id="yu-recovery-code">' + escapeHtml(message) + '</div>' +
@@ -104,6 +109,7 @@
     } else if (view === "profile") {
       content = '<p class="yu-account-subtitle">Sesión activa. Tus guardados, estrellas e historial se sincronizan en esta cuenta.</p>' +
         '<div class="yu-account-user">@' + escapeHtml(user?.username || "") + '</div>' +
+        '<button class="yu-account-secondary" data-view="username">Cambiar nombre de usuario</button>' +
         '<button class="yu-account-secondary" data-close>Volver a YouPuro</button>' +
         '<button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
     }
@@ -114,6 +120,26 @@
     dialog.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeDialog));
     const form = dialog.querySelector("form");
     if (form) form.addEventListener("submit", submitForm);
+    const usernameInput = form?.elements?.username;
+    if (usernameInput && (view === "register" || view === "username")) {
+      let checkTimer = 0;
+      usernameInput.addEventListener("input", () => {
+        clearTimeout(checkTimer);
+        const status = form.querySelector("[data-username-status]");
+        if (status) status.textContent = "";
+        const value = usernameInput.value.trim();
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(value)) return;
+        checkTimer = setTimeout(async () => {
+          try {
+            const response = await fetch("/api/auth/username-availability?username=" + encodeURIComponent(value), { credentials: "same-origin", cache: "no-store" });
+            const result = await response.json();
+            if (status) status.textContent = result.available ? "Nombre disponible" : "Ese nombre no está disponible, el usuario está ocupado";
+          } catch {
+            if (status) status.textContent = "";
+          }
+        }, 250);
+      });
+    }
     const loadQuestions = dialog.querySelector("[data-load-questions]");
     if (loadQuestions) loadQuestions.addEventListener("click", loadSecurityQuestions);
     const copy = dialog.querySelector("[data-copy]");
@@ -233,7 +259,8 @@
     submit.disabled = true;
     submit.textContent = "Un momento…";
     try {
-      const result = await api("/api/auth/" + action, values);
+      const endpoint = action === "username" ? "/api/account/username" : "/api/auth/" + action;
+      const result = await api(endpoint, values);
       user = result.user;
       updateTrigger();
       let syncError = "";
