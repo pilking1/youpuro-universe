@@ -103,7 +103,8 @@ export async function onRequestPost({ request, env }) {
   let token;
   try {
     token = await createSession(db, id);
-  } catch {
+  } catch (error) {
+    console.error('Owner bootstrap session creation failed:', error);
     return fail(
       500,
       'owner_created_session_failed',
