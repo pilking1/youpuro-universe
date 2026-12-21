@@ -21,14 +21,16 @@ export async function onRequestPost(context) {
   }
   const username = normalizeUsername(body.username);
   let user;
+  let passwordMatches = false;
   try {
     user = await db.prepare(
       "SELECT id, username, password_hash FROM yu_accounts WHERE username = ? LIMIT 1"
     ).bind(username).first();
+    passwordMatches = !!user && await verifyPassword(body.password, user.password_hash);
   } catch {
-    return json({ error: "No se pudo consultar la cuenta en la base de datos.", code: "login_lookup_failed" }, 500);
+    return json({ error: "No se pudo consultar o verificar la cuenta.", code: "login_lookup_failed" }, 500);
   }
-  if (!user || !await verifyPassword(body.password, user.password_hash)) {
+  if (!passwordMatches) {
     return json({ error: "Nombre de usuario o contraseña incorrectos." }, 401);
   }
   let cookie;
