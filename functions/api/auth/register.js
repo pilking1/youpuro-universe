@@ -1,48 +1,77 @@
+// POST /api/auth/register   { username, password }
 import {
-  database, json, readJson, checkOrigin, validUsername, validPassword,
-  normalizeUsername, hashPassword, hashRecoveryCode, makeRecoveryCode, hashSecurityAnswer,
-  consumeRateLimit, createSession, publicUser
-} from "../_account.js";
+  fail, json, validateUsername, validatePassword, usernameKeys, isReservedUsername,
+  hashPassword, createSession, sessionCookie, consumeRateLimit, clientIp, MSG_TAKEN,
+} from '../_account.js';
 
-export async function onRequestPost(context) {
-  const db = database(context);
-  if (!db) return json({ error: "La base de datos aún no está configurada." }, 503);
-  if (!checkOrigin(context.request)) return json({ error: "Solicitud no permitida." }, 403);
-  const body = await readJson(context.request);
-  if (!body) return json({ error: "Datos no válidos." }, 400);
-  const { username, password } = body;
-  const q1 = typeof body.securityQuestion1 === "string" ? body.securityQuestion1.trim() : "";
-  const q2 = typeof body.securityQuestion2 === "string" ? body.securityQuestion2.trim() : "";
-  const a1 = typeof body.securityAnswer1 === "string" ? body.securityAnswer1 : "";
-  const a2 = typeof body.securityAnswer2 === "string" ? body.securityAnswer2 : "";
-  const hasQuestions = !!(q1 || q2 || a1 || a2);
-  if (hasQuestions && (!q1 || !q2 || !a1.trim() || !a2.trim() ||
-      q1.length > 120 || q2.length > 120 || a1.length > 200 || a2.length > 200)) {
-    return json({ error: "Completa las dos preguntas y respuestas, o deja los cuatro campos vacíos." }, 400);
-  }
-  if (!validUsername(username)) {
-    return json({ error: "El nombre debe tener entre 3 y 20 caracteres: letras, números o guion bajo." }, 400);
-  }
-  if (!validPassword(password)) {
-    return json({ error: "La contraseña debe tener entre 10 y 128 caracteres." }, 400);
-  }
-  if (!await consumeRateLimit(db, context.request, "register", username, 5)) {
-    return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
-  }
-  const normalized = normalizeUsername(username);
-  const recoveryCode = makeRecoveryCode();
+export async function onRequestPost({ request, env }) {
+  const db = env.PARATI_DB;
+  if (!db) return fail(500, 'err_config', 'El servicio de cuentas no está configurado.');
+
+  let body;
   try {
-    const id = crypto.randomUUID();
-    const passwordHash = await hashPassword(password);
-    const recoveryHash = await hashRecoveryCode(recoveryCode);
-    const answerHash1 = hasQuestions ? await hashSecurityAnswer(a1) : null;
-    const answerHash2 = hasQuestions ? await hashSecurityAnswer(a2) : null;
-    await db.prepare(
-      "INSERT INTO yu_accounts (id, username, password_hash, recovery_hash, created_at, security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(id, normalized, passwordHash, recoveryHash, Math.floor(Date.now() / 1000), hasQuestions ? q1 : null, answerHash1, hasQuestions ? q2 : null, answerHash2).run();
-    const cookie = await createSession(db, id);
-    return json({ user: publicUser({ id, username: normalized }), recoveryCode }, 201, { "Set-Cookie": cookie });
+    body = await request.json();
   } catch {
-    return json({ error: "Ese nombre de usuario ya está ocupado. Prueba con otro." }, 409);
+    return fail(400, 'err_datos', 'Datos no válidos.');
   }
+
+  const u = validateUsername(body && body.username);
+  if (!u.ok) return fail(400, 'err_usuario', u.error);
+  const p = validatePassword(body && body.password);
+  if (!p.ok) return fail(400, 'err_password', p.error);
+  const username = u.username;
+
+  // 1) Límite de intentos: 10 registros por hora y por IP
+  try {
+    if (await consumeRateLimit(db, `register:${clientIp(request)}`, 10, 3600)) {
+      return fail(429, 'err_limite', 'Demasiados intentos. Prueba de nuevo más tarde.');
+    }
+  } catch {
+    return fail(500, 'err_rate_limit_db', 'No se pudo completar el registro (límite de intentos).');
+  }
+
+  // 2) Nombres reservados (personajes, marcas, productos)
+  try {
+    if (await isReservedUsername(db, username)) return fail(409, 'nombre_no_disponible', MSG_TAKEN);
+  } catch {
+    return fail(500, 'err_reservados', 'No se pudo comprobar el nombre de usuario.');
+  }
+
+  // 3) Proteger la contraseña
+  let passwordHash;
+  try {
+    passwordHash = await hashPassword(body.password);
+  } catch {
+    return fail(500, 'err_hash', 'No se pudo proteger la contraseña.');
+  }
+
+  // 4) Guardar la cuenta
+  const id = crypto.randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await db
+      .prepare(
+        `INSERT INTO yu_accounts
+           (id, username, username_normalized, password_hash, recovery_hash, created_at,
+            security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2)
+         VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL)`
+      )
+      .bind(id, username, usernameKeys(username).canonical, passwordHash, '', now)
+      .run();
+  } catch (e) {
+    if (String((e && e.message) || e).includes('UNIQUE')) {
+      return fail(409, 'nombre_no_disponible', MSG_TAKEN);
+    }
+    return fail(500, 'err_insert', 'No se pudo guardar la cuenta.');
+  }
+
+  // 5) Abrir sesión
+  let token;
+  try {
+    token = await createSession(db, id);
+  } catch {
+    return fail(500, 'err_session', 'La cuenta se creó, pero no se pudo iniciar la sesión. Intenta entrar.');
+  }
+
+  return json({ ok: true, user: { id, username } }, 201, { 'Set-Cookie': sessionCookie(token) });
 }
