@@ -76,6 +76,14 @@ test('refuses to create a second owner', async () => {
   assert.equal((await response.json()).code, 'owner_exists');
 });
 
+test('refuses to claim YouPuro if the normalized username is already in use', async () => {
+  const db = makeDb({ account: true });
+  const response = await onRequestPost(makeContext(db));
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).code, 'username_exists');
+  assert.equal(db.state.roles.length, 0);
+});
+
 test('rejects an incorrect bootstrap secret without creating an account', async () => {
   const db = makeDb();
   const response = await onRequestPost(makeContext(db, { bootstrapSecret: 'wrong-secret' }));
