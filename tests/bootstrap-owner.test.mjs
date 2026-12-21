@@ -7,7 +7,7 @@ import { onRequestPost } from '../functions/api/auth/bootstrap-owner.js';
 globalThis.crypto ??= webcrypto;
 
 function makeDb({ owner = false, account = false, reserved = true, sessionFails = false } = {}) {
-  const state = { owner, account, reserved, sessionFails, attempts: 0, accounts: [], roles: [], logs: [], sessions: [] };
+  const state = { owner, account, reserved, sessionFails, attempts: 0, accounts: [], roles: [], logs: [], sessions: [], sessionCalls: 0 };
   function statement(sql, values = []) {
     return {
       bind(...args) { return statement(sql, args); },
@@ -21,6 +21,7 @@ function makeDb({ owner = false, account = false, reserved = true, sessionFails 
       async run() {
         if (sql.includes('INSERT INTO yu_auth_limits')) state.attempts += 1;
         if (sql.includes('INSERT INTO yu_sessions')) {
+          state.sessionCalls += 1;
           if (state.sessionFails) throw new Error('simulated session failure');
           state.sessions.push(values);
         }
@@ -66,6 +67,7 @@ test('creates the fixed YouPuro owner, audit record and session once', async () 
   assert.equal(db.state.accounts.length, 1);
   assert.equal(db.state.roles.length, 1);
   assert.equal(db.state.logs.length, 1);
+  assert.equal(db.state.sessionCalls, 1, 'createSession reached the D1 insert');
   assert.equal(db.state.sessions.length, 1);
   assert.match(response.headers.get('Set-Cookie'), /^yu_session=/);
 });
@@ -106,6 +108,7 @@ test('reports that the owner exists if session creation fails after the batch', 
   assert.equal(response.status, 500);
   assert.equal(body.code, 'owner_created_session_failed');
   assert.equal(db.state.owner, true);
+  assert.equal(db.state.sessionCalls, 1);
   assert.equal(db.state.accounts.length, 1);
   assert.match(body.error, /Inicia sesión manualmente/);
 });
