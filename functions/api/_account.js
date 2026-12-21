@@ -38,10 +38,17 @@ export function normalizeUsername(value) {
 // Canonical key shared with migrations/0005_reserved_names.sql.
 // Ambiguous "1" maps deterministically to "i".
 export function normalizeUsernameKey(value) {
-  return String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+  return String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/0/g, "o").replace(/3/g, "e").replace(/4/g, "a")
     .replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a")
-    .replace(/\\$/g, "s").replace(/1/g, "i").replace(/[\\s.\\-_]/g, "");
+    .replace(/\$/g, "s").replace(/1/g, "i").replace(/[\s._-]/g, "");
+}
+
+export async function isReservedUsername(db, username) {
+  const row = await db.prepare(
+    "SELECT 1 AS reserved FROM reserved_names WHERE normalized = ? LIMIT 1"
+  ).bind(normalizeUsernameKey(username)).first();
+  return !!row;
 }
 
 export async function isReservedUsername(db, username) {
