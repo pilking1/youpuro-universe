@@ -60,7 +60,7 @@ test('creates the fixed YouPuro owner, audit record and session once', async () 
   const db = makeDb();
   const response = await onRequestPost(makeContext(db));
   const body = await response.json();
-  assert.equal(response.status, 201);
+  assert.equal(response.status, 201, JSON.stringify(body));
   assert.equal(body.user.username, 'YouPuro');
   assert.equal(body.user.role, 'owner');
   assert.equal(db.state.accounts.length, 1);
