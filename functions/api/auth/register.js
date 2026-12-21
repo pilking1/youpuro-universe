@@ -50,7 +50,7 @@ export async function onRequestPost(context) {
     return json({ user: publicUser({ id, username: normalized }), recoveryCode }, 201, { "Set-Cookie": cookie });
   } catch (error) {
     const message = String(error?.message || error || "");
-    if (/UNIQUE constraint failed: yu_accounts\\.(username|username_normalized)/i.test(message)) {
+    if (/UNIQUE constraint failed: yu_accounts\.(username|username_normalized)/i.test(message)) {
       return json({ error: "Ese nombre de usuario ya está ocupado.", code: "username_taken" }, 409);
     }
     return json({ error: "No se pudo completar el registro por un error de base de datos o sesión.", code: "registration_failed" }, 500);
