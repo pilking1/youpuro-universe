@@ -25,7 +25,7 @@ export async function onRequestPost(context) {
     ).bind(username, key, user.id).run();
     return json({ user: { id: user.id, username } });
   } catch (error) {
-    if (/UNIQUE constraint failed/i.test(String(error?.message || ""))) {
+    if (/UNIQUE constraint failed: yu_accounts\.(username|username_normalized)/i.test(String(error?.message || ""))) {
       return json({ error: RESERVED_MESSAGE, code: "err_username_taken" }, 409);
     }
     return json({ error: "No se pudo cambiar el nombre.", code: "err_username_update" }, 500);
