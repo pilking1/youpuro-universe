@@ -25,6 +25,14 @@ export async function onRequestPost({ request, env }) {
     return fail(503, 'err_bootstrap_disabled', 'La creación de la cuenta propietaria no está habilitada.');
   }
 
+  try {
+    if (await consumeRateLimit(db, 'owner-bootstrap:' + clientIp(request), 5, 3600)) {
+      return fail(429, 'err_limite', 'Demasiados intentos. Prueba más tarde.');
+    }
+  } catch {
+    return fail(500, 'err_rate_limit_db', 'No se pudo validar el límite de intentos.');
+  }
+
   let body;
   try {
     body = await request.json();
@@ -40,10 +48,6 @@ export async function onRequestPost({ request, env }) {
   if (!password.ok) return fail(400, 'err_password', password.error);
 
   try {
-    if (await consumeRateLimit(db, `owner-bootstrap:${clientIp(request)}`, 3, 3600)) {
-      return fail(429, 'err_limite', 'Demasiados intentos. Prueba más tarde.');
-    }
-
     // La operación solo puede ejecutarse una vez: no debe existir otro owner
     // ni una cuenta que ya ocupe el nombre oficial.
     const owner = await db.prepare(
