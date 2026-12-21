@@ -128,6 +128,7 @@ body.parati-page .parati-top .yu-account-trigger.is-signed-in::after{
 .parati-action:active .parati-action-icon{transform:scale(.9)}
 .action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .action-count{min-width:22px;font:900 15px/1 var(--body);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 8px #000,0 0 2px #000}
+.parati-view-count{max-width:62px;color:#fff;font:800 11px/1.2 var(--body);font-variant-numeric:tabular-nums;text-align:center;text-shadow:0 1px 8px #000,0 0 2px #000}
 .parati-action.pop .parati-action-icon{animation:parati-pop .45s ease}
 @keyframes parati-pop{40%{transform:scale(1.28)}}
 
