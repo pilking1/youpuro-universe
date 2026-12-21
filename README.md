@@ -144,6 +144,8 @@ Antes de activar estas funciones en producción:
 
 1. Crear una base de datos D1 en Cloudflare.
 2. Ejecutar en orden las migraciones incluidas en el repositorio: `0001_parati_reactions.sql`, `0002_youpuro_accounts.sql`, `0003_account_security_questions.sql`, `0005_reserved_names.sql`, `0006_admin_moderation.sql` y `0007_unique_owner.sql`. La migración `0005` añade las claves normalizadas y reserva nombres oficiales; `0006` crea roles y auditoría; `0007` impide que existan dos cuentas con el rol `owner`.
+**Nota de esquema:** en este repositorio no existe un archivo `0004`. La tabla `parati_views` es usada por el código, pero su migración de creación no está incluida aquí. Antes de crear una D1 completamente nueva, hay que verificar y documentar el origen de esa tabla; no inventar ni registrar una migración `0004` para saltar el hueco. En una D1 existente, comprobar primero su esquema e historial antes de aplicar migraciones pendientes.
+
 3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
 4. Guardar y desplegar.
 
