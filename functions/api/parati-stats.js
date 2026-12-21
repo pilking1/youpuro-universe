@@ -1,4 +1,5 @@
 import { getSession, accountActorHash, hashHex, checkOrigin } from "./_account.js";
+import { normalizeView, recordView, getViewCounts } from "../_lib/views.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -38,13 +39,15 @@ async function readCounts(db,imageIds,visitorHash) {
   ).bind(visitorHash,...imageIds);
   const result=await statement.all();
   const items={};
-  for(const id of imageIds)items[id]={stars:0,saves:0,starred:false,saved:false};
+  for(const id of imageIds)items[id]={stars:0,saves:0,views:0,starred:false,saved:false};
   for(const row of result.results||[]){
     const item=items[row.image_id];
     if(!item)continue;
     if(row.reaction==="star"){item.stars=Number(row.total)||0;item.starred=Number(row.mine)>0}
     if(row.reaction==="save"){item.saves=Number(row.total)||0;item.saved=Number(row.mine)>0}
   }
+  const viewCounts=await getViewCounts(db,imageIds);
+  for(const id of imageIds)items[id].views=viewCounts.get(id)||0;
   return items;
 }
 
@@ -72,6 +75,18 @@ export async function onRequestPost(context) {
   if(!checkOrigin(context.request))return json({error:"Solicitud no permitida."},403);
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
+  if(body?.action==="view"){
+    try{
+      const visitorHash=await resolveActor(context,body.visitorId);
+      if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
+      const parsed=normalizeView(body,visitorHash);
+      if(!parsed.ok)return json({error:"Evento de visita no válido.",code:parsed.error},400);
+      const result=await recordView(db,parsed.value);
+      return json({ok:true,counted:result.counted,views:result.views,eventId:parsed.value.eventId});
+    }catch{
+      return json({error:"No se pudo registrar la visita."},500);
+    }
+  }
   const {imageId,reaction,active,visitorId}=body||{};
   if(!validImageId(imageId)||!["star","save"].includes(reaction)||typeof active!=="boolean"){
     return json({error:"Reacción no válida."},400);

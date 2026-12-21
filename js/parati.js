@@ -33,6 +33,18 @@
   const inFlight=new Set();
   const historySeen=new Set();
   const visitorId=getVisitorId();
+  let viewTracker=null;
+  import("./views-tracker.js").then(({createViewTracker})=>{
+    viewTracker=createViewTracker({root:feed,getVisitorId:()=>visitorId,onResult:result=>{
+      const current=stats.get(result.contentId)||{stars:0,saves:0,starred:false,saved:false,views:0};
+      if(Number.isFinite(result.views))current.views=result.views;
+      stats.set(result.contentId,current);
+      const item=wallpapers.find(entry=>entry.id===result.contentId);
+      if(item)updatePost(item);
+    },onError:()=>{}});
+    feed.querySelectorAll(".parati-post").forEach(post=>viewTracker.observe(post,{contentType:"image",contentId:post.dataset.id}));
+    viewTracker.flush();
+  }).catch(()=>{});
   const palettes={
     weilis:["#8b5cf6","#39ff88"],
     pyrapuro:["#39ff88","#8b5cf6"],pexvell:["#ffc83d","#8b5cf6"],
@@ -223,6 +235,8 @@
     heart.setAttribute("aria-pressed",String(hasFavorite));heart.setAttribute("aria-label",hasFavorite?"Quitar de Favoritos":"Guardar en Favoritos");
     star.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.stars||0):"—";
     heart.querySelector("[data-count]").textContent=statsAvailable?formatCount(itemStats?.saves||0):"—";
+    const viewNode=post.querySelector('[data-count="views"]');
+    if(viewNode)viewNode.textContent=statsAvailable?formatCount(itemStats?.views||0):"—";
     star.disabled=inFlight.has(item.id+"|star");heart.disabled=inFlight.has(item.id+"|save");
   }
   function formatCount(value){
@@ -291,6 +305,7 @@
       '<div class="parati-rail">'+
         '<button class="parati-action parati-star" type="button" aria-label="Dar estrella"><span class="parati-action-icon" aria-hidden="true"><i class="parati-star-shape"></i><i class="parati-twinkle t1"></i><i class="parati-twinkle t2"></i><i class="parati-twinkle t3"></i></span><span class="action-label">Estrella</span><span class="action-count" data-count="stars">—</span></button>'+
         '<button class="parati-action parati-heart" type="button" aria-label="Guardar en Favoritos"><span class="parati-action-icon" aria-hidden="true"><i class="parati-heart-shape"></i></span><span class="action-label">Guardar</span><span class="action-count" data-count="saves">—</span></button>'+
+        '<span class="parati-view-count" aria-label="Visualizaciones"><span data-count="views">—</span> vistas</span>'+
       '</div>'+
       '<div class="parati-info"><div class="parati-author"><span class="parati-avatar" aria-hidden="true"><img src="'+avatar+'" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="parati-handle">@'+handle+'</span><span class="parati-verified'+(pinkVerified?" parati-verified--pink":"")+'" role="img" aria-label="Cuenta verificada"></span></div><h2 class="parati-title">'+title+'</h2>'+extra+(tags?'<div class="parati-tags">'+tags+'</div>':'')+'</div>'+
       (hintShown?'':'<div class="parati-hint">Toca dos veces la imagen para dar estrella</div>')+
@@ -304,6 +319,7 @@
     if(!wallpapers.length){feed.innerHTML='<div class="parati-loading">No hay imágenes disponibles en el catálogo.</div>';updateTotal();return}
     feedItems=feedItems.length?feedItems:buildFeedOrder();
     postObserver?.disconnect();
+    feed.querySelectorAll(".parati-post").forEach(post=>viewTracker?.unobserve(post));
     feed.innerHTML="";
     feed.appendChild(refreshIndicator);
     feed.insertAdjacentHTML("beforeend",feedItems.map((item,index)=>postMarkup(item,index,feedItems.length)).join(""));
@@ -320,6 +336,7 @@
       heart.addEventListener("click",()=>{pop(heart);toggleFavorite(item,post)});
       updateButtons(post,item);
       postObserver?.observe(post);
+      viewTracker?.observe(post,{contentType:"image",contentId:item.id});
     });
     updateTotal();
   }
@@ -542,7 +559,7 @@
   },{passive:true});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshVisibleStats()});
   window.addEventListener("focus",refreshVisibleStats);
-  setInterval(refreshVisibleStats,30000);
+  setInterval(refreshVisibleStats,8000);
 
   async function loadCatalog(){
     const [catalogResult,imageKitResult]=await Promise.allSettled([
