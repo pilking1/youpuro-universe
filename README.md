@@ -143,9 +143,23 @@ El sistema de cuentas utiliza Cloudflare Pages Functions y la misma base de dato
 Antes de activar estas funciones en producción:
 
 1. Crear una base de datos D1 en Cloudflare.
-2. Ejecutar en orden `migrations/0001_parati_reactions.sql`, `migrations/0002_youpuro_accounts.sql` y `migrations/0003_account_security_questions.sql`.
+2. Ejecutar en orden las migraciones incluidas en el repositorio: `0001_parati_reactions.sql`, `0002_youpuro_accounts.sql`, `0003_account_security_questions.sql`, `0005_reserved_names.sql`, `0006_admin_moderation.sql` y `0007_unique_owner.sql`. La migración `0005` añade las claves normalizadas y reserva nombres oficiales; `0006` crea roles y auditoría; `0007` impide que existan dos cuentas con el rol `owner`.
 3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
 4. Guardar y desplegar.
+
+### Cuenta propietaria oficial (solo beta)
+
+La ruta `POST /api/auth/bootstrap-owner` crea la cuenta fija `YouPuro` con el rol `owner`. No elimina ni modifica su reserva en `reserved_names`, por lo que el registro público seguirá rechazando ese nombre.
+
+Para probarla de forma segura:
+
+1. Aplicar primero `0006_admin_moderation.sql` y después `0007_unique_owner.sql` en la base D1 de **Preview/staging**.
+2. Configurar `OWNER_BOOTSTRAP_SECRET` como secreto del entorno **Preview** de Cloudflare Pages. Debe ser aleatorio y tener al menos 40 caracteres. Nunca incluirlo en el frontend, en archivos del repositorio ni en mensajes públicos.
+3. Desplegar la rama de beta y probar la ruta únicamente en su URL de Preview.
+4. Ejecutar el bootstrap una sola vez. Si la cuenta se crea pero falla la apertura de sesión, iniciar sesión manualmente con el usuario `YouPuro`; no repetir el bootstrap.
+5. No configurar el secreto ni ejecutar esta ruta en Production hasta completar y aprobar todas las pruebas de beta.
+
+La migración `0007` usa un índice único parcial como protección definitiva contra dos solicitudes simultáneas de creación del propietario.
 
 Las contraseñas se derivan con PBKDF2-SHA-256 y sal aleatoria; las sesiones usan cookies HttpOnly, Secure y SameSite. Los códigos de recuperación se guardan como hash y solo se muestran al crear la cuenta o regenerarlos mediante recuperación. No se almacenan contraseñas ni códigos en texto legible.
 
