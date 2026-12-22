@@ -65,7 +65,8 @@ jobs:
               binding: "PARATI_DB",
               database_name: process.env.DB_NAME,
               database_id: process.env.DB_ID,
-              migrations_dir: "migrations"
+              remote: true,
+              migrations_dir: "../../migrations"
             }]
           };
           writeFileSync("tests/d1/wrangler.ci.jsonc", JSON.stringify(config, null, 2));
@@ -85,27 +86,23 @@ jobs:
           D1_CONFIG: tests/d1/wrangler.ci.jsonc
         run: node --test tests/*.test.mjs tests/d1/cuentas.test.mjs
       - name: Eliminar D1 temporal y verificar
-        if: always() && steps.create.outputs.id != ''
-        env:
-          DB_NAME: ${{ steps.create.outputs.name }}
-          DB_ID: ${{ steps.create.outputs.id }}
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
-          test -n "$DB_ID"
-          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
-          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
-          DELETE_RESPONSE="$(curl --fail-with-body --silent --show-error \
-            -X DELETE "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$DB_ID" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
-          echo "$DELETE_RESPONSE" | jq -e '.success == true' >/dev/null
-          HTTP_CODE="$(curl --silent --output /tmp/d1-check.json --write-out '%{http_code}' \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$DB_ID" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
-          if [[ "$HTTP_CODE" != "404" ]]; then
-            cat /tmp/d1-check.json
-            echo "ERROR: no se pudo verificar la eliminación de $DB_NAME"
-            exit 1
+          DB_NAME="yu-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          find_id() {
+            curl --fail-with-body -sS "$API?name=$DB_NAME" -H "$AUTH" |
+              jq -er --arg n "$DB_NAME" 'if .success then [.result[] | select(.name==$n) | .uuid] | join("\n") else error("fallo API") end'
+          }
+          DB_ID="$(find_id)"
+          if [[ -n "$DB_ID" ]]; then
+            [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+            [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
+            curl --fail-with-body -sS -X DELETE "$API/$DB_ID" -H "$AUTH" | jq -e '.success == true' >/dev/null
           fi
-          echo "D1 temporal eliminada y verificada: $DB_NAME"
+          LEFT="$(find_id)"
+          test -z "$LEFT"
+          echo "Sin base temporal: $DB_NAME"
