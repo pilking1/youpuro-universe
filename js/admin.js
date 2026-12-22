@@ -30,8 +30,8 @@ function render(users){
  '<div class="user-actions">'+actions(u)+'</div></article>').join("");
  usersNode.querySelectorAll("button[data-action]").forEach(b=>b.addEventListener("click",()=>act(b.closest("[data-user]").dataset.user,b)));
 }
-async function load(){
- say("");usersNode.innerHTML='<div class="loading">Cargando cuentas…</div>';
+async function load({clearMessage=true}={}){
+ if(clearMessage)say("");usersNode.innerHTML='<div class="loading">Cargando cuentas…</div>';
  try{const p=await api("/api/admin");render(p.users||[])}
  catch(e){say(e.message,true);usersNode.innerHTML='<div class="empty">No se pudo abrir la administración.</div>'}
 }
@@ -41,7 +41,7 @@ async function act(userId,b){
  if(action==="revoke_ban"){if(!confirm("¿Levantar esta suspensión?"))return;body.banId=Number(b.dataset.ban);delete body.userId}
  if(action==="grant_role"||action==="revoke_role"){body.role=b.dataset.role;if(!confirm(action==="grant_role"?"¿Asignar este rol?":"¿Retirar este rol?"))return}
  b.disabled=true;say("Procesando…");
- try{const p=await api("/api/admin",{method:"POST",body:JSON.stringify(body)});say("Acción completada para @"+(p.username||"la cuenta")+".");await load()}
+ try{const p=await api("/api/admin",{method:"POST",body:JSON.stringify(body)});await load({clearMessage:false});say("Acción completada para @"+(p.username||"la cuenta")+".")}
  catch(e){say(e.message,true);b.disabled=false}
 }
 async function start(){
