@@ -1,6 +1,6 @@
 // POST /api/auth/bootstrap-owner
-// Creacion unica de la cuenta propietaria YouPuro. Requiere OWNER_BOOTSTRAP_SECRET
-// configurado como secret unicamente en el entorno beta de Cloudflare Pages.
+// Creación única de la cuenta propietaria YouPuro. Requiere OWNER_BOOTSTRAP_SECRET
+// configurado solo en el entorno de destino autorizado y retirado tras el bootstrap.
 import {
   fail, json, validatePassword, usernameKeys, hashPassword, createSession,
   sessionCookie, consumeRateLimit, clientIp, checkOrigin,
