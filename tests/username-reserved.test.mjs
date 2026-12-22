@@ -1,32 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  normalizeUsernameKey,
-  normalizeUsernameKeyCandidates,
-  isReservedUsername
-} from "../functions/api/_account.js";
+import { usernameKeys, isReservedUsername } from "../functions/api/_account.js";
 
-test("canonical username key continues to map 1 to i", () => {
-  assert.equal(normalizeUsernameKey("Wei1is"), "weiiis");
-  assert.equal(normalizeUsernameKey("F1exp3jo"), "fiexpejo");
-  assert.equal(normalizeUsernameKey("PolloF1ex"), "pollofiex");
+test("canonical username key maps digit one to i", () => {
+  assert.equal(usernameKeys("Wei1is").canonical, "weiiis");
+  assert.equal(usernameKeys("F1exp3jo").canonical, "fiexpejo");
+  assert.equal(usernameKeys("PolloF1ex").canonical, "pollofiex");
 });
 
-test("reserved-name candidates include both interpretations of digit one", () => {
-  assert.deepEqual(normalizeUsernameKeyCandidates("Wei1is"), ["weiiis", "weilis"]);
-  assert.deepEqual(normalizeUsernameKeyCandidates("F1exp3jo"), ["fiexpejo", "flexpejo"]);
-  assert.deepEqual(normalizeUsernameKeyCandidates("PolloF1ex"), ["pollofiex", "polloflex"]);
+test("alternate username key maps digit one to l", () => {
+  assert.equal(usernameKeys("Wei1is").alternate, "weilis");
+  assert.equal(usernameKeys("F1exp3jo").alternate, "flexpejo");
+  assert.equal(usernameKeys("PolloF1ex").alternate, "polloflex");
 });
 
-test("all three reported bypasses are rejected by the shared server lookup", async () => {
+test("reserved-name lookup rejects both interpretations of digit one", async () => {
   const reserved = new Set(["weilis", "flexpejo", "polloflex"]);
   const db = {
     prepare(sql) {
       return {
         bind(...values) {
+          assert.match(sql, /normalized IN \(\?, \?\)/);
           return {
             async first() {
-              return values.some(value => reserved.has(value)) ? { reserved: 1 } : null;
+              return values.some(value => reserved.has(value)) ? { reservado: 1 } : null;
             }
           };
         }
@@ -37,16 +34,4 @@ test("all three reported bypasses are rejected by the shared server lookup", asy
   for (const username of ["Wei1is", "F1exp3jo", "PolloF1ex"]) {
     assert.equal(await isReservedUsername(db, username), true, username);
   }
-});
-
-test("lookup uses a single placeholder when both normalizations are identical", async () => {
-  let sql = "";
-  const db = {
-    prepare(value) {
-      sql = value;
-      return { bind: () => ({ first: async () => ({ reserved: 1 }) }) };
-    }
-  };
-  assert.equal(await isReservedUsername(db, "Weilis"), true);
-  assert.match(sql, /normalized IN \(\?\)/);
 });
