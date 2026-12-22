@@ -148,3 +148,11 @@ test('migration 0008 avoids NULL normalized-name false positives on insert and u
   const guard = /a\.username_normalized IS NOT NULL AND a\.username_normalized = NEW\.username_normalized/gi;
   assert.equal([...sql.matchAll(guard)].length, 2, 'both account replacement triggers must guard NULL');
 });
+
+test('migration 0008 prevents changing either owner username field', async () => {
+  const sql = await readFile(new URL('../migrations/0008_protect_owner.sql', import.meta.url), 'utf8');
+  assert.match(sql, /CREATE TRIGGER yu_owner_account_no_username_update\\s+BEFORE UPDATE ON yu_accounts/i);
+  assert.match(sql, /OLD\\.username IS NOT NEW\\.username OR OLD\\.username_normalized IS NOT NEW\\.username_normalized/i);
+  assert.match(sql, /WHERE user_id = OLD\\.id AND role = 'owner'/i);
+  assert.match(sql, /RAISE\\(ABORT, 'owner_protected'\\)/i);
+});
