@@ -37,7 +37,7 @@ async function load(){
 }
 async function act(userId,b){
  const action=b.dataset.action,body={action,userId};
- if(action==="ban"){const reason=prompt("Motivo de la suspensión:");if(!reason)return;const days=Number(prompt("Duración en días (moderador: máximo 7).","1"));if(!Number.isInteger(days)||days<1)return alert("Duración no válida.");body.reason=reason;body.days=days}
+ if(action==="ban"){const reason=prompt("Motivo de la suspensión:");if(!reason)return;const duration=prompt(role==="owner"||role==="admin"?"Duración en días o escribe PERMANENTE:":"Duración en días (máximo 7):","1");if(duration===null)return;body.reason=reason;if((role==="owner"||role==="admin")&&duration.trim().toUpperCase()==="PERMANENTE"){body.permanent=true}else{const days=Number(duration);if(!Number.isInteger(days)||days<1)return alert("Duración no válida.");body.days=days}}
  if(action==="revoke_ban"){if(!confirm("¿Levantar esta suspensión?"))return;body.banId=Number(b.dataset.ban);delete body.userId}
  if(action==="grant_role"||action==="revoke_role"){body.role=b.dataset.role;if(!confirm(action==="grant_role"?"¿Asignar este rol?":"¿Retirar este rol?"))return}
  b.disabled=true;say("Procesando…");
