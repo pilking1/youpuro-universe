@@ -114,3 +114,17 @@ WHEN EXISTS (
 BEGIN
   SELECT RAISE(ABORT, 'owner_protected');
 END;
+
+-- La identidad oficial del owner es inmutable: cambiar cualquiera de los dos
+-- campos podría liberar o alterar el nombre reservado YouPuro.
+-- Para corregirlos después de aplicar esta migración hará falta otra migración autorizada.
+CREATE TRIGGER yu_owner_account_no_username_update
+BEFORE UPDATE ON yu_accounts
+WHEN (OLD.username IS NOT NEW.username OR OLD.username_normalized IS NOT NEW.username_normalized)
+  AND EXISTS (
+    SELECT 1 FROM yu_account_roles
+    WHERE user_id = OLD.id AND role = 'owner'
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'owner_protected');
+END;
