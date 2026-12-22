@@ -1,4 +1,5 @@
 import { getSession, accountActorHash, hashHex, checkOrigin } from "./_account.js";
+import { getAccountAccess } from "./_permissions.js";
 import { normalizeView, recordView, getViewCounts } from "../_lib/views.js";
 
 const JSON_HEADERS = {
@@ -92,6 +93,17 @@ export async function onRequestPost(context) {
     return json({error:"Reacción no válida."},400);
   }
   try{
+    const user = await getSession(context);
+    if (user) {
+      const access = await getAccountAccess(db, user.id);
+      if (access.isBanned) {
+        return json({
+          error: "La cuenta está suspendida.",
+          code: "account_suspended",
+          suspension: access.activeBan
+        }, 403);
+      }
+    }
     const visitorHash=await resolveActor(context,visitorId);
     if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
     if(active){
