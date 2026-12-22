@@ -171,6 +171,16 @@ test('moderador no puede suspender por más de siete días ni levantar suspensio
     action: 'ban', userId: userId, reason: 'Permanente prohibida', permanent: true
   }, moderator.token);
   assert.equal(permanent.status, 403);
+  const allowed = await adminAction({
+    action: 'ban', userId: userId, reason: 'Suspensión válida de siete días', days: 7
+  }, moderator.token);
+  assert.equal(allowed.status, 200);
+  const ban = await env.PARATI_DB.prepare(
+    'SELECT id FROM yu_account_bans WHERE user_id=? AND revoked_at IS NULL'
+  ).bind(userId).first();
+  const cannotRevoke = await adminAction({ action: 'revoke_ban', banId: ban.id }, moderator.token);
+  assert.equal(cannotRevoke.status, 403);
+  assert.equal((await adminAction({ action: 'revoke_ban', banId: ban.id })).status, 200);
 });
 
 test('no se permite crear un segundo owner', async () => {
