@@ -25,6 +25,7 @@ export function canBanRole(actor,target){
   return false;
 }
 export function maxBanDays(actor){return actor==="moderator"?7:actor==="owner"||actor==="admin"?365:0;}
+export function canBanPermanently(actor){return actor==="owner"||actor==="admin";}
 function reasonOk(v){return typeof v==="string"&&v.trim().length>=3&&v.trim().length<=500;}
 
 export async function onRequestGet(context){
@@ -57,15 +58,17 @@ export async function onRequestPost(context){
       if(t.id===user.id)return fail(400,"self_ban_forbidden","No puedes suspender tu propia cuenta.");
       if(!canBanRole(access.role,ta.role))return fail(403,ta.role==="owner"?"owner_protected":"role_forbidden",ta.role==="owner"?"La cuenta owner está protegida.":"No tienes permisos para suspender ese rol.");
       if(!reasonOk(body.reason))return fail(400,"invalid_reason","Motivo obligatorio (3–500 caracteres).");
+      const permanent=body.permanent===true;
+      if(permanent&&!canBanPermanently(access.role))return fail(403,"permanent_ban_forbidden","Solo owner y admin pueden imponer suspensiones permanentes.");
       const days=Number(body.days),max=maxBanDays(access.role);
-      if(!Number.isInteger(days)||days<1||days>max)return fail(400,"invalid_duration",`Duración permitida: 1–${max} días.`);
+      if(!permanent&&(!Number.isInteger(days)||days<1||days>max))return fail(400,"invalid_duration",`Duración permitida: 1–${max} días.`);
       if(ta.isBanned)return fail(409,"already_suspended","La cuenta ya está suspendida.");
-      const ts=now(),expires=ts+days*86400;
+      const ts=now(),expires=permanent?null:ts+days*86400;
       await db.batch([
         db.prepare("INSERT INTO yu_account_bans(user_id,actor_id,reason,created_at,expires_at) VALUES(?,?,?,?,?)").bind(t.id,user.id,body.reason.trim(),ts,expires),
-        db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'ban_created',?,?)").bind(user.id,t.id,JSON.stringify({reason:body.reason.trim(),days}),ts)
+        db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'ban_created',?,?)").bind(user.id,t.id,JSON.stringify({reason:body.reason.trim(),permanent,days:permanent?null:days}),ts)
       ]);
-      return json({ok:true,action:"ban_created",username:t.username,expiresAt:expires});
+      return json({ok:true,action:"ban_created",username:t.username,permanent,expiresAt:expires});
     }
     if(body.action==="revoke_ban"){
       if(!["owner","admin"].includes(access.role))return fail(403,"role_forbidden","Solo owner y admin pueden levantar suspensiones.");
