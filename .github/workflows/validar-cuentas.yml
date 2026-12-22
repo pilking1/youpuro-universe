@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: validacion-cuentas-d1
+          ref: 30442dd4b23a31fb47f30d50d7156bc001e0feb5
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -46,7 +46,6 @@ jobs:
           echo "$RESPONSE" | jq -e '.success == true' >/dev/null
           DB_ID="$(echo "$RESPONSE" | jq -r '.result.uuid')"
           test -n "$DB_ID" && test "$DB_ID" != "null"
-          # Bloqueo explícito: jamás aceptar las bases persistentes conocidas.
           [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
           [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
           echo "name=$DB_NAME" >> "$GITHUB_OUTPUT"
