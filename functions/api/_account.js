@@ -70,32 +70,28 @@ export function validatePassword(value) {
   return { ok: true };
 }
 
-// Misma regla que la migración 0005: minúsculas, sin tildes, 0→o 3→e 4→a 5→s 7→t @→a $→s,
-// sin espacios, puntos, guiones ni guiones bajos. El "1" es ambiguo: se calcula como i y como l.
+// Misma regla que la migración 0005 para los nombres admitidos: minúsculas,
+// 0→o, 1→i, 3→e, 4→a, 5→s, 7→t y sin separadores.
+// Los nombres de usuario admitidos son ASCII; se usa una sola clave canónica
+// para que registro, disponibilidad e índice único apliquen la misma regla.
 export function usernameKeys(name) {
-  const base = String(name)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  const canonical = String(name)
     .toLowerCase()
     .replace(/0/g, 'o')
+    .replace(/1/g, 'i')
     .replace(/3/g, 'e')
     .replace(/4/g, 'a')
     .replace(/5/g, 's')
     .replace(/7/g, 't')
-    .replace(/@/g, 'a')
-    .replace(/\$/g, 's')
-    .replace(/[\s._-]+/g, '');
-  return {
-    canonical: base.replace(/1/g, 'i'), // es la que se guarda en username_normalized
-    alternate: base.replace(/1/g, 'l'),
-  };
+    .replace(/[@$\s._-]+/g, '');
+  return { canonical };
 }
 
 export async function isReservedUsername(db, username) {
-  const { canonical, alternate } = usernameKeys(username);
+  const { canonical } = usernameKeys(username);
   const row = await db
-    .prepare('SELECT 1 AS reservado FROM reserved_names WHERE normalized IN (?, ?) LIMIT 1')
-    .bind(canonical, alternate)
+    .prepare('SELECT 1 AS reservado FROM reserved_names WHERE normalized = ? LIMIT 1')
+    .bind(canonical)
     .first();
   return !!row;
 }
