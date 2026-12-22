@@ -30,7 +30,8 @@ async function resolveActor(context, visitorId) {
   return null;
 }
 
-// Devuelve una respuesta 403 para cualquier operación de una cuenta suspendida.
+// Devuelve 403 antes de permitir cualquier operación a una cuenta suspendida.
+// No convierte una sesión suspendida en visitante anónimo.
 export async function suspendedAccountResponse(context) {
   const user = await getSession(context);
   if (!user) return null;
@@ -68,13 +69,15 @@ async function readCounts(db,imageIds,visitorHash) {
 export async function onRequestGet(context) {
   const db=context.env.PARATI_DB;
   if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
-  const params=new URL(context.request.url).searchParams;
-  const ids=[...new Set((params.get("ids")||"").split(",").filter(Boolean))];
-  const visitor=params.get("visitor");
-  if(!ids.length||ids.length>70||ids.some(id=>!validImageId(id))){
-    return json({error:"Solicitud de contadores no válida."},400);
-  }
-  try{
+  try {
+    const suspended = await suspendedAccountResponse(context);
+    if (suspended) return suspended;
+    const params=new URL(context.request.url).searchParams;
+    const ids=[...new Set((params.get("ids")||"").split(",").filter(Boolean))];
+    const visitor=params.get("visitor");
+    if(!ids.length||ids.length>70||ids.some(id=>!validImageId(id))){
+      return json({error:"Solicitud de contadores no válida."},400);
+    }
     const visitorHash=await resolveActor(context,visitor);
     if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
     return json({items:await readCounts(db,ids,visitorHash)});
@@ -87,6 +90,12 @@ export async function onRequestPost(context) {
   const db=context.env.PARATI_DB;
   if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
   if(!checkOrigin(context.request))return json({error:"Solicitud no permitida."},403);
+  try {
+    const suspended = await suspendedAccountResponse(context);
+    if (suspended) return suspended;
+  } catch {
+    return json({error:"No se pudo verificar el estado de la cuenta."},500);
+  }
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
   if(body?.action==="view"){
