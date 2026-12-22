@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { onRequestPost } from '../functions/api/admin.js';
 import { getAccountAccess } from '../functions/api/_permissions.js';
-import { sha256Hex } from '../functions/api/_account.js';
+import { sha256Hex, hashPassword } from '../functions/api/_account.js';
+import { onRequestPost as loginPost } from '../functions/api/auth/login.js';
+import { onRequestGet as sessionGet } from '../functions/api/auth/session.js';
+import { onRequestGet as accountDataGet } from '../functions/api/account/data.js';
+import { onRequestGet as statsGet } from '../functions/api/parati-stats.js';
 
 globalThis.crypto ??= webcrypto;
 
@@ -32,6 +36,8 @@ function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targe
         const [userId,now]=values;
         return state.bans.filter(b=>b.user_id===userId&&b.revoked_at===null&&(b.expires_at===null||b.expires_at>now)).sort((a,b)=>b.created_at-a.created_at)[0]||null;
       }
+      if(sql.includes('SELECT id, username, password_hash FROM yu_accounts')){return {...state.target,password_hash:state.passwordHash};}
+      if(sql.includes('SELECT attempts FROM yu_auth_limits'))return {attempts:0};
       if(sql.includes('SELECT id, username FROM yu_accounts')){
         const id=values[0];return [state.actor,state.target].find(x=>x.id===id)||null;
       }
@@ -134,4 +140,45 @@ test('owner or admin can revoke a permanent suspension and restore account acces
   access=await getAccountAccess(db,'target-1');
   assert.equal(access.isBanned,false);
   assert.equal(db.state.logs.length,2);
+});
+
+async function userContext(db,userId,method='GET',path='/api/auth/session',body){
+  const token='b'.repeat(64),hash=await sha256Hex(token);
+  db.state.sessions.set(hash,{id:userId,username:userId});
+  return {env:{PARATI_DB:db},request:new Request('https://preview.example'+path,{
+    method,headers:{Cookie:'yu_session='+token,Origin:'https://preview.example',...(body?{'Content-Type':'application/json'}:{})},
+    ...(body?{body:JSON.stringify(body)}:{})
+  })};
+}
+
+test('a permanent suspension blocks login even with the correct password',async()=>{
+  const db=makeD1({actorRole:'owner'});
+  db.state.passwordHash=await hashPassword('Correct-test-password-123');
+  db.state.bans.push({id:1,user_id:'target-1',actor_id:'staff-1',reason:'Prueba de bloqueo permanente',created_at:100,expires_at:null,revoked_at:null});
+  const request=new Request('https://preview.example/api/auth/login',{
+    method:'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':'203.0.113.10'},
+    body:JSON.stringify({username:'target-1',password:'Correct-test-password-123'})
+  });
+  const response=await loginPost({request,env:{PARATI_DB:db}});
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).code,'account_suspended');
+  assert.equal(db.state.sessions.size,0);
+});
+
+test('an already signed-in suspended account sees suspension details and cannot use protected endpoints',async()=>{
+  const db=makeD1({actorRole:'owner'});
+  db.state.bans.push({id:1,user_id:'target-1',actor_id:'staff-1',reason:'Prueba de sesión suspendida',created_at:100,expires_at:null,revoked_at:null});
+  const session=await sessionGet(await userContext(db,'target-1'));
+  const sessionBody=await session.json();
+  assert.equal(session.status,200);
+  assert.equal(sessionBody.access.isBanned,true);
+  assert.equal(sessionBody.access.activeBan.expires_at,null);
+
+  const accountResponse=await accountDataGet(await userContext(db,'target-1', 'GET','/api/account/data'));
+  assert.equal(accountResponse.status,403);
+  assert.equal((await accountResponse.json()).code,'account_suspended');
+
+  const statsResponse=await statsGet(await userContext(db,'target-1','GET','/api/parati-stats?ids=wallpaper-1&visitor='));
+  assert.equal(statsResponse.status,403);
+  assert.equal((await statsResponse.json()).code,'account_suspended');
 });
