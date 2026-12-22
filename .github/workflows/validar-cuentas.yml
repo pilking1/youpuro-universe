@@ -94,8 +94,18 @@ jobs:
           API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
           AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
           find_id() {
-            curl --fail-with-body -sS "$API?name=$DB_NAME" -H "$AUTH" |
-              jq -er --arg n "$DB_NAME" 'if .success then [.result[] | select(.name==$n) | .uuid] | join("\n") else error("fallo API") end'
+            local response
+            response="$(mktemp)"
+            curl --fail-with-body -sS "$API?name=$DB_NAME" -H "$AUTH" > "$response"
+            jq -e '.success == true' "$response" >/dev/null
+            jq -r --arg n "$DB_NAME" '
+              [.result[] | select(.name == $n) | .uuid] |
+              if length > 1 then error("más de una D1 temporal con el mismo nombre")
+              elif length == 1 then .[0]
+              else ""
+              end
+            ' "$response"
+            rm -f "$response"
           }
           DB_ID="$(find_id)"
           if [[ -n "$DB_ID" ]]; then
