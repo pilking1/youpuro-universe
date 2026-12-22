@@ -1,231 +1,248 @@
-const encoder = new TextEncoder();
-const SESSION_COOKIE = "yu_session";
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
+// Utilidades del sistema de cuentas de YouPuro Universe.
+// Solo usuario y contraseña. Base de datos: binding PARATI_DB (D1).
 
-export function json(data, status = 200, extraHeaders = {}) {
+export const PBKDF2_ITERATIONS = 100000; // máximo que admite Cloudflare Workers
+export const SESSION_SECONDS = 30 * 24 * 60 * 60; // 30 días
+export const COOKIE_NAME = 'yu_session';
+export const MSG_TAKEN = 'Ese nombre no está disponible, el usuario está ocupado';
+
+// ---------- Respuestas ----------
+
+export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, max-age=0",
-      "X-Content-Type-Options": "nosniff",
-      ...extraHeaders
-    }
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...headers,
+    },
   });
 }
 
-export function database(context) {
-  return context.env.PARATI_DB || null;
+// "code" es un código corto para saber en qué paso falló, sin revelar detalles internos.
+export function fail(status, code, error, headers = {}) {
+  return json({ ok: false, code, error }, status, headers);
 }
 
-export function validUsername(value) {
-  return typeof value === "string" && /^[a-zA-Z0-9_]{3,20}$/.test(value);
+// ---------- Utilidades de bytes ----------
+
+const toHex = (buf) =>
+  [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+function fromHex(hex) {
+  if (typeof hex !== 'string' || hex.length === 0 || hex.length % 2 !== 0 || !/^[0-9a-f]+$/.test(hex)) {
+    return null;
+  }
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
 }
 
-export function validPassword(value) {
-  return typeof value === "string" && value.length >= 10 && value.length <= 128;
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
 }
 
-export function validImageId(value) {
-  return typeof value === "string" && value.length > 0 &&
-    value.length <= 180 && /^[a-zA-Z0-9_-]+$/.test(value);
+export async function sha256Hex(text) {
+  const data = new TextEncoder().encode(String(text));
+  return toHex(await crypto.subtle.digest('SHA-256', data));
 }
 
-export function normalizeUsername(value) {
-  return value.trim().toLowerCase();
+// ---------- Nombres de usuario ----------
+
+export function validateUsername(value) {
+  const username = typeof value === 'string' ? value.trim() : '';
+  if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+    return { ok: false, error: 'El usuario debe tener de 3 a 24 caracteres: letras, números, punto, guion o guion bajo.' };
+  }
+  return { ok: true, username };
+}
+
+export function validatePassword(value) {
+  if (typeof value !== 'string' || value.length < 8) {
+    return { ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' };
+  }
+  if (value.length > 128) {
+    return { ok: false, error: 'La contraseña es demasiado larga (máximo 128 caracteres).' };
+  }
+  return { ok: true };
+}
+
+// Misma regla que la migración 0005 para los nombres admitidos: minúsculas,
+// 0→o, 1→i, 3→e, 4→a, 5→s, 7→t y sin separadores.
+// Los nombres de usuario admitidos son ASCII; se usa una sola clave canónica
+// para que registro, disponibilidad e índice único apliquen la misma regla.
+export function usernameKeys(name) {
+  const canonical = String(name)
+    .toLowerCase()
+    .replace(/0/g, 'o')
+    .replace(/1/g, 'i')
+    .replace(/3/g, 'e')
+    .replace(/4/g, 'a')
+    .replace(/5/g, 's')
+    .replace(/7/g, 't')
+    .replace(/[@$\s._-]+/g, '');
+  return { canonical };
+}
+
+export async function isReservedUsername(db, username) {
+  const { canonical } = usernameKeys(username);
+  const row = await db
+    .prepare('SELECT 1 AS reservado FROM reserved_names WHERE normalized = ? LIMIT 1')
+    .bind(canonical)
+    .first();
+  return !!row;
+}
+
+// ---------- Contraseñas (PBKDF2 con WebCrypto) ----------
+
+async function derive(password, salt, iterations) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+}
+
+// Formato guardado: pbkdf2$iteraciones$sal$hash
+export async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const bits = await derive(password, salt, PBKDF2_ITERATIONS);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(salt)}$${toHex(bits)}`;
+}
+
+export async function verifyPassword(password, stored) {
+  const parts = String(stored || '').split('$');
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+  const iterations = Number(parts[1]);
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > PBKDF2_ITERATIONS) return false;
+  const salt = fromHex(parts[2]);
+  const expected = fromHex(parts[3]);
+  if (!salt || !expected) return false;
+  const actual = new Uint8Array(await derive(password, salt, iterations));
+  return timingSafeEqual(actual, expected);
+}
+
+// Hash de relleno para que el login tarde parecido cuando el usuario no existe.
+export const DUMMY_HASH = `pbkdf2$${PBKDF2_ITERATIONS}$${'00'.repeat(16)}$${'00'.repeat(32)}`;
+
+// ---------- Sesiones ----------
+
+export function readCookie(request, name) {
+  const header = request.headers.get('Cookie') || '';
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > -1 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return null;
+}
+
+export function sessionCookie(token, maxAge = SESSION_SECONDS) {
+  return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
+export async function createSession(db, userId) {
+  const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+  const tokenHash = await sha256Hex(token); // en la base solo se guarda el hash
+  const now = Math.floor(Date.now() / 1000);
+  await db
+    .prepare('INSERT INTO yu_sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
+    .bind(tokenHash, String(userId), now + SESSION_SECONDS, now)
+    .run();
+  return token;
+}
+
+export async function getSessionUser(request, db) {
+  const token = readCookie(request, COOKIE_NAME);
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
+  const tokenHash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await db
+    .prepare(
+      `SELECT a.id AS id, a.username AS username
+         FROM yu_sessions s JOIN yu_accounts a ON a.id = s.user_id
+        WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+    )
+    .bind(tokenHash, now)
+    .first();
+  return row ? { id: row.id, username: row.username } : null;
+}
+
+export async function deleteSession(request, db) {
+  const token = readCookie(request, COOKIE_NAME);
+  if (!token) return;
+  const tokenHash = await sha256Hex(token);
+  await db.prepare('DELETE FROM yu_sessions WHERE token_hash = ?').bind(tokenHash).run();
+}
+
+// ---------- Límite de intentos (tabla yu_auth_limits) ----------
+
+export function clientIp(request) {
+  return request.headers.get('CF-Connecting-IP') || 'desconocida';
+}
+
+// Devuelve true si se superó el máximo de intentos dentro de la ventana.
+export async function consumeRateLimit(db, scope, max, windowSeconds) {
+  const key = await sha256Hex(scope);
+  const now = Math.floor(Date.now() / 1000);
+  const cutoff = now - windowSeconds;
+  await db
+    .prepare(
+      `INSERT INTO yu_auth_limits (limit_key, attempts, window_start) VALUES (?, 1, ?)
+       ON CONFLICT(limit_key) DO UPDATE SET
+         attempts = CASE WHEN window_start <= ? THEN 1 ELSE attempts + 1 END,
+         window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END`
+    )
+    .bind(key, now, cutoff, cutoff, now)
+    .run();
+  const row = await db.prepare('SELECT attempts FROM yu_auth_limits WHERE limit_key = ?').bind(key).first();
+  return !!row && row.attempts > max;
+}
+
+export async function clearRateLimit(db, scope) {
+  const key = await sha256Hex(scope);
+  await db.prepare('DELETE FROM yu_auth_limits WHERE limit_key = ?').bind(key).run();
+}
+
+// ---------- Compatibilidad con endpoints existentes ----------
+// Mantiene funcionando Para ti mientras el nuevo sistema de cuentas se integra.
+export const hashHex = sha256Hex;
+
+export async function getSession(context) {
+  if (!context?.request || !context?.env?.PARATI_DB) return null;
+  return getSessionUser(context.request, context.env.PARATI_DB);
+}
+
+export async function accountActorHash(userId) {
+  return sha256Hex(`youpuro-account:${userId}`);
 }
 
 export function checkOrigin(request) {
-  const origin = request.headers.get("Origin");
+  const origin = request.headers.get('Origin');
   return !!origin && origin === new URL(request.url).origin;
 }
 
 export async function readJson(request) {
-  const length = Number(request.headers.get("Content-Length") || 0);
+  const length = Number(request.headers.get('Content-Length') || 0);
   if (length > 20000) return null;
   try {
-    const body = await request.json();
-    return body && typeof body === "object" && !Array.isArray(body) ? body : null;
+    const value = await request.json();
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   } catch {
     return null;
   }
 }
 
-export function cookieValue(request, name = SESSION_COOKIE) {
-  const cookie = request.headers.get("Cookie") || "";
-  for (const part of cookie.split(";")) {
-    const index = part.indexOf("=");
-    if (index < 0) continue;
-    if (part.slice(0, index).trim() === name) {
-      return part.slice(index + 1).trim();
-    }
-  }
-  return "";
+export function validImageId(value) {
+  return typeof value === 'string' && value.length > 0 &&
+    value.length <= 180 && /^[a-zA-Z0-9_-]+$/.test(value);
 }
 
-export function sessionCookie(token) {
-  return SESSION_COOKIE + "=" + token +
-    "; Path=/; Max-Age=" + SESSION_SECONDS +
-    "; HttpOnly; Secure; SameSite=Lax";
-}
-
-export function expiredCookie() {
-  return SESSION_COOKIE + "=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax";
-}
-
-export function randomHex(bytes = 32) {
-  const value = crypto.getRandomValues(new Uint8Array(bytes));
-  return toHex(value);
-}
-
-export function toHex(bytes) {
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-}
-
-export async function hashHex(value) {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
-  return toHex(new Uint8Array(digest));
-}
-
-export async function hashPassword(password) {
-  const iterations = 600000;
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey(
-    "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-  );
-  return "pbkdf2$" + iterations + "$" + toHex(salt) + "$" + toHex(new Uint8Array(bits));
-}
-
-export async function verifyPassword(password, stored) {
-  if (typeof stored !== "string") return false;
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-  const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
-  try {
-    const salt = new Uint8Array(parts[2].match(/.{2}/g).map(x => parseInt(x, 16)));
-    const expected = parts[3];
-    const key = await crypto.subtle.importKey(
-      "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
-    );
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-    );
-    return constantTimeEqual(toHex(new Uint8Array(bits)), expected);
-  } catch {
-    return false;
-  }
-}
-
-export function constantTimeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return mismatch === 0;
-}
-
-export async function consumeRateLimit(db, request, scope, username, max = 8) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const key = await hashHex(scope + "|" + ip + "|" + normalizeUsername(username || ""));
-  const now = Math.floor(Date.now() / 1000);
-  const windowStart = now - 900;
-  await db.prepare("DELETE FROM yu_auth_limits WHERE window_start < ?").bind(now - 86400).run();
-  await db.prepare(
-    "INSERT INTO yu_auth_limits (limit_key, attempts, window_start) VALUES (?, 1, ?) " +
-    "ON CONFLICT(limit_key) DO UPDATE SET " +
-    "attempts = CASE WHEN window_start < ? THEN 1 ELSE attempts + 1 END, " +
-    "window_start = CASE WHEN window_start < ? THEN ? ELSE window_start END"
-  ).bind(key, now, windowStart, windowStart, now).run();
-  const row = await db.prepare(
-    "SELECT attempts FROM yu_auth_limits WHERE limit_key = ?"
-  ).bind(key).first();
-  return Number(row?.attempts || 0) <= max;
-}
-
-export async function createSession(db, userId) {
-  const token = randomHex(32);
-  const tokenHash = await hashHex(token);
-  const expires = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-  await db.prepare(
-    "INSERT INTO yu_sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)"
-  ).bind(tokenHash, userId, expires, Math.floor(Date.now() / 1000)).run();
-  return sessionCookie(token);
-}
-
-export async function getSession(context) {
-  const db = database(context);
-  if (!db) return null;
-  const token = cookieValue(context.request);
-  if (!/^[a-f0-9]{64}$/i.test(token)) return null;
-  const tokenHash = await hashHex(token);
-  const now = Math.floor(Date.now() / 1000);
-  const row = await db.prepare(
-    "SELECT u.id, u.username FROM yu_sessions s " +
-    "JOIN yu_accounts u ON u.id = s.user_id " +
-    "WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1"
-  ).bind(tokenHash, now).first();
-  return row ? { id: row.id, username: row.username } : null;
-}
-
-export async function deleteCurrentSession(context) {
-  const db = database(context);
-  const token = cookieValue(context.request);
-  if (db && /^[a-f0-9]{64}$/i.test(token)) {
-    const tokenHash = await hashHex(token);
-    await db.prepare("DELETE FROM yu_sessions WHERE token_hash = ?").bind(tokenHash).run();
-  }
-}
-
-export async function accountActorHash(userId) {
-  return hashHex("youpuro-account:" + userId);
-}
-
-export function makeRecoveryCode() {
-  const raw = randomHex(16).toUpperCase();
-  return raw.match(/.{1,8}/g).join("-");
-}
-
-export async function hashRecoveryCode(code) {
-  return hashHex(String(code || "").replace(/[^a-f0-9]/gi, "").toLowerCase());
-}
-
-export function publicUser(user) {
-  return { id: user.id, username: user.username };
-}
-
-
-export function normalizeSecurityAnswer(value) {
-  return String(value || "").normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("und");
-}
-
-export async function hashSecurityAnswer(answer) {
-  const normalized = normalizeSecurityAnswer(answer);
-  const iterations = 600000;
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey("raw", encoder.encode(normalized), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-  );
-  return "pbkdf2$" + iterations + "$" + toHex(salt) + "$" + toHex(new Uint8Array(bits));
-}
-
-export async function verifySecurityAnswer(answer, stored) {
-  if (typeof stored !== "string") return false;
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-  const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
-  try {
-    const salt = new Uint8Array(parts[2].match(/.{2}/g).map(x => parseInt(x, 16)));
-    const key = await crypto.subtle.importKey("raw", encoder.encode(normalizeSecurityAnswer(answer)), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, key, 256
-    );
-    return constantTimeEqual(toHex(new Uint8Array(bits)), parts[3]);
-  } catch {
-    return false;
-  }
+export function expiredSessionCookie() {
+  return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 }
