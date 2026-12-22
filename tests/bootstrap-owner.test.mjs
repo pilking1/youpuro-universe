@@ -6,7 +6,7 @@ import { onRequestPost } from '../functions/api/auth/bootstrap-owner.js';
 
 globalThis.crypto ??= webcrypto;
 
-function makeDb({ owner = false, account = false, reserved = true, sessionFails = false } = {}) {
+function makeDb({ owner = false, account = false, reserved = true, sessionFails = false, batchError = null } = {}) {
   const state = { owner, account, reserved, sessionFails, attempts: 0, accounts: [], roles: [], logs: [], sessions: [], sessionCalls: 0 };
   function statement(sql, values = []) {
     return {
@@ -34,6 +34,7 @@ function makeDb({ owner = false, account = false, reserved = true, sessionFails 
     state,
     prepare(sql) { return statement(sql); },
     async batch(statements) {
+      if (batchError) throw new Error(batchError);
       for (const item of statements) {
         if (item.sql.includes('INSERT INTO yu_accounts')) { state.accounts.push(item.values); state.account = true; }
         else if (item.sql.includes('INSERT INTO yu_account_roles')) {
@@ -70,6 +71,20 @@ test('creates the fixed YouPuro owner, audit record and session once', async () 
   assert.equal(db.state.sessionCalls, 1, 'createSession reached the D1 insert');
   assert.equal(db.state.sessions.length, 1);
   assert.match(response.headers.get('Set-Cookie'), /^yu_session=/);
+});
+
+test('maps owner_protected from a D1 trigger to HTTP 403, including wrapped D1 messages', async () => {
+  const db = makeDb({ batchError: 'D1_ERROR: constraint failed in trigger: owner_protected (code 1811)' });
+  const response = await onRequestPost(makeContext(db));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, 'owner_protected');
+});
+
+test('does not turn unrelated D1 errors into HTTP 403', async () => {
+  const db = makeDb({ batchError: 'D1_ERROR: temporary database failure' });
+  const response = await onRequestPost(makeContext(db));
+  assert.equal(response.status, 500);
+  assert.equal((await response.json()).code, 'err_owner_bootstrap');
 });
 
 test('refuses to create a second owner', async () => {
