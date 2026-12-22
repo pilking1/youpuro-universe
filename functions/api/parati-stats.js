@@ -30,6 +30,19 @@ async function resolveActor(context, visitorId) {
   return null;
 }
 
+// Devuelve una respuesta 403 para cualquier operación de una cuenta suspendida.
+export async function suspendedAccountResponse(context) {
+  const user = await getSession(context);
+  if (!user) return null;
+  const access = await getAccountAccess(context.env.PARATI_DB, user.id);
+  if (!access.isBanned) return null;
+  return json({
+    error: "La cuenta está suspendida.",
+    code: "account_suspended",
+    suspension: access.activeBan
+  }, 403);
+}
+
 async function readCounts(db,imageIds,visitorHash) {
   if(!imageIds.length)return {};
   const placeholders=imageIds.map(()=>"?").join(",");
@@ -93,17 +106,6 @@ export async function onRequestPost(context) {
     return json({error:"Reacción no válida."},400);
   }
   try{
-    const user = await getSession(context);
-    if (user) {
-      const access = await getAccountAccess(db, user.id);
-      if (access.isBanned) {
-        return json({
-          error: "La cuenta está suspendida.",
-          code: "account_suspended",
-          suspension: access.activeBan
-        }, 403);
-      }
-    }
     const visitorHash=await resolveActor(context,visitorId);
     if(!visitorHash)return json({error:"Identificador de visitante no válido."},400);
     if(active){
