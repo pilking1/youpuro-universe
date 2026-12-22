@@ -91,6 +91,12 @@ export async function onRequestPost({ request, env }) {
     ]);
   } catch (error) {
     const message = String((error && error.message) || error);
+    // D1 puede envolver el texto del trigger en un mensaje más largo.
+    // Solo este marcador de protección se traduce a 403; otros errores D1
+    // conservan su tratamiento específico (409 o 500) más abajo.
+    if (message.includes('owner_protected')) {
+      return fail(403, 'owner_protected', 'La cuenta propietaria está protegida y no puede modificarse.');
+    }
     if (message.includes('yu_account_roles.role') || message.includes('idx_yu_account_roles_single_owner')) {
       return fail(409, 'owner_exists', 'La cuenta propietaria ya fue creada.');
     }
