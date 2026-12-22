@@ -30,8 +30,8 @@ async function getAccountData(db, user) {
 function reactionStatements(db, ids, reaction, actor) {
   const statements = [];
   // Agrupar filas en una sola sentencia reduce el número de operaciones D1.
-  for (let i = 0; i < ids.length; i += 200) {
-    const chunk = ids.slice(i, i + 200);
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
     const values = chunk.map(() => "(?, ?, ?, CURRENT_TIMESTAMP)").join(", ");
     const params = chunk.flatMap(id => [id, reaction, actor]);
     statements.push(db.prepare(
@@ -45,8 +45,8 @@ function reactionStatements(db, ids, reaction, actor) {
 
 function historyStatements(db, ids, userId, now) {
   const statements = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const chunk = ids.slice(i, i + 200);
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
     const values = chunk.map(() => "(?, ?, ?)").join(", ");
     const params = chunk.flatMap((id, index) => [userId, id, now - i - index]);
     statements.push(db.prepare(
