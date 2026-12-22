@@ -1,0 +1,119 @@
+name: Validacion real de cuentas con D1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validacion-cuentas-d1
+  cancel-in-progress: false
+
+jobs:
+  d1-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sistema-permisos-owner
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar credenciales
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          command -v jq
+      - name: Instalar Wrangler
+        run: npm install --no-save wrangler@4
+      - name: Crear D1 temporal aislada
+        id: create
+        shell: bash
+        run: |
+          set -euo pipefail
+          DB_NAME="yu-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
+          RESPONSE="$(curl --fail-with-body --silent --show-error \
+            -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$(jq -nc --arg name "$DB_NAME" '{name:$name}')")"
+          echo "$RESPONSE" | jq -e '.success == true' >/dev/null
+          DB_ID="$(echo "$RESPONSE" | jq -r '.result.uuid')"
+          test -n "$DB_ID" && test "$DB_ID" != "null"
+          # Bloqueo explícito: jamás aceptar las bases persistentes conocidas.
+          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
+          echo "name=$DB_NAME" >> "$GITHUB_OUTPUT"
+          echo "id=$DB_ID" >> "$GITHUB_OUTPUT"
+          echo "D1 temporal creada: $DB_NAME ($DB_ID)"
+      - name: Crear configuración Wrangler temporal
+        env:
+          DB_NAME: ${{ steps.create.outputs.name }}
+          DB_ID: ${{ steps.create.outputs.id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          const config = {
+            name: "youpuro-d1-ci",
+            compatibility_date: "2026-12-22",
+            d1_databases: [{
+              binding: "PARATI_DB",
+              database_name: process.env.DB_NAME,
+              database_id: process.env.DB_ID,
+              remote: true,
+              migrations_dir: "../../migrations"
+            }]
+          };
+          writeFileSync("tests/d1/wrangler.ci.jsonc", JSON.stringify(config, null, 2));
+          NODE
+      - name: Aplicar migraciones solo en la D1 temporal
+        env:
+          DB_NAME: ${{ steps.create.outputs.name }}
+          DB_ID: ${{ steps.create.outputs.id }}
+        run: |
+          set -euo pipefail
+          [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
+          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
+          npx wrangler d1 migrations apply "$DB_NAME" --remote --config tests/d1/wrangler.ci.jsonc
+      - name: Probar endpoints reales con binding D1 remoto
+        env:
+          D1_CONFIG: tests/d1/wrangler.ci.jsonc
+        run: node --test tests/*.test.mjs tests/d1/cuentas.test.mjs
+      - name: Eliminar D1 temporal y verificar
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          DB_NAME="yu-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          find_id() {
+            local response
+            response="$(mktemp)"
+            curl --fail-with-body -sS "$API?name=$DB_NAME" -H "$AUTH" > "$response"
+            jq -e '.success == true' "$response" >/dev/null
+            jq -r --arg n "$DB_NAME" '
+              [.result[] | select(.name == $n) | .uuid] |
+              if length > 1 then error("más de una D1 temporal con el mismo nombre")
+              elif length == 1 then .[0]
+              else ""
+              end
+            ' "$response"
+            rm -f "$response"
+          }
+          DB_ID="$(find_id)"
+          if [[ -n "$DB_ID" ]]; then
+            [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+            [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
+            curl --fail-with-body -sS -X DELETE "$API/$DB_ID" -H "$AUTH" | jq -e '.success == true' >/dev/null
+          fi
+          LEFT="$(find_id)"
+          test -z "$LEFT"
+          echo "Sin base temporal: $DB_NAME"
