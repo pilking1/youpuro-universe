@@ -16,7 +16,15 @@ async function target(db,id){
   if(typeof id!=="string"||!id.trim()||id.length>128)return null;
   return db.prepare("SELECT id, username FROM yu_accounts WHERE id=? LIMIT 1").bind(id).first();
 }
-function manageable(actor,role){return role!=="owner"&&role!=="user"&&(actor==="owner"||actor==="admin"&&role==="moderator");}
+export function manageable(actor,role){return role!=="owner"&&role!=="user"&&(actor==="owner"||actor==="admin"&&role==="moderator");}
+export function canBanRole(actor,target){
+  if(target==="owner")return false;
+  if(actor==="owner")return ["user","moderator","admin"].includes(target);
+  if(actor==="admin")return ["user","moderator"].includes(target);
+  if(actor==="moderator")return target==="user";
+  return false;
+}
+export function maxBanDays(actor){return actor==="moderator"?7:actor==="owner"||actor==="admin"?365:0;}
 function reasonOk(v){return typeof v==="string"&&v.trim().length>=3&&v.trim().length<=500;}
 
 export async function onRequestGet(context){
@@ -46,11 +54,10 @@ export async function onRequestPost(context){
     if(body.action==="ban"){
       const t=await target(db,body.userId);if(!t)return fail(404,"account_not_found","Cuenta no encontrada.");
       const ta=await getAccountAccess(db,t.id);
-      if(ta.role==="owner")return fail(403,"owner_protected","La cuenta owner está protegida.");
-      if(access.role==="moderator"&&ta.role!=="user")return fail(403,"role_forbidden","Moderadores solo pueden suspender usuarios normales.");
-      if(access.role==="admin"&&!["user","moderator"].includes(ta.role))return fail(403,"role_forbidden","Admin no puede suspender otras cuentas administrativas.");
+      if(t.id===user.id)return fail(400,"self_ban_forbidden","No puedes suspender tu propia cuenta.");
+      if(!canBanRole(access.role,ta.role))return fail(403,ta.role==="owner"?"owner_protected":"role_forbidden",ta.role==="owner"?"La cuenta owner está protegida.":"No tienes permisos para suspender ese rol.");
       if(!reasonOk(body.reason))return fail(400,"invalid_reason","Motivo obligatorio (3–500 caracteres).");
-      const days=Number(body.days),max=access.role==="moderator"?7:365;
+      const days=Number(body.days),max=maxBanDays(access.role);
       if(!Number.isInteger(days)||days<1||days>max)return fail(400,"invalid_duration",`Duración permitida: 1–${max} días.`);
       if(ta.isBanned)return fail(409,"already_suspended","La cuenta ya está suspendida.");
       const ts=now(),expires=ts+days*86400;
