@@ -11,12 +11,12 @@ import { onRequestGet as statsGet } from '../functions/api/parati-stats.js';
 
 globalThis.crypto ??= webcrypto;
 
-function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targetId='target-1' }={}) {
+function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targetId='target-1', firstChanges=1 }={}) {
   const state={
     actor:{id:actorId,username:actorId},
     target:{id:targetId,username:targetId},
     roles:new Map([[actorId,actorRole],...(targetRole==='user'?[]:[[targetId,targetRole]])]),
-    bans:[],logs:[],nextBanId:1,
+    bans:[],logs:[],statements:[],nextBanId:1,
     sessions:new Map()
   };
   const token='a'.repeat(64);
@@ -57,20 +57,20 @@ function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targe
   });
   const db={
     state,token,
-    prepare(sql){return statement(sql)},
+    prepare(sql){state.statements.push(sql);return statement(sql)},
     async batch(items){
       for(const item of items){
-        if(item.sql.includes('INSERT INTO yu_account_bans')){
+        if(firstChanges && item.sql.includes('INSERT INTO yu_account_bans')){
           const [user_id,actor_id,reason,created_at,expires_at]=item.values;
           state.bans.push({id:state.nextBanId++,user_id,actor_id,reason,created_at,expires_at,revoked_at:null,revoked_by:null});
-        }else if(item.sql.includes('INSERT INTO yu_moderation_log')){
+        }else if(firstChanges && item.sql.includes('INSERT INTO yu_moderation_log')){
           state.logs.push(item.values);
-        }else if(item.sql.includes('UPDATE yu_account_bans SET revoked_at')){
+        }else if(firstChanges && item.sql.includes('UPDATE yu_account_bans SET revoked_at')){
           const [at,by,id]=item.values;const ban=state.bans.find(x=>x.id===id&&x.revoked_at===null);
           if(ban){ban.revoked_at=at;ban.revoked_by=by}
         }
       }
-      return [];
+      return [{meta:{changes:firstChanges}},{meta:{changes:firstChanges?1:0}}];
     }
   };
   return db;
@@ -181,4 +181,38 @@ test('an already signed-in suspended account sees suspension details and cannot 
   const statsResponse=await statsGet(await userContext(db,'target-1','GET','/api/parati-stats?ids=wallpaper-1&visitor='));
   assert.equal(statsResponse.status,403);
   assert.equal((await statsResponse.json()).code,'account_suspended');
+});
+
+
+test('admin mutation SQL checks actor and target state and only audits a real change',async()=>{
+  const db=makeD1({actorRole:'owner'});
+  const response=await onRequestPost(await context(db,{action:'ban',userId:'target-1',reason:'Prueba de condiciones atómicas',days:2}));
+  assert.equal(response.status,200);
+  const mutation=db.state.statements.find(sql=>sql.includes('INSERT INTO yu_account_bans'));
+  const audit=db.state.statements.find(sql=>sql.includes('INSERT INTO yu_moderation_log'));
+  assert.match(mutation,/EXISTS \(SELECT 1 FROM yu_accounts aa/);
+  assert.match(mutation,/EXISTS \(SELECT 1 FROM yu_accounts ta/);
+  assert.match(mutation,/NOT EXISTS \(SELECT 1 FROM yu_account_bans b/);
+  assert.match(audit,/WHERE changes\(\)=1/);
+});
+
+test('a concurrent state change returns 409 and does not create an audit entry',async()=>{
+  const db=makeD1({actorRole:'owner',firstChanges:0});
+  const response=await onRequestPost(await context(db,{action:'ban',userId:'target-1',reason:'Conflicto concurrente',days:1}));
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).code,'state_changed');
+  assert.equal(db.state.bans.length,0);
+  assert.equal(db.state.logs.length,0);
+});
+
+test('suspended accounts cannot receive or lose roles',async()=>{
+  const db=makeD1({actorRole:'owner',targetRole:'moderator'});
+  db.state.bans.push({id:1,user_id:'target-1',actor_id:'staff-1',reason:'Suspensión activa',created_at:100,expires_at:null,revoked_at:null});
+  let response=await onRequestPost(await context(db,{action:'grant_role',userId:'target-1',role:'admin'}));
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).code,'target_suspended');
+  response=await onRequestPost(await context(db,{action:'revoke_role',userId:'target-1',role:'moderator'}));
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).code,'target_suspended');
+  assert.equal(db.state.roles.get('target-1'),'moderator');
 });
