@@ -26,7 +26,7 @@ function render(users){
  $("#admin-count").textContent=users.length+" cuentas mostradas (máximo 200)";
  if(!users.length){usersNode.innerHTML='<div class="empty">No hay cuentas visibles para tu rol.</div>';return}
  usersNode.innerHTML=users.map(u=>'<article class="user-card" data-user="'+esc(u.id)+'"><div class="user-head"><div><div class="username">@'+esc(u.username)+'</div><div class="user-meta">Creada: '+(u.createdAt?new Date(u.createdAt*1000).toLocaleDateString():"—")+'</div></div><span class="role '+esc(u.role)+'">'+roleName(u.role)+'</span></div>'+
- (u.suspension?'<div class="suspension"><strong>Cuenta suspendida</strong>'+esc(u.suspension.reason)+'<br>Hasta: '+(u.suspension.expiresAt?new Date(u.suspension.expiresAt*1000).toLocaleString():"Indefinida")+'</div>':'')+
+ (u.suspension?'<div class="suspension"><strong>Cuenta suspendida</strong>'+esc(u.suspension.reason)+'<br>Hasta: '+(u.suspension.expiresAt?new Date(u.suspension.expiresAt*1000).toLocaleString():"Permanente")+'</div>':'')+
  '<div class="user-actions">'+actions(u)+'</div></article>').join("");
  usersNode.querySelectorAll("button[data-action]").forEach(b=>b.addEventListener("click",()=>act(b.closest("[data-user]").dataset.user,b)));
 }
