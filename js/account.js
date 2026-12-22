@@ -107,6 +107,13 @@
     } finally { syncing = false; }
   }
   function scheduleSync() { if (!user) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); }
+  function redirectIfSuspended(error) {
+    if (String(error?.message || error).includes("account_suspended")) {
+      location.replace("/cuenta-suspendida.html");
+      return true;
+    }
+    return false;
+  }
   async function submitForm(event) {
     event.preventDefault();
     const form = event.currentTarget, action = form.dataset.action;
@@ -120,7 +127,7 @@
       try { const remote = await api("/api/account/data"); mergeData(remote.data || {}); await syncNow(); }
       catch (error) { warning = error.message; }
       render("profile", warning);
-    } catch (error) { render(action, error.message); }
+    } catch (error) { if (!redirectIfSuspended(error)) render(action, error.message); }
   }
   async function logout() {
     try { await api("/api/auth/logout", {}); } catch {}
@@ -145,9 +152,13 @@
     try {
       const result = await api("/api/auth/session");
       user = result.user || null; updateTrigger();
+      if (user && result.access?.isBanned) {
+        location.replace("/cuenta-suspendida.html");
+        return;
+      }
       if (!user) return;
       const remote = await api("/api/account/data"); mergeData(remote.data || {}); await syncNow();
-    } catch { user = null; updateTrigger(); }
+    } catch (error) { user = null; updateTrigger(); redirectIfSuspended(error); }
   }
   updateTrigger(); restoreSession();
 })();
