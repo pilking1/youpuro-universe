@@ -136,9 +136,15 @@ test('rate-limits repeated bootstrap attempts', async () => {
   assert.equal((await response.json()).code, 'err_limite');
 });
 
-test('migration enforces a single owner even under concurrent bootstrap requests', async () => {
+test('migration 0007 has a unique partial index for the owner role', async () => {
   const sql = await readFile(new URL('../migrations/0007_unique_owner.sql', import.meta.url), 'utf8');
   assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS idx_yu_account_roles_single_owner/i);
-  assert.match(sql, /ON yu_account_roles\s*\(role\)/i);
-  assert.match(sql, /WHERE role\s*=\s*'owner'/i);
+  assert.match(sql, /ON yu_account_roles\\s*\\(role\\)/i);
+  assert.match(sql, /WHERE role\\s*=\\s*'owner'/i);
+});
+
+test('migration 0008 avoids NULL normalized-name false positives on insert and update', async () => {
+  const sql = await readFile(new URL('../migrations/0008_protect_owner.sql', import.meta.url), 'utf8');
+  const guard = /a\\.username_normalized IS NOT NULL AND a\\.username_normalized = NEW\\.username_normalized/gi;
+  assert.equal([...sql.matchAll(guard)].length, 2, 'both account replacement triggers must guard NULL');
 });
