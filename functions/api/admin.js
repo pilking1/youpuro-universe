@@ -134,7 +134,7 @@ export async function onRequestPost(context){
         const results=await db.batch([
           db.prepare(`INSERT INTO yu_account_roles(user_id,role,granted_by,created_at)
             SELECT ?,?,?,? WHERE ${actorSql} AND ${targetSql} AND ?<>?
-            AND (?='owner' OR (?='admin' AND ?='moderator')) AND ?<> 'owner'
+            AND (?='owner' OR (?='admin' AND ?='moderator'))
             ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,granted_by=excluded.granted_by,created_at=excluded.created_at`)
             .bind(t.id,role,user.id,ts,user.id,access.role,ts,t.id,ta.role,ts,user.id,access.role,access.role,role),
           db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
