@@ -235,5 +235,7 @@ test('role grant and revoke bind every SQL guard parameter',async()=>{
   const revoke=revoked.state.batchItems.find(item=>item.sql.startsWith('DELETE FROM yu_account_roles'));
   assert.ok(revoke);
   assert.equal((revoke.sql.match(/\?/g)||[]).length,revoke.values.length);
-  assert.match(revoke.sql,/WHERE changes\(\)=1/);
+  const revokeAudit=revoked.state.batchItems.find(item=>item.sql.includes("'role_revoked'"));
+  assert.ok(revokeAudit);
+  assert.match(revokeAudit.sql,/WHERE changes\(\)=1/);
 });
