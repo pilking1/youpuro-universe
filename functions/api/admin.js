@@ -1,6 +1,7 @@
 import { json, fail, readJson, getSessionUser, checkOrigin } from "./_account.js";
 import { getAccountAccess } from "./_permissions.js";
 const now = () => Math.floor(Date.now()/1000);
+const activeBan = "(b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))";
 
 async function staff(context) {
   const db=context.env?.PARATI_DB;
@@ -27,6 +28,24 @@ export function canBanRole(actor,target){
 export function maxBanDays(actor){return actor==="moderator"?7:actor==="owner"||actor==="admin"?365:0;}
 export function canBanPermanently(actor){return actor==="owner"||actor==="admin";}
 function reasonOk(v){return typeof v==="string"&&v.trim().length>=3&&v.trim().length<=500;}
+
+// Las comprobaciones de actor/objetivo se repiten dentro del DML.
+// El log solo se inserta cuando la sentencia inmediatamente anterior cambió una fila.
+function actorGuard(actorId,role,tsPlaceholder=true){
+  return `EXISTS (SELECT 1 FROM yu_accounts aa
+    WHERE aa.id=? AND COALESCE((SELECT ar.role FROM yu_account_roles ar WHERE ar.user_id=aa.id),'user')=?
+      AND NOT EXISTS (SELECT 1 FROM yu_account_bans ab
+        WHERE ab.user_id=aa.id AND ab.revoked_at IS NULL
+          AND (ab.expires_at IS NULL OR ab.expires_at> ${tsPlaceholder?"?":"unixepoch()"})))`;
+}
+function targetGuard(targetId,role,tsPlaceholder=true){
+  return `EXISTS (SELECT 1 FROM yu_accounts ta
+    WHERE ta.id=? AND COALESCE((SELECT tr.role FROM yu_account_roles tr WHERE tr.user_id=ta.id),'user')=?
+      AND NOT EXISTS (SELECT 1 FROM yu_account_bans tb
+        WHERE tb.user_id=ta.id AND tb.revoked_at IS NULL
+          AND (tb.expires_at IS NULL OR tb.expires_at> ${tsPlaceholder?"?":"unixepoch()"})))`;
+}
+function didChange(result){return Number(result?.meta?.changes||0)===1;}
 
 export async function onRequestGet(context){
   try{
@@ -64,10 +83,18 @@ export async function onRequestPost(context){
       if(!permanent&&(!Number.isInteger(days)||days<1||days>max))return fail(400,"invalid_duration",`Duración permitida: 1–${max} días.`);
       if(ta.isBanned)return fail(409,"already_suspended","La cuenta ya está suspendida.");
       const ts=now(),expires=permanent?null:ts+days*86400;
-      await db.batch([
-        db.prepare("INSERT INTO yu_account_bans(user_id,actor_id,reason,created_at,expires_at) VALUES(?,?,?,?,?)").bind(t.id,user.id,body.reason.trim(),ts,expires),
-        db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'ban_created',?,?)").bind(user.id,t.id,JSON.stringify({reason:body.reason.trim(),permanent,days:permanent?null:days}),ts)
+      const actorSql=actorGuard(user.id,access.role),targetSql=targetGuard(t.id,ta.role);
+      const results=await db.batch([
+        db.prepare(`INSERT INTO yu_account_bans(user_id,actor_id,reason,created_at,expires_at)
+          SELECT ?,?,?,?,? WHERE ${actorSql} AND ${targetSql}
+          AND ?<>? AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id=?
+            AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>?))`)
+          .bind(t.id,user.id,body.reason.trim(),ts,expires,user.id,access.role,ts,t.id,ta.role,ts,t.id,user.id,t.id,ts),
+        db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
+          SELECT ?,?,'ban_created',?,? WHERE changes()=1`)
+          .bind(user.id,t.id,JSON.stringify({reason:body.reason.trim(),permanent,days:permanent?null:days}),ts)
       ]);
+      if(!didChange(results[0]))return fail(409,"state_changed","Los permisos o el estado de la cuenta cambiaron. Actualiza e inténtalo de nuevo.");
       return json({ok:true,action:"ban_created",username:t.username,permanent,expiresAt:expires});
     }
     if(body.action==="revoke_ban"){
@@ -78,10 +105,19 @@ export async function onRequestPost(context){
       const t=await target(db,ban.user_id);if(!t)return fail(404,"account_not_found","Cuenta no encontrada.");
       const ta=await getAccountAccess(db,t.id);if(ta.role==="owner")return fail(403,"owner_protected","La cuenta owner está protegida.");
       const ts=now();
-      await db.batch([
-        db.prepare("UPDATE yu_account_bans SET revoked_at=?,revoked_by=? WHERE id=? AND revoked_at IS NULL").bind(ts,user.id,id),
-        db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'ban_revoked',?,?)").bind(user.id,t.id,JSON.stringify({banId:id}),ts)
+      const results=await db.batch([
+        db.prepare(`UPDATE yu_account_bans SET revoked_at=?,revoked_by=? WHERE id=? AND revoked_at IS NULL
+          AND EXISTS (SELECT 1 FROM yu_accounts aa WHERE aa.id=?
+            AND COALESCE((SELECT ar.role FROM yu_account_roles ar WHERE ar.user_id=aa.id),'user') IN ('owner','admin')
+            AND NOT EXISTS (SELECT 1 FROM yu_account_bans ab WHERE ab.user_id=aa.id
+              AND ab.revoked_at IS NULL AND (ab.expires_at IS NULL OR ab.expires_at>?)))
+          AND EXISTS (SELECT 1 FROM yu_accounts ta WHERE ta.id=?
+            AND COALESCE((SELECT tr.role FROM yu_account_roles tr WHERE tr.user_id=ta.id),'user')<>'owner')`)
+          .bind(ts,user.id,id,user.id,ts,t.id),
+        db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
+          SELECT ?,?,'ban_revoked',?,? WHERE changes()=1`).bind(user.id,t.id,JSON.stringify({banId:id}),ts)
       ]);
+      if(!didChange(results[0]))return fail(409,"state_changed","La suspensión o tus permisos cambiaron. Actualiza e inténtalo de nuevo.");
       return json({ok:true,action:"ban_revoked",username:t.username});
     }
     if(body.action==="grant_role"||body.action==="revoke_role"){
@@ -89,24 +125,36 @@ export async function onRequestPost(context){
       if(t.id===user.id)return fail(400,"self_role_change","No puedes cambiar tu propio rol.");
       const role=body.role;if(!["admin","moderator"].includes(role)||!manageable(access.role,role))return fail(403,"role_forbidden","No puedes gestionar ese rol.");
       const ta=await getAccountAccess(db,t.id);if(ta.role==="owner")return fail(403,"owner_protected","La cuenta owner está protegida.");
+      if(ta.isBanned)return fail(409,"target_suspended","No se pueden cambiar roles mientras la cuenta esté suspendida.");
       if(body.action==="grant_role"){
         if(ta.role===role)return fail(409,"role_unchanged","La cuenta ya tiene ese rol.");
         if(ta.role==="admin"&&access.role!=="owner")return fail(403,"role_forbidden","Solo owner puede modificar admins.");
         const ts=now();
-        await db.batch([
-          db.prepare(`INSERT INTO yu_account_roles(user_id,role,granted_by,created_at) VALUES(?,?,?,?)
-            ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,granted_by=excluded.granted_by,created_at=excluded.created_at`).bind(t.id,role,user.id,ts),
-          db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'role_granted',?,?)").bind(user.id,t.id,JSON.stringify({role}),ts)
+        const actorSql=actorGuard(user.id,access.role),targetSql=targetGuard(t.id,ta.role);
+        const results=await db.batch([
+          db.prepare(`INSERT INTO yu_account_roles(user_id,role,granted_by,created_at)
+            SELECT ?,?,?,? WHERE ${actorSql} AND ${targetSql} AND ?<>?
+            AND (?='owner' OR (?='admin' AND ?='moderator')) AND ?<> 'owner'
+            ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,granted_by=excluded.granted_by,created_at=excluded.created_at`)
+            .bind(t.id,role,user.id,ts,user.id,access.role,ts,t.id,ta.role,ts,t.id,user.id,access.role,access.role,role,access.role,t.id),
+          db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
+            SELECT ?,?,'role_granted',?,? WHERE changes()=1`).bind(user.id,t.id,JSON.stringify({role}),ts)
         ]);
+        if(!didChange(results[0]))return fail(409,"state_changed","La cuenta está suspendida o los permisos cambiaron. Actualiza e inténtalo de nuevo.");
         return json({ok:true,action:"role_granted",username:t.username,role});
       }
       if(ta.role!==role)return fail(409,"role_unchanged","La cuenta no tiene ese rol.");
       if(ta.role==="admin"&&access.role!=="owner")return fail(403,"role_forbidden","Solo owner puede retirar admins.");
-      const ts=now();
-      await db.batch([
-        db.prepare("DELETE FROM yu_account_roles WHERE user_id=? AND role=?").bind(t.id,role),
-        db.prepare("INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at) VALUES(?,?,'role_revoked',?,?)").bind(user.id,t.id,JSON.stringify({role}),ts)
+      const ts=now(),actorSql=actorGuard(user.id,access.role),targetSql=targetGuard(t.id,ta.role);
+      const results=await db.batch([
+        db.prepare(`DELETE FROM yu_account_roles WHERE user_id=? AND role=?
+          AND ${actorSql} AND ${targetSql} AND ?<>?
+          AND (?='owner' OR (?='admin' AND ?='moderator'))`)
+          .bind(t.id,role,user.id,access.role,ts,t.id,ta.role,ts,user.id,t.id,access.role,access.role,role),
+        db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
+          SELECT ?,?,'role_revoked',?,? WHERE changes()=1`).bind(user.id,t.id,JSON.stringify({role}),ts)
       ]);
+      if(!didChange(results[0]))return fail(409,"state_changed","La cuenta está suspendida o los permisos cambiaron. Actualiza e inténtalo de nuevo.");
       return json({ok:true,action:"role_revoked",username:t.username,role:"user"});
     }
     return fail(400,"unknown_action","Acción desconocida.");
