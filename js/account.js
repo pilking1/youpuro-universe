@@ -103,6 +103,7 @@
     try {
       await api("/api/account/data", { favorites:readList(KEYS.saved), stars:readList(KEYS.liked), history:readList(KEYS.history).slice(0,100), preferences:readPreferences() });
     } catch (error) {
+      if (redirectIfSuspended(error)) return;
       if (error.message.includes("Inicia sesión")) { user = null; updateTrigger(); }
     } finally { syncing = false; }
   }
