@@ -136,7 +136,7 @@ export async function onRequestPost(context){
             SELECT ?,?,?,? WHERE ${actorSql} AND ${targetSql} AND ?<>?
             AND (?='owner' OR (?='admin' AND ?='moderator')) AND ?<> 'owner'
             ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,granted_by=excluded.granted_by,created_at=excluded.created_at`)
-            .bind(t.id,role,user.id,ts,user.id,access.role,ts,t.id,ta.role,ts,t.id,user.id,access.role,access.role,role,access.role,t.id),
+            .bind(t.id,role,user.id,ts,user.id,access.role,ts,t.id,ta.role,ts,user.id,access.role,access.role,role),
           db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
             SELECT ?,?,'role_granted',?,? WHERE changes()=1`).bind(user.id,t.id,JSON.stringify({role}),ts)
         ]);
