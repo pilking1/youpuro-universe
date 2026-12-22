@@ -74,6 +74,7 @@ jobs:
       - name: Aplicar migraciones solo en la D1 temporal
         env:
           DB_NAME: ${{ steps.create.outputs.name }}
+          DB_ID: ${{ steps.create.outputs.id }}
         run: |
           set -euo pipefail
           [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
@@ -83,7 +84,7 @@ jobs:
       - name: Probar endpoints reales con binding D1 remoto
         env:
           D1_CONFIG: tests/d1/wrangler.ci.jsonc
-        run: node --test tests/d1/cuentas.test.mjs
+        run: node --test tests/*.test.mjs tests/d1/cuentas.test.mjs
       - name: Eliminar D1 temporal y verificar
         if: always() && steps.create.outputs.id != ''
         env:
