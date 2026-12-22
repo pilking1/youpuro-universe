@@ -56,7 +56,7 @@ WHEN EXISTS (
     AND (
       a.id = NEW.id
       OR a.username = NEW.username
-      OR a.username_normalized IS NEW.username_normalized
+      OR (a.username_normalized IS NOT NULL AND a.username_normalized = NEW.username_normalized)
     )
 )
 BEGIN
