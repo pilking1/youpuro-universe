@@ -16,7 +16,7 @@ function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targe
     actor:{id:actorId,username:actorId},
     target:{id:targetId,username:targetId},
     roles:new Map([[actorId,actorRole],...(targetRole==='user'?[]:[[targetId,targetRole]])]),
-    bans:[],logs:[],statements:[],nextBanId:1,
+    bans:[],logs:[],statements:[],batchItems:[],nextBanId:1,
     sessions:new Map()
   };
   const token='a'.repeat(64);
@@ -59,6 +59,7 @@ function makeD1({ actorRole='owner', actorId='staff-1', targetRole='user', targe
     state,token,
     prepare(sql){state.statements.push(sql);return statement(sql)},
     async batch(items){
+      state.batchItems.push(...items.map(item=>({sql:item.sql,values:item.values})));
       for(const item of items){
         if(firstChanges && item.sql.includes('INSERT INTO yu_account_bans')){
           const [user_id,actor_id,reason,created_at,expires_at]=item.values;
@@ -215,4 +216,24 @@ test('suspended accounts cannot receive or lose roles',async()=>{
   assert.equal(response.status,409);
   assert.equal((await response.json()).code,'target_suspended');
   assert.equal(db.state.roles.get('target-1'),'moderator');
+});
+
+
+test('role grant and revoke bind every SQL guard parameter',async()=>{
+  const granted=makeD1({actorRole:'owner',targetRole:'user'});
+  let response=await onRequestPost(await context(granted,{action:'grant_role',userId:'target-1',role:'moderator'}));
+  assert.equal(response.status,200);
+  const grant=granted.state.batchItems.find(item=>item.sql.includes('INSERT INTO yu_account_roles'));
+  assert.ok(grant);
+  assert.equal((grant.sql.match(/\?/g)||[]).length,grant.values.length);
+  assert.match(grant.sql,/NOT EXISTS \(SELECT 1 FROM yu_account_bans tb/);
+  assert.match(grant.sql,/COALESCE\(\(SELECT ar\.role/);
+
+  const revoked=makeD1({actorRole:'owner',targetRole:'moderator'});
+  response=await onRequestPost(await context(revoked,{action:'revoke_role',userId:'target-1',role:'moderator'}));
+  assert.equal(response.status,200);
+  const revoke=revoked.state.batchItems.find(item=>item.sql.startsWith('DELETE FROM yu_account_roles'));
+  assert.ok(revoke);
+  assert.equal((revoke.sql.match(/\?/g)||[]).length,revoke.values.length);
+  assert.match(revoke.sql,/WHERE changes\(\)=1/);
 });
