@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { manageable, canBanRole, maxBanDays } from '../functions/api/admin.js';
+import { manageable, canBanRole, maxBanDays, canBanPermanently } from '../functions/api/admin.js';
 
 test('owner can grant or revoke admin and moderator roles, never owner role',()=>{
   assert.equal(manageable('owner','admin'),true);
@@ -42,4 +42,11 @@ test('moderators are limited to seven days; admin and owner to one year',()=>{
   assert.equal(maxBanDays('admin'),365);
   assert.equal(maxBanDays('owner'),365);
   assert.equal(maxBanDays('user'),0);
+});
+
+test('only owner and admins can impose permanent suspensions',()=>{
+  assert.equal(canBanPermanently('owner'),true);
+  assert.equal(canBanPermanently('admin'),true);
+  assert.equal(canBanPermanently('moderator'),false);
+  assert.equal(canBanPermanently('user'),false);
 });
