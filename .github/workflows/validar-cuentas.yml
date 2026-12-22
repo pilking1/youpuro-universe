@@ -46,6 +46,9 @@ jobs:
           echo "$RESPONSE" | jq -e '.success == true' >/dev/null
           DB_ID="$(echo "$RESPONSE" | jq -r '.result.uuid')"
           test -n "$DB_ID" && test "$DB_ID" != "null"
+          # Bloqueo explícito: jamás aceptar las bases persistentes conocidas.
+          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
           echo "name=$DB_NAME" >> "$GITHUB_OUTPUT"
           echo "id=$DB_ID" >> "$GITHUB_OUTPUT"
           echo "D1 temporal creada: $DB_NAME ($DB_ID)"
@@ -73,7 +76,9 @@ jobs:
           DB_NAME: ${{ steps.create.outputs.name }}
         run: |
           set -euo pipefail
-          [[ "$DB_NAME" == yu-test-* ]]
+          [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
+          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
           npx wrangler d1 migrations apply "$DB_NAME" --remote --config tests/d1/wrangler.ci.jsonc
       - name: Probar endpoints reales con binding D1 remoto
         env:
@@ -89,6 +94,8 @@ jobs:
           set -euo pipefail
           [[ "$DB_NAME" =~ ^yu-test-[0-9]+-[0-9]+$ ]]
           test -n "$DB_ID"
+          [[ "$DB_ID" != "638c349b-68ea-461e-99f5-d72c4efdd9f7" ]]
+          [[ "$DB_ID" != "7f98b672-591b-4a82-b05b-e7a33412c9a6" ]]
           DELETE_RESPONSE="$(curl --fail-with-body --silent --show-error \
             -X DELETE "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$DB_ID" \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")"
