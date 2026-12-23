@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#09080d">
+  <title>Cuenta suspendida | YouPuro Universe</title>
+  <style>
+    :root{color-scheme:dark;--bg:#09080d;--panel:#15121c;--line:#302638;--muted:#b9afc3;--red:#ff737d;--violet:#a78bfa}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:24px 16px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#24152e 0,transparent 48%),var(--bg);color:#f7f3fa;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(100%,560px);padding:clamp(22px,5vw,38px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,#1b1622,#100e15 65%);box-shadow:0 24px 80px #0009}
+    .symbol{width:72px;height:72px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #743943;border-radius:22px;background:#321b27;color:var(--red)}
+    .symbol svg{width:38px;height:38px}
+    .brand{text-align:center;color:#c9b5df;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    h1{text-align:center;margin:12px 0 8px;font-size:clamp(25px,6vw,34px);letter-spacing:-.04em}
+    .intro{text-align:center;color:var(--muted);line-height:1.6;margin:0 auto 25px;max-width:420px}
+    .section{padding:17px 0;border-top:1px solid var(--line)}
+    .label{display:block;margin-bottom:7px;color:#cbbbd6;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .value{margin:0;line-height:1.55;overflow-wrap:anywhere}
+    .restrictions{display:grid;gap:11px;margin:12px 0 0;padding:0;list-style:none}
+    .restrictions li{display:flex;gap:10px;align-items:flex-start;color:#e7dfe9;line-height:1.45}
+    .x{color:var(--red);font-weight:900}
+    .note{margin:22px 0 0;padding:13px 14px;border:1px solid #453650;border-radius:13px;background:#211a2a;color:#c9bdd0;font-size:13px;line-height:1.55}
+    .status{text-align:center;color:var(--muted);font-size:13px;margin:20px 0 0}
+    .hidden{display:none!important}
+    @media(prefers-reduced-motion:no-preference){main{animation:appear .35s ease-out}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+  </style>
+</head>
+<body>
+  <main aria-live="polite">
+    <div class="symbol" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+    </div>
+    <div class="brand">YouPuro Universe</div>
+    <h1 id="heading">Cuenta suspendida</h1>
+    <p class="intro" id="intro">El acceso a esta cuenta está restringido por una medida de moderación.</p>
+
+    <section class="section">
+      <span class="label">Cuenta</span>
+      <p class="value" id="username">Consultando…</p>
+    </section>
+    <section class="section">
+      <span class="label">Motivo de la suspensión</span>
+      <p class="value" id="reason">Consultando el motivo registrado…</p>
+    </section>
+    <section class="section">
+      <span class="label">Duración</span>
+      <p class="value" id="duration">Consultando…</p>
+    </section>
+    <section class="section">
+      <span class="label">Funciones no disponibles</span>
+      <ul class="restrictions">
+        <li><span class="x">×</span><span>Publicar contenido.</span></li>
+        <li><span class="x">×</span><span>Comentar o reaccionar.</span></li>
+        <li><span class="x">×</span><span>Usar las funciones sociales de la cuenta.</span></li>
+        <li><span class="x">×</span><span>Realizar acciones que requieran una cuenta activa.</span></li>
+      </ul>
+    </section>
+    <p class="note">La suspensión no significa que tu cuenta o tus datos hayan sido eliminados. El acceso se restablecerá cuando la medida temporal expire o cuando una suspensión permanente sea revocada por el equipo autorizado.</p>
+    <p class="status" id="status">Verificando el estado de tu cuenta…</p>
+  </main>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const date = (seconds) => new Date(seconds * 1000).toLocaleString('es', {dateStyle:'long',timeStyle:'short'});
+      try {
+        const response = await fetch('/api/auth/session', {credentials:'same-origin',cache:'no-store'});
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error('No se pudo consultar el estado.');
+        if (!data.user) {
+          $('heading').textContent = 'No hay una sesión activa';
+          $('intro').textContent = 'Inicia sesión para consultar el estado de tu cuenta.';
+          $('username').textContent = 'No disponible';
+          $('reason').textContent = 'No disponible';
+          $('duration').textContent = 'No disponible';
+          $('status').textContent = 'No se encontró una sesión activa.';
+          return;
+        }
+        $('username').textContent = data.user.username;
+        const ban = data.access && data.access.activeBan;
+        if (!data.access || !data.access.isBanned || !ban) {
+          $('heading').textContent = 'La suspensión no está activa';
+          $('intro').textContent = 'No encontramos una suspensión vigente para esta cuenta.';
+          $('reason').textContent = 'No hay una medida activa.';
+          $('duration').textContent = 'Sin suspensión vigente.';
+          $('status').textContent = 'Si crees que esto es un error, vuelve a consultar más tarde.';
+          return;
+        }
+        $('reason').textContent = ban.reason || 'No se proporcionó un motivo.';
+        $('duration').textContent = ban.expires_at ? 'Finaliza: ' + date(ban.expires_at) : 'Permanente, hasta que el equipo autorizado la revoque.';
+        $('status').textContent = 'Estado confirmado: suspensión activa.';
+      } catch (_) {
+        $('heading').textContent = 'No se pudo verificar tu cuenta';
+        $('intro').textContent = 'No pudimos consultar el estado de la suspensión. Inténtalo de nuevo más tarde.';
+        $('reason').textContent = 'Información temporalmente no disponible.';
+        $('duration').textContent = 'Información temporalmente no disponible.';
+        $('status').textContent = 'No se ha podido confirmar el estado.';
+      }
+    })();
+  </script>
+</body>
+</html>

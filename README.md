@@ -136,22 +136,47 @@ Antes de activar esta función en producción:
 Los visitantes sin cuenta se identifican por navegador/dispositivo; al iniciar sesión, las reacciones pasan a usar un identificador hash de cuenta para sincronizarse entre dispositivos. Si un visitante sin cuenta borra los datos del navegador, podrá generar un identificador nuevo.
 
 
-## Cuentas privadas y sincronización
+## Cuentas privadas, permisos y moderación
 
-El sistema de cuentas utiliza Cloudflare Pages Functions y la misma base de datos D1 que los contadores de Para ti. Solo solicita nombre de usuario y contraseña. No requiere correo, teléfono ni nombre real.
+El sistema nuevo de cuentas utiliza Cloudflare Pages Functions y el binding D1 `PARATI_DB`. Permite registro e inicio de sesión con nombre de usuario y contraseña; las sesiones se guardan como hashes y se entregan mediante cookies HttpOnly, Secure y SameSite. Los favoritos, estrellas, historial y preferencias se sincronizan con la cuenta.
 
-Antes de activar estas funciones en producción:
+No se ofrece recuperación automática de contraseña: la interfaz informa que, si se pierde la contraseña, no se podrá recuperar la cuenta. No documentar ni prometer códigos de recuperación o preguntas de seguridad para esta versión.
 
-1. Crear una base de datos D1 en Cloudflare.
-2. Ejecutar en orden `migrations/0001_parati_reactions.sql`, `migrations/0002_youpuro_accounts.sql` y `migrations/0003_account_security_questions.sql`.
-3. En Cloudflare Pages → Settings → Bindings, añadir el binding D1 con el nombre exacto `PARATI_DB`.
-4. Guardar y desplegar.
+### Roles y moderación
 
-Las contraseñas se derivan con PBKDF2-SHA-256 y sal aleatoria; las sesiones usan cookies HttpOnly, Secure y SameSite. Los códigos de recuperación se guardan como hash y solo se muestran al crear la cuenta o regenerarlos mediante recuperación. No se almacenan contraseñas ni códigos en texto legible.
+- `user`: cuenta normal.
+- `moderator`: moderación limitada, con suspensiones temporales de hasta 7 días.
+- `admin`: administración y moderación con límites superiores.
+- `owner`: propietario único, protegido por restricciones de aplicación y triggers D1.
 
-Los favoritos, estrellas e historial se vinculan a un identificador interno de cuenta. La consulta de datos exige una sesión válida. Los datos personales de cada cuenta no se exponen públicamente; los contadores de reacciones solo muestran totales agregados.
+Las suspensiones temporales y definitivas se verifican en autenticación, sincronización y operaciones del Visor. Las acciones administrativas quedan registradas en `yu_moderation_log`.
 
-**Importante:** sin correo ni teléfono, el código de recuperación es imprescindible. Si se pierde, no existe un método automático para demostrar la propiedad de la cuenta.
+El nombre `YouPuro` permanece reservado para la cuenta oficial. El endpoint de bootstrap `POST /api/auth/bootstrap-owner` permite crearla una sola vez y exige el secreto de entorno `OWNER_BOOTSTRAP_SECRET`; no activar ese secreto ni llamar al endpoint hasta que la base de datos de destino tenga todas las migraciones verificadas y exista autorización expresa para crear la cuenta. Nunca incluir el secreto en el repositorio, HTML, JavaScript público, logs o mensajes.
 
+### Migraciones del sistema nuevo
 
-Las cuentas pueden configurar opcionalmente dos preguntas y respuestas de seguridad propias. Si se configuran, ambas respuestas serán necesarias para recuperar la contraseña; si se dejan vacías, se mantiene el código de recuperación. Las respuestas se normalizan y se derivan con PBKDF2-SHA-256 y sal aleatoria; nunca se guardan en texto legible. Las preguntas pueden contener hasta 120 caracteres y las respuestas hasta 200, incluidos símbolos y emojis. Las cuentas creadas antes de esta función no tendrán preguntas y podrán seguir usando su código de recuperación.
+Aplicar únicamente en la D1 de destino correcta, después de comprobar su identidad y realizar una copia de seguridad:
+
+1. `migrations/0001_parati_reactions.sql`
+2. `migrations/0002_youpuro_accounts.sql`
+3. `migrations/0003_account_security_questions.sql`
+4. `migrations/0005_reserved_names.sql`
+5. `migrations/0006_admin_moderation.sql`
+6. `migrations/0007_unique_owner.sql`
+7. `migrations/0008_protect_owner.sql`
+
+La migración `0005` normaliza nombres de usuario y crea un índice único; antes de aplicarla a una base con cuentas existentes hay que comprobar que no haya colisiones de nombres normalizados. La migración `0008` instala protecciones permanentes para la cuenta owner y no debe ejecutarse sin autorización expresa. No ejecutar estas migraciones en producción como parte de una prueba.
+
+### Activación en Cloudflare Pages
+
+Antes de activar cuentas en producción:
+
+1. Confirmar el proyecto Pages, la rama de producción y el binding `PARATI_DB`; no sustituir ni borrar la base que ya usa Para ti.
+2. Hacer una copia de seguridad de la D1 de producción y verificar el archivo de respaldo.
+3. Ejecutar una prevalidación de esquema y colisiones de nombres sobre una copia aislada de producción.
+4. Revisar el plan de migraciones y aprobarlo explícitamente antes de modificar la D1 real.
+5. Desplegar el código y comprobar registro, login, sesión, sincronización, moderación y página de suspensión.
+6. Configurar `OWNER_BOOTSTRAP_SECRET` solo en el entorno autorizado, crear la cuenta oficial YouPuro una única vez y retirar el secreto inmediatamente después.
+7. Verificar que la cuenta owner está protegida y que la versión pública funciona antes de anunciar la activación.
+
+La validación automatizada con una D1 temporal no sustituye la copia de seguridad ni la prevalidación de los datos reales de producción.

@@ -252,6 +252,7 @@
       body:JSON.stringify({imageId:itemId,reaction,active,visitorId})
     });
     const payload=await response.json().catch(()=>({}));
+    if(payload.code==="account_suspended")location.replace("/cuenta-suspendida.html");
     if(!response.ok||!payload.item)throw new Error(payload.error||"No se pudo guardar la reacción.");
     return payload.item;
   }
@@ -496,6 +497,7 @@
       const query="?ids="+encodeURIComponent(chunk.join(","))+"&visitor="+encodeURIComponent(visitorId);
       const response=await fetch(STATS_URL+query,{cache:"no-store"});
       const payload=await response.json().catch(()=>({}));
+      if(payload.code==="account_suspended")location.replace("/cuenta-suspendida.html");
       if(!response.ok||!payload.items)throw new Error(payload.error||"No se pudieron cargar los contadores.");
       Object.entries(payload.items).forEach(([id,value])=>result.set(id,value));
     }
