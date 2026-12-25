@@ -220,12 +220,50 @@
   }
 
 
+  let accountSearchTimer = null;
+  let accountSearchSequence = 0;
+
+  async function renderAccountSearch(term, container) {
+    const sequence = ++accountSearchSequence;
+    if (term.length < 2) {
+      container.innerHTML = '<p class="search-hint">Escribe al menos 2 caracteres para buscar cuentas.</p>';
+      return;
+    }
+    container.innerHTML = '<p class="search-hint">Buscando cuentas…</p>';
+    try {
+      const response = await fetch('/api/account/search?q=' + encodeURIComponent(term), {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      const data = await response.json();
+      if (sequence !== accountSearchSequence) return;
+      if (!response.ok || !data.ok) throw new Error('search_failed');
+      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      container.innerHTML = accounts.length
+        ? accounts.map(account => {
+            const username = String(account.username || '');
+            const avatar = account.avatarUrl
+              ? '<img src="' + esc(account.avatarUrl) + '" alt="" loading="lazy">'
+              : '<span class="account-search-avatar-fallback">' + esc(initials(username)) + '</span>';
+            return '<a class="account-search-result" href="/perfil/?u=' + encodeURIComponent(username) + '">' +
+              '<span class="account-search-avatar">' + avatar + '</span>' +
+              '<span class="account-search-name">@' + esc(username) + '</span><span class="account-search-arrow">↗</span></a>';
+          }).join('')
+        : '<p class="search-hint">No encontramos cuentas coincidentes.</p>';
+    } catch {
+      if (sequence === accountSearchSequence) {
+        container.innerHTML = '<p class="search-hint">No se pudieron cargar las cuentas.</p>';
+      }
+    }
+  }
+
   function renderSearchSuggestions() {
     const results = $("#search-suggestions");
     if (!results) return;
     const term = normalize(searchInput.value.trim());
     if (!term) {
-      results.innerHTML = '<p class="search-hint">Escribe un nombre o una inicial para descubrir imágenes.</p>';
+      accountSearchSequence++;
+      results.innerHTML = '<p class="search-hint">Escribe un nombre o una inicial para descubrir fondos y cuentas.</p>';
       return;
     }
     const matchingCharacters = catalog.characters.filter(character => normalize(character.name).startsWith(term));
@@ -248,8 +286,20 @@
     }
     const chosen = shuffled.slice(0, 8);
     const label = matchingCharacters.length ? matchingCharacters.map(item => item.name).join(" · ") : "Resultados de búsqueda";
-    results.innerHTML = '<div class="search-results-heading"><span>COINCIDENCIAS VISUALES</span><small>' + esc(label) + ' · ' + matches.length + ' imágenes</small></div>' +
-      (chosen.length ? '<div class="search-suggestion-grid">' + chosen.map(card).join("") + '</div>' : '<p class="search-hint">No encontramos imágenes coincidentes. Prueba con otro nombre.</p>');
+    results.innerHTML =
+      '<div class="search-results-columns">' +
+        '<section class="search-results-section search-wallpapers-section">' +
+          '<div class="search-results-heading"><span>FONDOS DE PANTALLA</span><small>' + matches.length + ' resultados</small></div>' +
+          (chosen.length ? '<div class="search-suggestion-grid">' + chosen.map(card).join("") + '</div>' : '<p class="search-hint">No encontramos fondos coincidentes.</p>') +
+        '</section>' +
+        '<section class="search-results-section search-accounts-section">' +
+          '<div class="search-results-heading"><span>CUENTAS</span><small>Perfiles públicos</small></div>' +
+          '<div class="account-search-list" id="account-search-list"><p class="search-hint">Buscando cuentas…</p></div>' +
+        '</section>' +
+      '</div>';
+    const accountList = $("#account-search-list");
+    if (accountSearchTimer) clearTimeout(accountSearchTimer);
+    accountSearchTimer = setTimeout(() => renderAccountSearch(searchInput.value.trim(), accountList), 220);
   }
 
   function render() {
