@@ -1,0 +1,30 @@
+/* Marca oficial YouPuro Universe: proporciones compartidas y aura al tocar. */
+.topbar-brand{display:flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;height:100%;max-width:370px;margin:0;outline-offset:4px;text-decoration:none;letter-spacing:normal}
+.topbar-brand img{display:block;width:100%;max-width:370px;max-height:76px;height:auto;object-fit:contain;filter:drop-shadow(0 0 7px rgba(173,125,255,.24));transition:filter .25s,transform .25s}
+.topbar-brand:hover img{filter:drop-shadow(0 0 15px #ffbd35aa) drop-shadow(0 0 12px #a34dff88);transform:scale(1.025)}
+.topbar-brand:focus-visible{outline:2px solid #39ff88;border-radius:8px}
+.topbar-brand.is-aura img{animation:youPuroLogoAura 1.2s ease-in-out both}
+@keyframes youPuroLogoAura{
+  0%{filter:drop-shadow(0 0 5px rgba(173,125,255,.2));transform:scale(1)}
+  16%{filter:drop-shadow(0 0 9px #ff3b75) drop-shadow(0 0 18px #ff3b75);transform:scale(1.025)}
+  38%{filter:drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 22px #a855f7);transform:scale(1.035)}
+  62%{filter:drop-shadow(0 0 10px #39ff88) drop-shadow(0 0 22px #39ff88);transform:scale(1.025)}
+  82%{filter:drop-shadow(0 0 10px #39d8ff) drop-shadow(0 0 20px #39d8ff);transform:scale(1.015)}
+  100%{filter:drop-shadow(0 0 7px rgba(173,125,255,.24));transform:scale(1)}
+}
+.parati-brand{order:-2;flex:0 0 66px;width:66px;max-width:66px;height:42px;margin:0}
+.parati-brand img{max-width:66px;max-height:40px}
+.visor-selector-brand,.text-visor-brand{width:min(42vw,250px);max-width:250px;height:54px}
+.visor-selector-brand img,.text-visor-brand img{max-height:52px}
+.admin-brand{width:180px;max-width:180px;height:58px;flex:0 1 180px}
+.admin-brand img{max-height:54px}
+.suspended-brand{width:min(100%,260px);max-width:260px;height:64px;margin:0 auto 8px}
+.suspended-brand img{max-height:62px}
+@media(max-width:620px){
+  .visor-selector-brand,.text-visor-brand{width:min(58vw,220px);max-width:220px;height:48px}
+  .visor-selector-brand img,.text-visor-brand img{max-height:46px}
+  .admin-brand{width:145px;max-width:145px;flex-basis:145px;height:54px}
+  .admin-brand img{max-height:50px}
+}
+@media(max-width:389px){.parati-brand{flex-basis:58px;width:58px;max-width:58px}.parati-brand img{max-width:58px}}
+@media(prefers-reduced-motion:reduce){.topbar-brand img{transition:none}.topbar-brand.is-aura img{animation-duration:.2s}}
