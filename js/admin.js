@@ -47,7 +47,7 @@ async function act(userId,b){
 }
 async function start(){
  try{const p=await api("/api/auth/session");if(!p.user||!p.access||!["owner","admin","moderator"].includes(p.access.role)){location.replace("/");return}
- actor=p.user;role=p.access.role;const identity=$("#admin-identity");identity.innerHTML=avatarImage(actor.avatarUrl,"","identity-avatar")+'<span>@'+esc(actor.username)+' · '+esc(roleName(role))+'</span>';bindAvatarFallbacks(identity);await load()
+ actor=p.user;role=p.access.role;$("#characters-link").hidden=!(role==="owner"&&actor.username.toLowerCase()==="youpuro");const identity=$("#admin-identity");identity.innerHTML=avatarImage(actor.avatarUrl,"","identity-avatar")+'<span>@'+esc(actor.username)+' · '+esc(roleName(role))+'</span>';bindAvatarFallbacks(identity);await load()
  }catch{location.replace("/")}
 }
 $("#admin-refresh").addEventListener("click",load);start();
