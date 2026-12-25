@@ -30,7 +30,7 @@
 .profile-status{color:#b9a4f5;text-align:center}
 .profile-status.error{color:#ff9b9b}
 
-.yu-public-profile-page .topbar{background:#07080b}
+.yu-public-profile-page .topbar{background:#07080b!important}
 .yu-public-profile .profile-post{position:relative;margin-bottom:18px;padding:0;border:2px solid #ffc21a;border-radius:18px;background:#000;box-shadow:0 0 14px #ffb30077,inset 0 0 18px #ffb30033;touch-action:manipulation}
 .profile-post header,.profile-post footer,.profile-comment,.profile-comments form{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .profile-post header{border-bottom:1px solid #ffc21a99}
@@ -53,3 +53,7 @@
 .profile-burst{position:absolute;top:50%;left:50%;color:#b45cff;font-size:96px;pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 0 24px #a855f7;animation:burst .8s ease-out forwards}
 @keyframes burst{from{scale:.3}40%{scale:1.15}to{scale:1;opacity:0}}
 @media(prefers-reduced-motion:reduce){.profile-burst{animation:none}}
+.profile-posts .profile-compose{margin:0 0 16px;padding:0;border:0;background:none}
+.profile-compose textarea{padding:10px 18px;border-radius:23px;resize:none;overflow:hidden}
+.profile-compose:not(.has-text) div{display:none}
+.yu-public-profile .profile-compose button{min-height:38px;border-radius:19px}
