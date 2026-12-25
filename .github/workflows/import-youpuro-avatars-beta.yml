@@ -1,7 +1,11 @@
 name: Importar YouPuro Avatares Final
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - beta-avatar
+    paths:
+      - .github/workflows/import-youpuro-avatars-beta.yml
 
 permissions:
   contents: write
