@@ -136,9 +136,9 @@
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
-        const badge = node("span", "yu-verified-badge", "✓");
-        badge.setAttribute("role", "img");
-        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        const badge = node("img", "yu-verified-badge");
+        badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+        badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
         $("username").append(badge);
       }
