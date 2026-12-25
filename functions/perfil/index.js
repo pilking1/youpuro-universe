@@ -10,7 +10,7 @@
 import { avatarImageUrl } from '../api/_account.js';
 import { esc, htmlResponse, seoHead, LOGO_URL } from '../_lib/seo.js';
 
-const VERIFIED_BADGE = 'https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png';
+
 
 async function publicAccounts(db) {
   const now = Math.floor(Date.now() / 1000);
@@ -35,7 +35,7 @@ function accountLink(account, origin) {
     : initial;
   const avatarClass = avatarUrl ? '' : ' account-search-avatar-fallback';
   const verified = account.username.toLowerCase() === 'youpuro'
-    ? ` <img class="account-search-verified" src="${VERIFIED_BADGE}" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">`
+    ? ' <span class="account-search-verified" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span>'
     : '';
   const badge = account.role === 'owner'
     ? ' <span class="account-search-owner">OWNER</span>'
