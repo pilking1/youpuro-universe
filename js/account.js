@@ -26,15 +26,10 @@
     trigger.type = "button"; trigger.className = "yu-account-trigger";
     trigger.textContent = "♙"; trigger.setAttribute("aria-label", "Abrir cuenta");
     header.appendChild(trigger); trigger.addEventListener("click", event => {
-      if (event.target.closest(".yu-account-trigger-avatar")) {
+      if (event.target.closest(".yu-account-trigger-avatar") && user) {
         event.preventDefault();
         event.stopPropagation();
-        const label = trigger.querySelector(".yu-account-name-popover");
-        if (label) {
-          const shown = label.hidden;
-          label.hidden = !shown;
-          trigger.setAttribute("aria-expanded", String(shown));
-        }
+        location.assign("/perfil/");
         return;
       }
       openAccount();
