@@ -75,7 +75,7 @@ body.parati-page .parati-top .yu-account-trigger.is-signed-in::after{
   box-shadow:0 0 20px #8b5cf644,inset 0 0 12px #8b5cf622;
   font:900 17px/1 var(--body);font-variant-numeric:tabular-nums;
 }
-.parati-total--global{top:calc(var(--safe-top) + 118px);border-color:#39ff88aa;background:#071d18b3;box-shadow:0 0 20px #39ff8844,inset 0 0 12px #39ff8822}
+.parati-total--global{top:calc(var(--safe-top) + 72px);border-color:#39ff88aa;background:#071d18b3;box-shadow:0 0 20px #39ff8844,inset 0 0 12px #39ff8822}
 .mini-star{width:22px;height:22px;display:block;background:linear-gradient(145deg,#f6d9ff,#b45cff 55%,#7c3aed);-webkit-mask:var(--star-mask) center/contain no-repeat;mask:var(--star-mask) center/contain no-repeat;filter:drop-shadow(0 0 6px #a855f7)}
 
 /* ---------- Paneles y transición lateral ---------- */
