@@ -5,11 +5,13 @@ export async function onRequestGet({ request, env }) {
   if (!db) return fail(503, 'err_config', 'Servicio de búsqueda no configurado.');
 
   const url = new URL(request.url);
-  const query = String(url.searchParams.get('q') || '').trim();
+  const query = String(url.searchParams.get('q') || '').trim().replace(/^@/, '');
   if (query.length < 2) return json({ ok: true, accounts: [] });
-  if (query.length > 24 || !/^[A-Za-z0-9._-]+$/.test(query)) {
+  if (query.length > 48 || !/^[A-Za-z0-9._\\-\\s]+$/.test(query)) {
     return fail(400, 'invalid_query', 'Búsqueda no válida.');
   }
+  const terms = query.split(/\\s+/).filter(Boolean).slice(0, 4);
+  if (terms.some(term => term.length > 24)) return fail(400, 'invalid_query', 'Búsqueda no válida.');
 
   try {
     if (await consumeRateLimit(db, 'account-search:' + clientIp(request), 90, 60)) {
