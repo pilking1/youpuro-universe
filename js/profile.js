@@ -2,7 +2,8 @@
   "use strict";
   const $ = name => document.querySelector(`[data-${name}]`);
   const params = new URLSearchParams(location.search);
-  const username = params.get("u"), only = params.get("post");
+  const pathUser = location.pathname.replace(/^\/perfil\//, "").replace(/\/$/, "").split("/")[0];
+  const username = (pathUser && pathUser !== "index.html" ? decodeURIComponent(pathUser) : null) || params.get("u"), only = params.get("post");
   let canSocial = false, signedIn = false, managesCharacter = false, avatarPreviewUrl = "";
   const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
@@ -60,7 +61,7 @@
     if (!results) return;
     results.replaceChildren(...accounts.map(account => {
       const link = node("a", "account-search-result");
-      link.href = "/perfil/?u=" + encodeURIComponent(account.username);
+      link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
       if (account.username.toLowerCase() === "youpuro") {
         const badge = node("img", "account-search-verified");
@@ -298,7 +299,7 @@
         post.comments = data.comments.length; paint();
         box.replaceChildren(...data.comments.map(item => {
           const row = node("div", "profile-comment"), text = node("div");
-          const link = Object.assign(node("a", "", "@" + item.username), { href: "/perfil/?u=" + encodeURIComponent(item.username) });
+          const link = Object.assign(node("a", "", "@" + item.username), { href: "/perfil/" + encodeURIComponent(item.username) });
           text.append(link, node("p", "", item.body));
           row.append(photo(item.avatarUrl), text);
           if (item.canDelete) row.append(button("×", el => act(el, async () => {
@@ -333,7 +334,7 @@
       paint(); footer.append(star, open);
     }
     footer.append(button("Copiar link", async () => {
-      const url = `${location.origin}/perfil/?u=${encodeURIComponent(profile.username)}&post=${encodeURIComponent(post.id)}`;
+      const url = `${location.origin}/perfil/${encodeURIComponent(profile.username)}?post=${encodeURIComponent(post.id)}`;
       try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); }
     }));
     return article;
@@ -417,7 +418,7 @@
   $("retry").addEventListener("click", load);
   $("login").addEventListener("click", () => document.querySelector(".yu-account-trigger")?.click());
   $("share").addEventListener("click", async () => {
-    const url = location.origin + "/perfil/?u=" + encodeURIComponent(profile.username);
+    const url = location.origin + "/perfil/" + encodeURIComponent(profile.username);
     try {
       if (navigator.share) await navigator.share({ url });
       else { await navigator.clipboard.writeText(url); say("Enlace copiado."); }
@@ -443,7 +444,7 @@
     });
   });
   $("more").addEventListener("click", () => act($("more"), async () => {
-    if (only) return location.assign("/perfil/?u=" + encodeURIComponent(profile.username));
+    if (only) return location.assign("/perfil/" + encodeURIComponent(profile.username));
     const current = run, data = await api(address(cursor));
     if (current !== run) return;
     posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));

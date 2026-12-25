@@ -29,7 +29,7 @@ export async function onRequestGet(context) {
         name: row.name,
         username: row.username || null,
         exists: !!row.id,
-        profileUrl: row.username ? "/perfil/?u=" + encodeURIComponent(row.username) : null,
+        profileUrl: row.username ? "/perfil/" + encodeURIComponent(row.username) : null,
         avatarUrl: row.id ? avatarImageUrl(row.id, row.avatar_url) : null
       }))
     });
@@ -66,7 +66,7 @@ export async function onRequestPost(context) {
          security_question_1, security_answer_hash_1, security_question_2, security_answer_hash_2, managed_by)
       VALUES (?, ?, ?, ?, '', ?, NULL, NULL, NULL, NULL, ?)
     `).bind(id, username, reserved.normalized, passwordHash, now, auth.user.id).run();
-    return json({ ok: true, username, profileUrl: "/perfil/?u=" + encodeURIComponent(username) }, 201);
+    return json({ ok: true, username, profileUrl: "/perfil/" + encodeURIComponent(username) }, 201);
   } catch (error) {
     if (/(no such column:|no column named) managed_by/i.test(String(error?.message || error)))
       return fail(503, "character_storage_pending", "Falta aplicar la migración de cuentas administradas en la base de beta.");

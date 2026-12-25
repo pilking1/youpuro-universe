@@ -1,0 +1,3 @@
+# Perfiles: URLs limpias /perfil/<usuario>
+# La página real sigue en /perfil/ y lee el usuario desde la ruta.
+/perfil/* /perfil/ 200

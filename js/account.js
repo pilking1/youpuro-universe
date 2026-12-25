@@ -113,7 +113,7 @@
     }
     dialog.querySelector("[data-logout]")?.addEventListener("click", logout);
     dialog.querySelector("[data-admin]")?.addEventListener("click", () => { location.href = "/admin/"; });
-    dialog.querySelector("[data-open-public-profile]")?.addEventListener("click", () => { closeDialog(); location.assign("/perfil/"); });
+    dialog.querySelector("[data-open-public-profile]")?.addEventListener("click", () => { closeDialog(); location.assign(user?.username ? "/perfil/" + encodeURIComponent(user.username) : "/perfil/"); });
   }
   async function saveProfileColor() {
     const input = dialog.querySelector("[data-color-input]");
