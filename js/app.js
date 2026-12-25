@@ -254,7 +254,7 @@
               : '<span class="account-search-avatar-fallback">' + esc(initials(username)) + '</span>';
             return '<a class="account-search-result" href="/perfil/' + encodeURIComponent(username) + '">' +
               '<span class="account-search-avatar">' + avatar + '</span>' +
-              '<span class="account-search-name">@' + esc(username) + (username.toLowerCase() === 'youpuro' ? '<span class="account-search-verified" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span>' : '') + (account.role === 'owner' ? '<span class="account-search-owner" aria-label="Propietario" title="Propietario">OWNER</span>' : (account.isCharacter ? '<span class="account-search-character" aria-label="Personaje" title="Cuenta oficial de personaje">PERSONAJE</span>' : '')) + '</span><span class="account-search-arrow">↗</span></a>';
+              '<span class="account-search-name">@' + esc(username) + (username.toLowerCase() === 'youpuro' ? '<img class="account-search-verified" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">' : '') + (account.role === 'owner' ? '<span class="account-search-owner" aria-label="Propietario" title="Propietario">OWNER</span>' : (account.isCharacter ? '<span class="account-search-character" aria-label="Personaje" title="Cuenta oficial de personaje">PERSONAJE</span>' : '')) + '</span><span class="account-search-arrow">↗</span></a>';
           }).join('')
         : '<p class="search-hint">No encontramos cuentas coincidentes.</p>';
     } catch {

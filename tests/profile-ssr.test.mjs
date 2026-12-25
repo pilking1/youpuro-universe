@@ -99,7 +99,7 @@ test('la cuenta oficial muestra insignias gráficas, no texto plano', async () =
   const html = await res.text();
   assert.equal(res.status, 200);
   // Insignia verde de verificación como componente gráfico independiente.
-  assert.match(html, /<span class="yu-verified-badge" role="img" aria-label="Cuenta oficial verificada"[^>]*>✓<\/span>/);
+  assert.match(html, /<img class="yu-verified-badge" src="\/assets\/icons\/verificacion-oficial\.svg" alt="Cuenta oficial verificada"[^>]*draggable="false">/);
   // OWNER como chip dorado independiente, dependiente del rol real (u1 es owner).
   assert.match(html, /<span class="yu-owner-badge"[^>]*>OWNER<\/span>/);
   // Nada de texto plano descriptivo junto al nombre.
@@ -129,7 +129,7 @@ test('el explorador SSR usa insignias gráficas sin dependencias externas', asyn
   const res = await explore({ request: new Request('https://youpuro-universe.pages.dev/perfil/'), env, next: interactive });
   const html = await res.text();
   assert.equal(res.status, 200);
-  assert.match(html, /<span class="account-search-verified" role="img"[^>]*>✓<\/span>/);
+  assert.match(html, /<img class="account-search-verified" src="\/assets\/icons\/verificacion-oficial\.svg" alt="Cuenta oficial verificada"[^>]*draggable="false">/);
   assert.match(html, /<span class="account-search-owner">OWNER<\/span>/);
   assert.doesNotMatch(html, /NM5DSvRm/);
   assert.doesNotMatch(html, /i\.postimg\.cc[^"]*account-search-verified/);

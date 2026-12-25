@@ -144,7 +144,7 @@ async function renderProfile(context) {
   const bio = String(profile?.bio || '').trim();
   const verified = account.username.toLowerCase() === 'youpuro';
   const verifiedBadge = verified
-    ? '<span class="yu-verified-badge" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span>'
+    ? '<img class="yu-verified-badge" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">'
     : '';
   const roleBadge = access.role === 'owner'
     ? '<span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span>'

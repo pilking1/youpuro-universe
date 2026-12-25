@@ -95,10 +95,11 @@
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
       if (account.username.toLowerCase() === "youpuro") {
-        const badge = node("span", "account-search-verified", "✓");
-        badge.setAttribute("role", "img");
-        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        const badge = node("img", "account-search-verified");
+        badge.src = "/assets/icons/verificacion-oficial.svg";
+        badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
+        badge.draggable = false;
         name.append(" ", badge);
       }
       if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
@@ -402,10 +403,12 @@
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
-        const badge = node("span", "yu-verified-badge", "✓");
-        badge.setAttribute("role", "img");
-        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        const badge = node("img", "yu-verified-badge");
+        badge.src = "/assets/icons/verificacion-oficial.svg";
+        badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
+        badge.draggable = false;
+        badge.setAttribute("aria-label", "Cuenta oficial verificada");
         $("username").append(badge);
       }
       if (profile.role === "owner") {

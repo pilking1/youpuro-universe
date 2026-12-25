@@ -118,11 +118,10 @@
   font:800 clamp(30px,7vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.01em;
 }
 .yu-verified-badge{
-  display:inline-grid!important;place-items:center;flex:none;width:25px;height:25px;margin:0 0 0 9px;
-  border:2px solid #07120c!important;border-radius:50%;background:linear-gradient(145deg,#45e98b,#12a85b)!important;
-  color:#06140b!important;font:900 16px/1 "DM Sans",sans-serif!important;
-  box-shadow:0 0 0 1px #39ff88,0 0 18px #39ff8866!important;text-shadow:none!important;
-  vertical-align:middle;user-select:none;
+  display:inline-block!important;flex:none;width:30px;height:30px;margin:0 0 0 9px;
+  object-fit:contain;border:0;background:none;box-shadow:none;
+  vertical-align:middle;pointer-events:none;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 0 6px #f2251b55);
 }
 .yu-owner-badge,.yu-character-badge{
   display:inline-flex;align-items:center;min-height:22px;margin:0 0 2px 9px;padding:3px 9px;
@@ -150,8 +149,9 @@
 .yu-public-profile .profile-avatar-manager{margin:18px 26px 0}
 .yu-public-profile .profile-status{min-height:20px}
 .account-search-verified{
-  display:inline-grid!important;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;
-  background:linear-gradient(145deg,#45e98b,#12a85b);color:#07130b;font:900 11px/1 "DM Sans",sans-serif;vertical-align:middle;
+  display:inline-block!important;width:20px;height:20px;margin-left:5px;object-fit:contain;
+  border:0;background:none;box-shadow:none;vertical-align:middle;
+  pointer-events:none;user-select:none;-webkit-user-select:none;
 }
 .account-search-owner,.account-search-character{
   display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border:1px solid currentColor;
@@ -168,7 +168,7 @@
   .yu-public-profile .profile-avatar{border-radius:20px}
   .yu-public-profile .profile-avatar-action{border-radius:20px}
   .yu-public-profile .profile-identity h1{min-height:66px;margin-bottom:4px;font-size:clamp(27px,8vw,38px)}
-  .yu-verified-badge{width:22px;height:22px;font-size:14px!important;margin-left:6px}
+  .yu-verified-badge{width:26px;height:26px;margin-left:6px}
   .yu-owner-badge,.yu-character-badge{min-height:19px;margin-left:6px;padding:3px 7px;font-size:9px}
   .yu-public-profile .profile-actions{padding:17px 16px 0}
   .yu-public-profile .profile-bio{margin:14px 16px 0;font-size:14px}

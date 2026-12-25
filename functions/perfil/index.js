@@ -35,7 +35,7 @@ function accountLink(account, origin) {
     : initial;
   const avatarClass = avatarUrl ? '' : ' account-search-avatar-fallback';
   const verified = account.username.toLowerCase() === 'youpuro'
-    ? ' <span class="account-search-verified" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span>'
+    ? ' <img class="account-search-verified" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">'
     : '';
   const badge = account.role === 'owner'
     ? ' <span class="account-search-owner">OWNER</span>'

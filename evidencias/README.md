@@ -29,11 +29,14 @@ La rama del PR ya corregía el SSR y `js/profile.js`, pero quedaban cabos:
 
 ## Corrección aplicada (esta rama, sin tocar permisos ni BD)
 
-- `css/profile.css`: eliminadas las reglas contradictorias; queda una sola
-  definición verde neón. Chips `OWNER`/`PERSONAJE` del buscador también en
-  páginas de perfil (móvil incluido).
-- `css/style.css`: insignia del buscador como círculo verde con ✓; `OWNER`
-  dorado y `PERSONAJE` plateado como chips con borde.
+- `assets/icons/verificacion-oficial.svg`: insignia roja tipo sello
+  festoneado con tilde blanca, recreada como vector propio (sin subir la
+  imagen de referencia ni depender de servicios externos).
+- `css/profile.css`: eliminadas las reglas contradictorias; la insignia se
+  muestra como imagen del sello (30 px escritorio / 26 px móvil). Chips
+  `OWNER`/`PERSONAJE` del buscador también en páginas de perfil.
+- `css/style.css`: insignia del buscador como el mismo sello rojo local;
+  `OWNER` dorado y `PERSONAJE` plateado como chips con borde.
 - `js/app.js`: verificada local (`<span>✓</span>`) sin dependencia externa.
 - `functions/perfil/[usuario].js`: SSR con insignias gráficas **y** con los
   nodos de hidratación ocultos (formularios, avatar-manager completo).
@@ -50,7 +53,7 @@ violeta eléctrico / verde neón; sin dependencias externas para las insignias.
 ## HTML generado (SSR real, curl local)
 
 ```html
-<h1 data-username>@YouPuro<span class="yu-verified-badge" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span><span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span></h1>
+<h1 data-username>@YouPuro<img class="yu-verified-badge" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false"><span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span></h1>
 ```
 
 Open Graph del enlace compartido (verificado en el HTML inicial):
@@ -65,21 +68,23 @@ Open Graph del enlace compartido (verificado en el HTML inicial):
 
 - Suite completa: **129/129** (`node --test tests/*.test.mjs`, Node 22 + Playwright/Chromium).
 - `grep NM5DSvRm` en `js/ css/ functions/ perfil/ index.html`: **sin resultados**.
-- Estilos computados en navegador: verificada `display:grid`, 25×25 px
-  escritorio / 22×22 px móvil, fondo `linear-gradient(145deg,#45e98b,#12a85b)`;
-  OWNER `display:flex`, color `rgb(240,199,94)`. Sin JS y con JS el resultado
-  es idéntico y ya no hay `TypeError` al hidratar.
+- Estilos computados en navegador: insignia `<img>` del sello rojo local,
+  30×30 px escritorio / 26×26 px móvil; OWNER `display:flex`, color
+  `rgb(240,199,94)`. Sin JS y con JS el resultado es idéntico y ya no hay
+  `TypeError` al hidratar. A pedido del dueño se reemplazó el círculo verde
+  anterior por este sello rojo festoneado con tilde blanca.
 
 ## Capturas
 
 | Archivo | Vista |
 |---|---|
-| `01-perfil-oficial-escritorio-ssr-sin-js.png` | @YouPuro ✓ verde + chip OWNER dorado, escritorio, sin JS |
+| `00-insignia-roja-grande.png` | La insignia roja tipo sello en grande (vector local) |
+| `01-perfil-oficial-escritorio-ssr-sin-js.png` | @YouPuro + sello rojo + chip OWNER dorado, escritorio, sin JS |
 | `02-perfil-oficial-escritorio-con-js.png` | Ídem tras hidratar con `profile.js` |
 | `03-perfil-oficial-movil-ssr-sin-js.png` | Ídem en móvil (390 px), sin JS |
 | `04-perfil-oficial-movil-con-js.png` | Ídem en móvil tras hidratar |
 | `05-personaje-guene-escritorio.png` | Cuenta PERSONAJE con chip plateado, sin OWNER ni verificada |
-| `06-explorador-escritorio.png` | Explorador SSR: ✓ verde + OWNER dorado / PERSONAJE plateado |
+| `06-explorador-escritorio.png` | Explorador SSR: sello rojo + OWNER dorado / PERSONAJE plateado |
 | `07-explorador-movil.png` | Explorador SSR en móvil |
 
 Nota: en las capturas sin JS el avatar se ve vacío porque el harness local no
