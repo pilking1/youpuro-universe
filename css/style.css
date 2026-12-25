@@ -1484,15 +1484,16 @@ body > footer { flex-shrink:0; }
 .account-search-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
 .account-search-arrow{color:#aaff69;font-size:15px}
 @media(max-width:700px){
-  .search-results-columns{grid-template-columns:minmax(0,1fr);gap:12px}
+  .search-results-columns{grid-template-columns:minmax(0,1.45fr) minmax(112px,.8fr);gap:8px}
   .search-wallpapers-section{grid-column:1;grid-row:1}
-  .search-accounts-section{grid-column:1;grid-row:2}
-  .search-results-section{padding:10px}
-  .search-suggestion-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .account-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .account-search-result{gap:7px;padding:7px}
-  .account-search-avatar{width:32px;height:32px;flex-basis:32px}
-  .account-search-name{font-size:11px}
+  .search-accounts-section{grid-column:2;grid-row:1}
+  .search-results-section{padding:7px}
+  .search-suggestion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .account-search-list{grid-template-columns:minmax(0,1fr)}
+  .account-search-result{gap:6px;padding:6px}
+  .account-search-avatar{width:28px;height:28px;flex-basis:28px}
+  .account-search-name{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+  .account-search-arrow{display:none}
 }
 @media(max-width:380px){.account-search-list{grid-template-columns:minmax(0,1fr)}}
 
@@ -1500,6 +1501,8 @@ body > footer { flex-shrink:0; }
 .account-search-verified{
   display:inline-block;width:16px;height:16px;margin-left:5px;object-fit:contain;
   border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
+  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;
+  user-select:none;-webkit-user-select:none;
 }
 .account-search-owner{
   display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
