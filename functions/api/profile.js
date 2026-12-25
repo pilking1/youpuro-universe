@@ -85,6 +85,7 @@ export async function onRequestGet({ request, env }) {
       storageReady,
       profile: {
         username: account.username,
+        verified: account.username.toLowerCase() === 'youpuro',
         avatarUrl: avatarImageUrl(account.id, account.avatar_url),
         bio: profile?.bio || '',
         updatedAt: profile?.updated_at || null
