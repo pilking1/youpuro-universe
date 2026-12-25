@@ -165,18 +165,33 @@
     box.hidden = true;
     article.append(header, node("p", "", post.body), footer, box);
     if (canSocial) {
-      const star = button("", el => setLike("unlike", el), "profile-star");
+      const star = button("", () => setStar(!post.starred), "profile-star");
+      const icon = node("span", "profile-star-icon"), counter = node("span", "profile-star-count");
+      icon.setAttribute("aria-hidden", "true");
+      star.append(icon, counter);
       const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); });
       const paint = () => {
-        const likes = Number(post.likes ?? post.stars) || 0;
-        star.hidden = false; star.textContent = (post.starred ? "♥ " : "♡ ") + likes;
-        star.disabled = false; star.setAttribute("aria-label", post.starred ? "Quitar me gusta" : "Me gusta: " + likes);
+        const stars = Number(post.stars) || 0, starred = !!post.starred;
+        icon.textContent = starred ? "★" : "☆";
+        counter.textContent = String(stars);
+        star.disabled = !!post.starPending;
+        star.setAttribute("aria-pressed", String(starred));
+        star.setAttribute("aria-label", (starred ? "Quitar estrella" : "Dar estrella") + " (" + stars + ")");
         open.textContent = "Comentar" + (post.comments ? " · " + post.comments : "");
       };
-      const setLike = async (action, el) => {
-        if (!signedIn) return say("Inicia sesión para indicar que te gusta.", true);
-        await act(el, async () => { Object.assign(post, await social({ post: post.id, action })); });
-        paint();
+      // El estado vive en el objeto post, así sobrevive si la lista se vuelve a pintar.
+      post.paint = paint;
+      const setStar = async active => {
+        if (!signedIn) return say("Inicia sesión para dar una estrella.", true);
+        const before = { stars: Number(post.stars) || 0, starred: !!post.starred };
+        if (post.starPending || before.starred === active) return;
+        Object.assign(post, { starPending: true, starred: active, stars: Math.max(0, before.stars + (active ? 1 : -1)) });
+        post.paint(); say("");
+        try {
+          const data = await social({ post: post.id, action: active ? "star" : "unstar" });
+          Object.assign(post, { stars: data.stars, starred: !!data.starred, comments: data.comments });
+        } catch (error) { Object.assign(post, before); say(error.message, true); }
+        finally { post.starPending = false; post.paint(); }
       };
       const comments = () => act(open, async () => {
         const data = await api("/api/account/profile-social?post=" + encodeURIComponent(post.id));
@@ -201,18 +216,20 @@
         });
         box.append(form);
       });
-      const like = () => {
-        const burst = node("span", "profile-burst", "★"); article.append(burst); setTimeout(() => burst.remove(), 800);
-        if (!post.starred) setLike("like", star); else paint();
+      const giveStar = point => {
+        if (!signedIn) return say("Inicia sesión para dar una estrella.", true);
+        window.YuStarFlight?.fly(article, icon, point);
+        setStar(true);
       };
-      let last = 0;
+      let last = 0, lastX = 0, lastY = 0;
       article.tabIndex = 0;
       article.addEventListener("pointerup", event => {
-        if (event.target.closest("button, a, input, form, .profile-comments")) return;
-        if (event.timeStamp - last < 330) { last = 0; signedIn ? like() : say("Inicia sesión para indicar que te gusta.", true); }
-        else last = event.timeStamp;
+        if (event.target.closest("button, a, input, form, .profile-comments") || event.isPrimary === false || event.button > 0) return;
+        const point = { x: event.clientX, y: event.clientY };
+        if (last && event.timeStamp - last < 330 && Math.hypot(point.x - lastX, point.y - lastY) < 64) { last = 0; giveStar(point); }
+        else { last = event.timeStamp; lastX = point.x; lastY = point.y; }
       });
-      article.addEventListener("keydown", event => { if (event.key === "Enter" && event.target === article && signedIn) like(); });
+      article.addEventListener("keydown", event => { if (event.key === "Enter" && !event.repeat && event.target === article) giveStar(); });
       paint(); footer.append(star, open);
     }
     footer.append(button("Copiar link", async () => {
