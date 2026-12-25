@@ -8,7 +8,7 @@ export async function onRequestGet({ request, env }) {
   const query = String(url.searchParams.get('q') || '').trim().replace(/^@/, '');
   const listMode = url.searchParams.get('list') === '1';
   if (!listMode && query.length < 2) return json({ ok: true, accounts: [] });
-  if (query.length > 48 || !/^[A-Za-z0-9._\s-]+$/.test(query)) {
+  if (query.length > 48 || (!listMode && !/^[A-Za-z0-9._\s-]+$/.test(query))) {
     return fail(400, 'invalid_query', 'Búsqueda no válida.');
   }
 
