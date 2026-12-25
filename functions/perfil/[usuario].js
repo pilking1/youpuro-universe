@@ -45,7 +45,7 @@ function pageShell({ title, description, canonical, body, image, jsonLd }) {
     ? `\n  <meta property="og:image" content="${esc(image)}">\n  <meta name="twitter:card" content="summary">\n  <meta name="twitter:image" content="${esc(image)}">`
     : '\n  <meta name="twitter:card" content="summary">';
   const jsonLdMeta = jsonLd
-    ? `\n  <script type="application/ld+json">${esc(JSON.stringify(jsonLd)).replace(/&/g, '\\u0026')}</script>`
+    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')}</script>`
     : '';
   return `<!doctype html>
 <html lang="es">
