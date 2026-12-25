@@ -1,7 +1,7 @@
 import { json, fail, getSessionUser, checkOrigin, consumeRateLimit, readJson, avatarImageUrl } from '../_account.js';
 import { getAccountAccess } from '../_permissions.js';
 
-const missing = e => /no such table: (main\\.)?yu_profile_(comments|stars)\\b/i.test(String(e?.message || e));
+const missing = e => /no such table: (main\.)?yu_profile_(comments|stars)\b/i.test(String(e?.message || e));
 const failure = e => missing(e)
   ? fail(503, 'social_pending', 'Comentarios y estrellas aún no están disponibles.')
   : fail(500, 'social_failed', 'No se pudo completar la operación.');
@@ -69,7 +69,7 @@ export const onRequestPost = ({ request, env }) => write(request, env, async (db
     return json({ ok: true, ...(await socialFor(db, [post.id], user.id))[post.id] });
   }
   const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (body.action !== 'comment' || !text || [...text].length > 500 || /[\\u0000-\\u0008\\u000B-\\u001F\\u007F]/.test(text))
+  if (body.action !== 'comment' || !text || [...text].length > 500 || /[\u0000-\u0008\u000B-\u001F\u007F]/.test(text))
     return fail(400, 'invalid_comment', 'Escribe un comentario de hasta 500 caracteres.');
   if (await consumeRateLimit(db, 'profile-comment:' + user.id, 30, 3600)) return fail(429, 'rate_limited', 'Has comentado demasiado. Inténtalo más tarde.');
   await db.prepare('INSERT INTO yu_profile_comments (id, post_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)')
