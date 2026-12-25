@@ -1509,6 +1509,11 @@ body > footer { flex-shrink:0; }
   color:#e7bd55;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
   text-shadow:0 0 6px #d6a83d55;vertical-align:middle;white-space:nowrap;
 }
+.account-search-character{
+  display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
+  color:#c7cbd3;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
+  text-shadow:0 0 6px #c7cbd355;vertical-align:middle;white-space:nowrap;
+}
 
 
 /* Distintivo dorado del propietario en los resultados de búsqueda. */
