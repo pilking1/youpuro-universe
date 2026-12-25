@@ -25,10 +25,31 @@
 .profile-form small{margin-right:auto;color:#a99dbb}
 .profile-form button:last-child{background:#8b5cf6}
 .profile-post{margin-bottom:10px;padding:14px 16px;border-left:3px solid #8b5cf6}
-.profile-post header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a99dbb;font-size:13px}
-.profile-post p{margin:8px 0 0}
-.yu-public-profile .profile-post header button{border:0;background:none;color:#ff9b9b}
 .profile-empty{text-align:center;color:#a99dbb;padding:24px}
 .profile-more{display:block;margin:14px auto}
 .profile-status{color:#b9a4f5;text-align:center}
 .profile-status.error{color:#ff9b9b}
+
+.yu-public-profile-page .topbar{background:#07080b}
+.yu-public-profile .profile-post{position:relative;margin-bottom:18px;padding:0;border:2px solid #ffc21a;border-radius:18px;background:#000;box-shadow:0 0 14px #ffb30077,inset 0 0 18px #ffb30033;touch-action:manipulation}
+.profile-post header,.profile-post footer,.profile-comment,.profile-comments form{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.profile-post header{border-bottom:1px solid #ffc21a99}
+.profile-post header div{display:grid;margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.profile-post time{color:#a99dbb;font-size:12px}
+.profile-post img{flex:none;border-radius:8px;object-fit:cover}
+.profile-post>p{min-height:80px;margin:0;padding:16px;user-select:none}
+.profile-post footer,.profile-comments{border-top:1px solid #ffc21a99}
+.profile-post footer button:last-child{margin-left:auto}
+.profile-post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.yu-public-profile .profile-remove{margin-left:auto;border:0;background:none;color:#ff9b9b}
+.yu-public-profile .profile-star{color:#d9a6ff;opacity:1}
+.profile-comment{align-items:flex-start}
+.profile-comment img{width:32px;height:32px}
+.profile-comment div{min-width:0}
+.profile-comment p,.profile-comments>p{margin:2px 0}
+.profile-comments>p{padding:0 12px}
+.profile-comment a{color:#39ff88}
+.profile-comments input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #ffffff30;border-radius:10px;background:#111;color:#fff;font:16px "DM Sans",sans-serif}
+.profile-burst{position:absolute;top:50%;left:50%;color:#b45cff;font-size:96px;pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 0 24px #a855f7;animation:burst .8s ease-out forwards}
+@keyframes burst{from{scale:.3}40%{scale:1.15}to{scale:1;opacity:0}}
+@media(prefers-reduced-motion:reduce){.profile-burst{animation:none}}
