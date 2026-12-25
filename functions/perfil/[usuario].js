@@ -185,8 +185,9 @@ async function renderProfile(context) {
   };
 
   // Contenido visible único y legible sin JS. Los controles interactivos
-  // (formularios, botones de acción) los crea profile.js al hidratar; los
-  // nodos data-* que necesita ya existen para que la hidratación sea directa.
+  // (formularios, botones de acción) ya vienen en el HTML inicial, ocultos,
+  // para que profile.js pueda hidratar sin crear nodos ni fallar: sin
+  // #bio/#post y sin los controles de avatar lanzaba TypeError al cargar.
   const body = `    <section class="profile-card" data-card style="--profile-dark:${palette[0]};--profile-accent:${palette[1]}">
       <div class="profile-banner"></div>
       <div class="profile-identity">
@@ -197,18 +198,35 @@ async function renderProfile(context) {
         <div class="profile-avatar-menu" data-avatar-menu hidden role="menu" aria-label="Accesos administrativos"></div>
         <h1 data-username>@${esc(account.username)}${verifiedBadge}${roleBadge}</h1>
       </div>
-      <div class="profile-avatar-manager" data-avatar-manager hidden></div>
+      <div class="profile-avatar-manager" data-avatar-manager hidden>
+        <strong>Cambiar foto del personaje</strong>
+        <label for="avatar-file">Elegir fotografía</label>
+        <input id="avatar-file" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp">
+        <div><button type="button" data-avatar-save disabled>Guardar fotografía</button><button type="button" data-avatar-remove hidden>Quitar fotografía</button></div>
+        <p data-avatar-status role="status"></p>
+      </div>
       <div class="profile-actions">
         <button type="button" data-share>Compartir perfil</button>
         <button type="button" data-edit-bio hidden>Editar descripción</button>
       </div>
       <p class="profile-bio" data-bio>${esc(bio || 'Sin descripción todavía.')}</p>
+      <form class="profile-form" data-bio-form hidden>
+        <label for="bio">Tu descripción</label>
+        <textarea id="bio" maxlength="240" rows="3"></textarea>
+        <div><small data-bio-count></small><button type="button" data-cancel>Cancelar</button><button type="submit">Guardar</button></div>
+      </form>
     </section>
     <section class="profile-posts" data-posts>
       <h2>Publicaciones${total ? ` <span data-total>${esc(total)}</span>` : ''}</h2>
+      <form class="profile-form profile-compose" data-post-form hidden>
+        <textarea id="post" maxlength="1200" rows="1" placeholder="Nuevo post" aria-label="Nuevo post"></textarea>
+        <div><small data-post-count></small><button type="submit">Publicar</button></div>
+      </form>
       <div data-list>
 ${postsHtml}
       </div>
+      <p class="profile-empty" data-empty hidden></p>
+      <button type="button" class="profile-more" data-more hidden>Ver más</button>
     </section>
     <p><a href="${esc(canonical)}">Ver perfil interactivo</a></p>
     <p class="profile-status" data-status role="status"></p>`;

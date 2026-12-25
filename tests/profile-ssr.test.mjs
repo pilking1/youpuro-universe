@@ -94,6 +94,57 @@ test('bots sociales reciben título, descripción y publicaciones', async () => 
   }
 });
 
+test('la cuenta oficial muestra insignias gráficas, no texto plano', async () => {
+  const res = await onRequest(ctx('curl/8.0', 'YouPuro', null));
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  // Insignia verde de verificación como componente gráfico independiente.
+  assert.match(html, /<span class="yu-verified-badge" role="img" aria-label="Cuenta oficial verificada"[^>]*>✓<\/span>/);
+  // OWNER como chip dorado independiente, dependiente del rol real (u1 es owner).
+  assert.match(html, /<span class="yu-owner-badge"[^>]*>OWNER<\/span>/);
+  // Nada de texto plano descriptivo junto al nombre.
+  assert.doesNotMatch(html, /@YouPuro Cuenta oficial verificada/);
+  assert.doesNotMatch(html, /<h1[^>]*>@YouPuro OWNER<\/h1>/);
+  // El h1 lleva el nombre y las insignias como elementos separados.
+  const h1 = html.match(/<h1 data-username>([\s\S]*?)<\/h1>/)?.[1] || '';
+  assert.ok(h1.startsWith('@YouPuro'), h1);
+  assert.match(h1, /yu-verified-badge/);
+  assert.match(h1, /yu-owner-badge/);
+});
+
+test('un personaje conserva su insignia plateada y sin OWNER', async () => {
+  sqlite.exec(`INSERT INTO yu_accounts VALUES ('u4','guene','guene',NULL,NULL);
+    INSERT INTO reserved_names VALUES ('guene','personaje');
+    INSERT INTO yu_account_profiles VALUES ('u4','Personaje oficial de prueba.', 1700000000);`);
+  const res = await onRequest(ctx('curl/8.0', 'guene', null));
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<span class="yu-character-badge"[^>]*>PERSONAJE<\/span>/);
+  assert.doesNotMatch(html, /yu-owner-badge/);
+  assert.doesNotMatch(html, /yu-verified-badge/);
+});
+
+test('el explorador SSR usa insignias gráficas sin dependencias externas', async () => {
+  const { onRequest: explore } = await import('../functions/perfil/index.js');
+  const res = await explore({ request: new Request('https://youpuro-universe.pages.dev/perfil/'), env, next: interactive });
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<span class="account-search-verified" role="img"[^>]*>✓<\/span>/);
+  assert.match(html, /<span class="account-search-owner">OWNER<\/span>/);
+  assert.doesNotMatch(html, /NM5DSvRm/);
+  assert.doesNotMatch(html, /i\.postimg\.cc[^"]*account-search-verified/);
+});
+
+test('el SSR incluye los nodos que profile.js necesita para hidratar sin errores', async () => {
+  const res = await onRequest(ctx('curl/8.0', 'YouPuro', null));
+  const html = await res.text();
+  // Sin estos nodos, profile.js lanza TypeError al cargar (avatarInput null)
+  // y la página compartida nunca llega a hidratarse.
+  for (const needle of ['id="bio"', 'id="post"', 'data-bio-form', 'data-post-form', 'data-bio-count', 'data-post-count', 'data-cancel', 'data-empty', 'data-more', 'data-avatar-input', 'data-avatar-save', 'data-avatar-remove', 'data-avatar-status']) {
+    assert.ok(html.includes(needle), `falta ${needle} en el SSR`);
+  }
+});
+
 test('un usuario inexistente devuelve 404 renderizado', async () => {
   const res = await onRequest(ctx('GPTBot/1.0', 'nadie123', null));
   assert.equal(res.status, 404);

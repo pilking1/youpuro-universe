@@ -86,33 +86,6 @@
 .yu-public-profile .profile-compose button{min-height:38px;border-radius:19px}
 
 
-/* Insignia de verificación de la cuenta oficial YouPuro. */
-.yu-verified-badge{
-  display:inline-grid;place-items:center;width:23px;height:23px;margin-left:9px;
-  border-radius:50%;background:#dc263d;color:#fff;font:900 15px/1 "DM Sans",sans-serif;
-  box-shadow:0 0 12px #dc263d88;text-shadow:none;vertical-align:middle;
-}
-
-
-/* Distintivo dorado para la cuenta propietaria. */
-.yu-owner-badge{
-  display:inline-block;margin-left:8px;padding:0;border:0;border-radius:0;background:none;
-  color:#e7bd55;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
-  text-shadow:0 0 7px #d6a83d55;vertical-align:middle;
-}
-.yu-character-badge{
-  display:inline-block;margin-left:8px;padding:0;border:0;border-radius:0;background:none;
-  color:#c7cbd3;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
-  text-shadow:0 0 7px #c7cbd355;vertical-align:middle;
-}
-.yu-verified-badge{
-  display:inline-block;width:24px;height:24px;margin-left:8px;object-fit:contain;
-  border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
-  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;
-  user-select:none;-webkit-user-select:none;
-}
-
-
 /* Perfil público: jerarquía visual y distintivos vectoriales sin dependencias externas. */
 .yu-public-profile-page{
   background:radial-gradient(ellipse at 50% -18%,#28134b 0%,#100d19 34%,#07080b 72%)!important;
@@ -178,8 +151,15 @@
 .yu-public-profile .profile-status{min-height:20px}
 .account-search-verified{
   display:inline-grid!important;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;
-  background:#39d982;color:#07130b;font:900 11px/1 "DM Sans",sans-serif;vertical-align:middle;
+  background:linear-gradient(145deg,#45e98b,#12a85b);color:#07130b;font:900 11px/1 "DM Sans",sans-serif;vertical-align:middle;
 }
+.account-search-owner,.account-search-character{
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border:1px solid currentColor;
+  border-radius:6px;background:#ffffff08;font:900 8px/1 "DM Sans",sans-serif;letter-spacing:.12em;
+  vertical-align:middle;white-space:nowrap;
+}
+.account-search-owner{color:#f0c75e;text-shadow:0 0 6px #d6a83d55}
+.account-search-character{color:#cbd1dc;text-shadow:0 0 6px #c7cbd355}
 @media(max-width:520px){
   .yu-public-profile{width:min(100% - 20px,760px);margin-top:10px}
   .yu-public-profile .profile-banner{height:126px}
