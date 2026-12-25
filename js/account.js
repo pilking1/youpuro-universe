@@ -2,7 +2,10 @@
 (() => {
   "use strict";
   const KEYS = { saved:"yu-favorites", liked:"yu-parati-stars", history:"yu-history", preferences:"yu-preferences" };
-  let user = null, accessRole = "user", syncing = false, syncTimer = 0;
+  let user = null, accessRole = "user", syncing = false, syncTimer = 0, avatarPreviewUrl = "";
+  const DEFAULT_AVATAR = "/assets/icons/avatar-default.svg";
+  const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+  const AVATAR_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
   const readList = key => {
     try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; }
     catch { return []; }
@@ -39,14 +42,18 @@
   }
   function updateTrigger() {
     if (!trigger) return;
-    trigger.textContent = user ? "@" + user.username.slice(0, 10) : "♙";
+    trigger.innerHTML = user
+      ? avatarImage(user.avatarUrl, "yu-account-trigger-avatar", "Foto de perfil de @" + user.username) + '<span>@' + esc(user.username.slice(0, 10)) + '</span>'
+      : '<span class="yu-account-trigger-guest" aria-hidden="true">♙</span>';
     trigger.title = user ? "Cuenta: " + user.username : "Iniciar sesión";
     trigger.setAttribute("aria-label", trigger.title);
     trigger.classList.toggle("is-signed-in", !!user);
+    bindAvatarFallbacks(trigger);
   }
   function openAccount() { render(user ? "profile" : "welcome"); if (!dialog.open) dialog.showModal(); }
   function closeDialog() { if (dialog.open) dialog.close(); }
   function render(view, message = "") {
+    clearAvatarPreview();
     const close = '<button class="yu-account-close" type="button" data-close aria-label="Cerrar">×</button>';
     let content = "";
     if (view === "welcome") {
@@ -56,16 +63,21 @@
     } else if (view === "register") {
       content = '<p class="yu-account-subtitle">Crea tu cuenta con un nombre de usuario y una contraseña.</p><form data-action="register"><label>Nombre de usuario<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" required><small>3–24 caracteres: letras, números, punto, guion o guion bajo.</small><small data-username-status aria-live="polite"></small></label><label>Contraseña<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><small>Mínimo 8 caracteres.</small></label><p class="yu-account-warning">Si olvidas tu contraseña no se podrá recuperar la cuenta.</p><button class="yu-account-primary" type="submit">Crear cuenta</button></form><button class="yu-account-link" data-view="login">Ya tengo una cuenta</button>';
     } else {
-      content = '<p class="yu-account-subtitle">Tus guardados, Me gusta e historial se sincronizan con esta cuenta.</p><div class="yu-account-user">@' + esc(user?.username || "") + '</div>' +
+      content = '<p class="yu-account-subtitle">Tus guardados, Me gusta e historial se sincronizan con esta cuenta.</p><div class="yu-account-profile-card"><div class="yu-account-avatar-frame">' + avatarImage(user?.avatarUrl, "yu-account-avatar", "Foto de perfil de @" + (user?.username || "")) + '</div><div class="yu-account-avatar-fields"><div class="yu-account-user">@' + esc(user?.username || "") + '</div><label class="yu-account-file-label" for="yu-avatar-input">Elegir fotografía</label><input id="yu-avatar-input" class="yu-account-file-input" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG o WebP. Máximo 5 MB.</small></div></div><p class="yu-account-avatar-status" data-avatar-status role="status" aria-live="polite"></p><button class="yu-account-primary" type="button" data-avatar-save disabled>Guardar fotografía</button>' +
+        (user?.avatarUrl ? '<button class="yu-account-secondary" type="button" data-avatar-remove>Quitar fotografía</button>' : '') +
         (["owner","admin","moderator"].includes(accessRole) ? '<button class="yu-account-secondary" data-admin>Administración ↗</button>' : '') +
         '<button class="yu-account-secondary" data-close>Volver a YouPuro</button><button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
     }
     dialog.innerHTML = '<section class="yu-account-panel"><div class="yu-account-heading"><div><span>YOUPURO UNIVERSE</span><h2>Tu cuenta</h2></div>' + close + '</div>' +
       (message ? '<p class="yu-account-message" role="alert">' + esc(message) + '</p>' : '') + '<div class="yu-account-content">' + content + '</div></section>';
+    bindAvatarFallbacks(dialog);
     dialog.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => render(b.dataset.view)));
     dialog.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeDialog));
     const form = dialog.querySelector("form");
     if (form) form.addEventListener("submit", submitForm);
+    dialog.querySelector("[data-avatar-input]")?.addEventListener("change", selectAvatar);
+    dialog.querySelector("[data-avatar-save]")?.addEventListener("click", saveAvatar);
+    dialog.querySelector("[data-avatar-remove]")?.addEventListener("click", removeAvatar);
     const input = form?.elements?.username;
     if (view === "register" && input) {
       let timer;
@@ -85,6 +97,124 @@
     }
     dialog.querySelector("[data-logout]")?.addEventListener("click", logout);
     dialog.querySelector("[data-admin]")?.addEventListener("click", () => { location.href = "/admin/"; });
+  }
+  function selectAvatar(event) {
+    const input = event.currentTarget, file = input.files?.[0];
+    const status = dialog.querySelector("[data-avatar-status]"), save = dialog.querySelector("[data-avatar-save]");
+    if (!file) return;
+    if (!AVATAR_MIME_TYPES.has(file.type) || file.size < 1 || file.size > MAX_AVATAR_BYTES) {
+      input.value = "";
+      clearAvatarPreview();
+      const currentImage = dialog.querySelector(".yu-account-avatar");
+      if (currentImage) currentImage.src = user?.avatarUrl || DEFAULT_AVATAR;
+      save.disabled = true;
+      status.textContent = "Elige un JPEG, PNG o WebP de hasta 5 MB.";
+      status.classList.add("error");
+      return;
+    }
+    clearAvatarPreview();
+    avatarPreviewUrl = URL.createObjectURL(file);
+    dialog.querySelector(".yu-account-avatar").src = avatarPreviewUrl;
+    save.disabled = false;
+    status.textContent = "Vista previa lista. Pulsa «Guardar fotografía» para subirla.";
+    status.classList.remove("error");
+  }
+  // Recodifica la imagen en el navegador: elimina EXIF/GPS y reduce el tamaño antes de subirla.
+  async function prepareAvatar(file) {
+    const bitmap = await createImageBitmap(file, { imageOrientation:"from-image" });
+    try {
+      const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, file.type, 0.9));
+      if (!blob || !AVATAR_MIME_TYPES.has(blob.type) || blob.size > MAX_AVATAR_BYTES) throw new Error("encode");
+      return blob;
+    } finally { bitmap.close(); }
+  }
+  async function saveAvatar() {
+    const input = dialog.querySelector("[data-avatar-input]");
+    const file = input?.files?.[0];
+    const save = dialog.querySelector("[data-avatar-save]");
+    const status = dialog.querySelector("[data-avatar-status]");
+
+    if (!file || !AVATAR_MIME_TYPES.has(file.type) || file.size < 1 || file.size > MAX_AVATAR_BYTES) return;
+
+    save.disabled = true;
+    status.textContent = "Subiendo y verificando la fotografía…";
+    status.classList.remove("error");
+
+    try {
+      const image = await prepareAvatar(file).catch(() => {
+        throw new Error("No se pudo procesar esa imagen. Prueba con otra.");
+      });
+
+      const formData = new FormData();
+      formData.append("file", image, "avatar");
+
+      const response = await fetch("/api/account/avatar", {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      const saved = await response.json().catch(() => ({}));
+
+      if (!response.ok || !saved.avatarUrl) {
+        const message = saved.error || "No se pudo guardar la fotografía.";
+        throw new Error(message);
+      }
+
+      user = { ...user, avatarUrl: saved.avatarUrl };
+      updateTrigger();
+      render("profile");
+
+      dialog.querySelector("[data-avatar-status]").textContent = "Fotografía guardada.";
+    } catch (error) {
+      if (redirectIfSuspended(error)) return;
+      status.textContent = error.message || "No se pudo guardar la fotografía.";
+      status.classList.add("error");
+      save.disabled = false;
+    }
+  }
+  async function removeAvatar(event) {
+    const remove = event.currentTarget;
+    const save = dialog.querySelector("[data-avatar-save]");
+    const status = dialog.querySelector("[data-avatar-status]");
+    const saveWasDisabled = save.disabled;
+
+    remove.disabled = true;
+    save.disabled = true;
+    status.textContent = "Quitando la fotografía…";
+    status.classList.remove("error");
+
+    try {
+      const response = await fetch("/api/account/avatar", {
+        method: "DELETE",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.code === "account_suspended" ? result.code : result.error || "No se pudo quitar la fotografía.");
+      }
+
+      user = { ...user, avatarUrl: null };
+      updateTrigger();
+      render("profile");
+
+      dialog.querySelector("[data-avatar-status]").textContent = "Fotografía eliminada.";
+    } catch (error) {
+      if (redirectIfSuspended(error)) return;
+      status.textContent = error.message || "No se pudo quitar la fotografía.";
+      status.classList.add("error");
+      remove.disabled = false;
+      save.disabled = saveWasDisabled;
+    }
   }
   function setLocalData(data) {
     writeList(KEYS.saved, data.favorites || []); writeList(KEYS.liked, data.stars || []);
@@ -127,7 +257,7 @@
     try {
       const result = await api("/api/auth/" + action, values);
       user = result.user; updateTrigger();
-      try { const session = await api("/api/auth/session"); accessRole = session.access?.role || "user"; } catch { accessRole = "user"; }
+      try { const session = await api("/api/auth/session"); accessRole = session.access?.role || "user"; user = session.user || user; updateTrigger(); } catch { accessRole = "user"; }
       let warning = "";
       try { const remote = await api("/api/account/data"); mergeData(remote.data || {}); await syncNow(); }
       catch (error) { warning = error.message; }
@@ -166,4 +296,18 @@
     } catch (error) { user = null; updateTrigger(); redirectIfSuspended(error); }
   }
   updateTrigger(); restoreSession();
+
+  function avatarImage(url, className, alt) {
+    return '<img class="' + esc(className) + '" src="' + esc(url || DEFAULT_AVATAR) + '" alt="' + esc(alt || "") + '" data-avatar-image loading="lazy" decoding="async">';
+  }
+  function bindAvatarFallbacks(root) {
+    root?.querySelectorAll("[data-avatar-image]").forEach(image => image.addEventListener("error", () => {
+      image.src = DEFAULT_AVATAR;
+    }, { once:true }));
+  }
+  function clearAvatarPreview() {
+    if (!avatarPreviewUrl) return;
+    URL.revokeObjectURL(avatarPreviewUrl);
+    avatarPreviewUrl = "";
+  }
 })();

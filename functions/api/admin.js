@@ -1,4 +1,4 @@
-import { json, fail, readJson, getSessionUser, checkOrigin } from "./_account.js";
+import { json, fail, readJson, getSessionUser, checkOrigin, isMissingAvatarColumn, avatarImageUrl } from "./_account.js";
 import { getAccountAccess } from "./_permissions.js";
 const now = () => Math.floor(Date.now()/1000);
 const activeBan = "(b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))";
@@ -50,16 +50,19 @@ function didChange(result){return Number(result?.meta?.changes||0)===1;}
 export async function onRequestGet(context){
   try{
     const s=await staff(context);if(s.error)return s.error;
-    const rows=await s.db.prepare(`SELECT a.id,a.username,a.created_at,COALESCE(r.role,'user') role,
-      b.id ban_id,b.reason ban_reason,b.created_at ban_created,b.expires_at ban_expires
+    const list=avatarColumn=>s.db.prepare(`SELECT a.id,a.username,a.created_at,COALESCE(r.role,'user') role,
+      ${avatarColumn} AS avatar_url,b.id ban_id,b.reason ban_reason,b.created_at ban_created,b.expires_at ban_expires
       FROM yu_accounts a LEFT JOIN yu_account_roles r ON r.user_id=a.id
       LEFT JOIN yu_account_bans b ON b.id=(SELECT x.id FROM yu_account_bans x
        WHERE x.user_id=a.id AND x.revoked_at IS NULL AND (x.expires_at IS NULL OR x.expires_at>?)
        ORDER BY x.created_at DESC,x.id DESC LIMIT 1)
       ORDER BY a.created_at DESC LIMIT 200`).bind(now()).all();
+    let rows;
+    try{rows=await list("a.avatar_url");}
+    catch(error){if(!isMissingAvatarColumn(error))throw error;rows=await list("NULL");}
     const users=(rows.results||[]).filter(x=>s.access.role==="owner"||
       s.access.role==="admin"?(s.access.role==="owner"||!["owner","admin"].includes(x.role)):x.role==="user")
-      .map(x=>({id:x.id,username:x.username,createdAt:x.created_at,role:x.role,
+      .map(x=>({id:x.id,username:x.username,avatarUrl:avatarImageUrl(x.id,x.avatar_url),createdAt:x.created_at,role:x.role,
         suspension:x.ban_id?{id:x.ban_id,reason:x.ban_reason,createdAt:x.ban_created,expiresAt:x.ban_expires}:null}));
     return json({ok:true,users,limit:200});
   }catch{return fail(500,"admin_lookup_failed","No se pudo cargar la lista de cuentas.");}

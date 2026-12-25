@@ -157,20 +157,47 @@ export async function createSession(db, userId) {
   return token;
 }
 
+export function isMissingAvatarColumn(error) {
+  return /no such column: (a\.)?avatar_url/i.test(String(error?.message || error));
+}
+
+export function avatarImageUrl(id, stored) {
+  if (
+    typeof stored !== 'string' ||
+    !stored.startsWith('b2:avatars/')
+  ) return null;
+
+  const version = stored.split('/').pop();
+
+  if (!/^[a-f0-9-]{20,80}\.(jpg|png|webp)$/.test(version)) {
+    return null;
+  }
+
+  return `/api/account/avatar-image?id=${encodeURIComponent(id)}&v=${encodeURIComponent(version)}`;
+}
+
 export async function getSessionUser(request, db) {
   const token = readCookie(request, COOKIE_NAME);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = await sha256Hex(token);
   const now = Math.floor(Date.now() / 1000);
-  const row = await db
+  const find = (avatarColumn) => db
     .prepare(
-      `SELECT a.id AS id, a.username AS username
+      `SELECT a.id AS id, a.username AS username, ${avatarColumn} AS avatar_url
          FROM yu_sessions s JOIN yu_accounts a ON a.id = s.user_id
         WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
     )
     .bind(tokenHash, now)
     .first();
-  return row ? { id: row.id, username: row.username } : null;
+  let row;
+  try {
+    row = await find('a.avatar_url');
+  } catch (error) {
+    // Si el código llega antes que la migración 0009, las sesiones deben seguir funcionando.
+    if (!isMissingAvatarColumn(error)) throw error;
+    row = await find('NULL');
+  }
+  return row ? { id: row.id, username: row.username, avatarUrl: avatarImageUrl(row.id, row.avatar_url) } : null;
 }
 
 export async function deleteSession(request, db) {
