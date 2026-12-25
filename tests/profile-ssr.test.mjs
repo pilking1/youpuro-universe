@@ -119,8 +119,8 @@ test('Weilis muestra la insignia gráfica propia y conserva PERSONAJE sin OWNER'
   const res = await onRequest(ctx('curl/8.0', 'Weilis', null));
   const html = await res.text();
   assert.equal(res.status, 200);
-  assert.match(html, /src="https:\/\/ik\\.imagekit\\.io\/80uel7cu5\/1798231635008\\.png" alt="Personaje oficial verificado"/);
-  assert.match(html, /<span class="yu-character-badge"[^>]*>PERSONAJE<\\/span>/);
+  assert.match(html, /src="https:\/\/ik\.imagekit\.io\/80uel7cu5\/1798231635008\.png" alt="Personaje oficial verificado"/);
+  assert.match(html, /<span class="yu-character-badge"[^>]*>PERSONAJE<\/span>/);
   assert.doesNotMatch(html, /yu-owner-badge/);
 });
 
