@@ -187,7 +187,7 @@ export async function onRequestDelete({ request, env }) {
   const targetUsername = url.searchParams.get('u');
   let targetId = session.user.id;
   if (targetUsername) {
-    if (session.user.username.toLowerCase() !== 'youpuro') return fail(403, 'character_management_forbidden', 'No tienes permisos.');
+    if (session.user.username.toLowerCase() !== 'youpuro' || session.access?.role !== 'owner') return fail(403, 'character_management_forbidden', 'No tienes permisos.');
     try {
       const target = await db.prepare('SELECT id FROM yu_accounts WHERE username = ? COLLATE NOCASE AND managed_by = ? LIMIT 1').bind(targetUsername, session.user.id).first();
       if (!target) return fail(404, 'character_not_found', 'Personaje no encontrado.');
