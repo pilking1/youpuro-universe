@@ -1,6 +1,6 @@
 import {
   json, fail, getSessionUser, validateUsername, checkOrigin, consumeRateLimit,
-  avatarImageUrl
+  avatarImageUrl, readJson
 } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
 
@@ -51,16 +51,27 @@ export async function onRequestGet({ request, env }) {
       ).bind(viewer.id).first();
     }
     if (!account) return fail(404, 'profile_not_found', 'Este perfil no existe.');
+    const access = await getAccountAccess(db, account.id);
+    if (access.isBanned) {
+      const reason = String(access.activeBan?.reason || '').trim();
+      const message = reason
+        ? 'Este perfil no está disponible. Motivo de la suspensión: ' + reason
+        : 'Este perfil no está disponible porque la cuenta está suspendida.';
+      return fail(404, 'profile_unavailable', message);
+    }
+    const cursor = /^(\\d{1,12})_([\\w-]{1,64})$/.exec(url.searchParams.get('before') || '');
+    const [at, lastId] = cursor ? [Number(cursor[1]), cursor[2]] : [Number.MAX_SAFE_INTEGER, ''];
     let storageReady = true;
-    const [profile, posts] = await Promise.all([
+    const [profile, posts, count] = await Promise.all([
       db.prepare('SELECT bio, updated_at FROM yu_account_profiles WHERE user_id = ? LIMIT 1')
         .bind(account.id).first(),
-      db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?')
-        .bind(account.id, MAX_POSTS + 1).all()
+      db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC, id DESC LIMIT ?')
+        .bind(account.id, at, at, lastId, MAX_POSTS + 1).all(),
+      db.prepare('SELECT COUNT(*) AS total FROM yu_profile_posts WHERE user_id = ?').bind(account.id).first()
     ]).catch(error => {
       if (!isMissingProfileTable(error)) throw error;
       storageReady = false;
-      return [null, { results: [] }];
+      return [null, { results: [] }, null];
     });
     const rows = posts.results || [];
     const viewer = await getSessionUser(request, db);
@@ -75,6 +86,8 @@ export async function onRequestGet({ request, env }) {
       },
       posts: rows.slice(0, MAX_POSTS),
       hasMore: rows.length > MAX_POSTS,
+      nextCursor: rows.length > MAX_POSTS ? `${rows[MAX_POSTS - 1].created_at}_${rows[MAX_POSTS - 1].id}` : null,
+      total: count?.total || 0,
       viewerIsOwner: !!viewer && viewer.id === account.id
     });
   } catch {
@@ -92,7 +105,8 @@ export async function onRequestPost({ request, env }) {
   if (session.response) return session.response;
 
   let body;
-  try { body = await request.json(); } catch { return fail(400, 'invalid_json', 'Datos no válidos.'); }
+  body = await readJson(request);
+  if (!body) return fail(400, 'invalid_json', 'Datos no válidos.');
   const action = body?.action;
   const now = Math.floor(Date.now() / 1000);
 
