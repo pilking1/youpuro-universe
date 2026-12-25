@@ -34,9 +34,12 @@ function accountLink(account, origin) {
     ? `<img src="${esc(avatarUrl)}" alt="" loading="lazy" onerror="this.remove();this.parentNode.classList.add('account-search-avatar-fallback');this.parentNode.textContent='${initial}'">`
     : initial;
   const avatarClass = avatarUrl ? '' : ' account-search-avatar-fallback';
-  const verified = account.username.toLowerCase() === 'youpuro'
+  const usernameKey = account.username.toLowerCase();
+  const verified = usernameKey === 'youpuro'
     ? ' <img class="account-search-verified" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">'
-    : '';
+    : (usernameKey === 'weilis'
+      ? ' <img class="account-search-verified" src="https://ik.imagekit.io/80uel7cu5/1798231635008.png" alt="Personaje oficial verificado" title="Personaje oficial verificado" draggable="false">'
+      : '');
   const badge = account.role === 'owner'
     ? ' <span class="account-search-owner">OWNER</span>'
     : (account.is_character ? ' <span class="account-search-character">PERSONAJE</span>' : '');
