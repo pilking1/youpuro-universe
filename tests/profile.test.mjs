@@ -127,3 +127,19 @@ test('sin la migración 0010 el perfil muestra la identidad y rechaza escrituras
   const write = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'bio', bio:'x' })));
   assert.equal(write.status, 503);
 });
+
+test('paginación sin repetidos y perfil suspendido oculto con motivo', async () => {
+  sqlite.exec(readFileSync(new URL('../migrations/0010_public_profiles.sql', import.meta.url), 'utf8'));
+  const add = sqlite.prepare('INSERT INTO yu_profile_posts VALUES (?, ?, ?, ?)');
+  for (let i = 0; i < 35; i++) add.run('p' + i, 'bob-id', 'texto', 100);
+  const get = async query => (await onRequestGet(context(request('/api/profile?u=Bob' + query, 'GET')))).json();
+  const first = await get('');
+  const second = await get('&before=' + first.nextCursor);
+  assert.equal(new Set([...first.posts, ...second.posts].map(p => p.id)).size, 35);
+  assert.equal(first.total, 35);
+  assert.equal(second.nextCursor, null);
+  sqlite.prepare('INSERT INTO yu_account_bans (user_id, reason, created_at) VALUES (?, ?, ?)').run('bob-id', 'Incumplimiento de las normas de la comunidad', 1);
+  const suspended = await get('');
+  assert.equal(suspended.code, 'profile_unavailable');
+  assert.match(suspended.error, /Incumplimiento de las normas/);
+});
