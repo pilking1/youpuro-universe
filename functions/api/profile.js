@@ -1,3 +1,4 @@
+import { socialFor } from './account/profile-social.js';
 import {
   json, fail, getSessionUser, validateUsername, checkOrigin, consumeRateLimit,
   avatarImageUrl, readJson
@@ -61,12 +62,13 @@ export async function onRequestGet({ request, env }) {
     }
     const cursor = /^(\d{1,12})_([\w-]{1,64})$/.exec(url.searchParams.get('before') || '');
     const [at, lastId] = cursor ? [Number(cursor[1]), cursor[2]] : [Number.MAX_SAFE_INTEGER, ''];
+    const only = url.searchParams.get('post') || '';
     let storageReady = true;
     const [profile, posts, count] = await Promise.all([
       db.prepare('SELECT bio, updated_at FROM yu_account_profiles WHERE user_id = ? LIMIT 1')
         .bind(account.id).first(),
-      db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC, id DESC LIMIT ?')
-        .bind(account.id, at, at, lastId, MAX_POSTS + 1).all(),
+      db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? AND (created_at < ? OR (created_at = ? AND id < ?)) AND (length(?) = 0 OR id = ?) ORDER BY created_at DESC, id DESC LIMIT ?')
+        .bind(account.id, at, at, lastId, only, only, MAX_POSTS + 1).all(),
       db.prepare('SELECT COUNT(*) AS total FROM yu_profile_posts WHERE user_id = ?').bind(account.id).first()
     ]).catch(error => {
       if (!isMissingProfileTable(error)) throw error;
@@ -75,8 +77,11 @@ export async function onRequestGet({ request, env }) {
     });
     const rows = posts.results || [];
     const viewer = await getSessionUser(request, db);
+    const social = storageReady ? await socialFor(db, rows.slice(0, MAX_POSTS).map(r => r.id), viewer?.id) : null;
     return json({
       ok: true,
+      social: !!social,
+      signedIn: !!viewer,
       storageReady,
       profile: {
         username: account.username,
@@ -84,7 +89,7 @@ export async function onRequestGet({ request, env }) {
         bio: profile?.bio || '',
         updatedAt: profile?.updated_at || null
       },
-      posts: rows.slice(0, MAX_POSTS),
+      posts: rows.slice(0, MAX_POSTS).map(r => ({ ...r, ...social?.[r.id] })),
       hasMore: rows.length > MAX_POSTS,
       nextCursor: rows.length > MAX_POSTS ? `${rows[MAX_POSTS - 1].created_at}_${rows[MAX_POSTS - 1].id}` : null,
       total: count?.total || 0,
