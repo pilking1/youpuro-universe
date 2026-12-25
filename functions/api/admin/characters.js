@@ -54,7 +54,7 @@ export async function onRequestPost(context) {
     const existing = await auth.db.prepare("SELECT id, username FROM yu_accounts WHERE username_normalized = ? LIMIT 1")
       .bind(reserved.normalized).first();
     if (existing) return fail(409, "character_exists", "Ese personaje ya tiene una cuenta.");
-    const username = reserved.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Za-z0-9._-]/g, "");
+    const username = reserved.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]/g, "");
     if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) return fail(400, "username_format", "El nombre reservado no es compatible con el formato de cuenta.");
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
@@ -68,7 +68,7 @@ export async function onRequestPost(context) {
     `).bind(id, username, reserved.normalized, passwordHash, now, auth.user.id).run();
     return json({ ok: true, username, profileUrl: "/perfil/?u=" + encodeURIComponent(username) }, 201);
   } catch (error) {
-    if (/no such column: managed_by/i.test(String(error?.message || error)))
+    if (/(no such column:|no column named) managed_by/i.test(String(error?.message || error)))
       return fail(503, "character_storage_pending", "Falta aplicar la migración de cuentas administradas en la base de beta.");
     if (/UNIQUE/i.test(String(error?.message || error)))
       return fail(409, "character_exists", "Ese personaje ya tiene una cuenta.");

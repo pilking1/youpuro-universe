@@ -7,9 +7,9 @@ async function api(url,options){const r=await fetch(url,{credentials:"same-origi
 function say(text,error=false){message.textContent=text;message.classList.toggle("error",error)}
 function roleName(v){return ({owner:"Owner",admin:"Administrador",moderator:"Moderador",user:"Usuario"})[v]||v}
 function actions(u){
- if(u.id===actor.id||u.role==="owner")return "";
+ if(u.id===actor.id||u.role==="owner"||u.managed&&role!=="owner")return "";
  const a=[];
- if(role==="owner"){
+ if(role==="owner"&&!u.managed){
   if(u.role==="admin")a.push('<button class="action" data-action="revoke_role" data-role="admin">Quitar admin</button>');
   else a.push('<button class="action primary" data-action="grant_role" data-role="admin">Hacer admin</button>');
   if(u.role==="moderator")a.push('<button class="action" data-action="revoke_role" data-role="moderator">Quitar moderador</button>');
@@ -25,7 +25,7 @@ function actions(u){
 function render(users){
  $("#admin-count").textContent=users.length+" cuentas mostradas (máximo 200)";
  if(!users.length){usersNode.innerHTML='<div class="empty">No hay cuentas visibles para tu rol.</div>';return}
- usersNode.innerHTML=users.map(u=>'<article class="user-card" data-user="'+esc(u.id)+'"><div class="user-head"><div class="user-info">'+avatarImage(u.avatarUrl,'Foto de perfil de @'+u.username,'user-avatar')+'<div><div class="username">@'+esc(u.username)+'</div><div class="user-meta">Creada: '+(u.createdAt?new Date(u.createdAt*1000).toLocaleDateString():"—")+'</div></div></div><span class="role '+esc(u.role)+'">'+roleName(u.role)+'</span></div>'+
+ usersNode.innerHTML=users.map(u=>'<article class="user-card" data-user="'+esc(u.id)+'"><div class="user-head"><div class="user-info">'+avatarImage(u.avatarUrl,'Foto de perfil de @'+u.username,'user-avatar')+'<div><div class="username">@'+esc(u.username)+'</div><div class="user-meta">Creada: '+(u.createdAt?new Date(u.createdAt*1000).toLocaleDateString():"—")+'</div></div></div><span class="role '+esc(u.role)+'">'+roleName(u.role)+'</span>'+(u.managed?'<span class="role character-label">PERSONAJE</span>':'')+'</div>'+
  (u.suspension?'<div class="suspension"><strong>Cuenta suspendida</strong>'+esc(u.suspension.reason)+'<br>Hasta: '+(u.suspension.expiresAt?new Date(u.suspension.expiresAt*1000).toLocaleString():"Permanente")+'</div>':'')+
  '<div class="user-actions">'+actions(u)+'</div></article>').join("");
  bindAvatarFallbacks(usersNode);

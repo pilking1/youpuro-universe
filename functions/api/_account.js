@@ -176,26 +176,44 @@ export function avatarImageUrl(id, stored) {
   return `/api/account/avatar-image?id=${encodeURIComponent(id)}&v=${encodeURIComponent(version)}`;
 }
 
+// Cuenta administrada (personaje): nunca inicia sesión ni recibe roles.
+export async function isManagedAccount(db, id) {
+  try {
+    const row = await db.prepare('SELECT managed_by FROM yu_accounts WHERE id = ? LIMIT 1').bind(String(id)).first();
+    return !!row?.managed_by;
+  } catch (error) {
+    // Bases sin la migración 0012: todavía no existen cuentas administradas.
+    if (/no such column: managed_by/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
 export async function getSessionUser(request, db) {
   const token = readCookie(request, COOKIE_NAME);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = await sha256Hex(token);
   const now = Math.floor(Date.now() / 1000);
-  const find = (avatarColumn) => db
+  const find = (avatarColumn, managedFilter) => db
     .prepare(
       `SELECT a.id AS id, a.username AS username, ${avatarColumn} AS avatar_url
          FROM yu_sessions s JOIN yu_accounts a ON a.id = s.user_id
-        WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+        WHERE s.token_hash = ? AND s.expires_at > ?${managedFilter} LIMIT 1`
     )
     .bind(tokenHash, now)
     .first();
+  let avatarColumn = 'a.avatar_url';
+  let managedFilter = ' AND a.managed_by IS NULL';
   let row;
-  try {
-    row = await find('a.avatar_url');
-  } catch (error) {
-    // Si el código llega antes que la migración 0009, las sesiones deben seguir funcionando.
-    if (!isMissingAvatarColumn(error)) throw error;
-    row = await find('NULL');
+  for (;;) {
+    try {
+      row = await find(avatarColumn, managedFilter);
+      break;
+    } catch (error) {
+      // Si el código llega antes que las migraciones 0009 o 0012, las sesiones deben seguir funcionando.
+      if (avatarColumn !== 'NULL' && isMissingAvatarColumn(error)) avatarColumn = 'NULL';
+      else if (managedFilter && /no such column: (a\.)?managed_by/i.test(String(error?.message || error))) managedFilter = '';
+      else throw error;
+    }
   }
   return row ? { id: row.id, username: row.username, avatarUrl: avatarImageUrl(row.id, row.avatar_url) } : null;
 }

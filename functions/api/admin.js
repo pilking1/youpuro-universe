@@ -1,4 +1,4 @@
-import { json, fail, readJson, getSessionUser, checkOrigin, isMissingAvatarColumn, avatarImageUrl } from "./_account.js";
+import { json, fail, readJson, getSessionUser, checkOrigin, isMissingAvatarColumn, avatarImageUrl, isManagedAccount } from "./_account.js";
 import { getAccountAccess } from "./_permissions.js";
 const now = () => Math.floor(Date.now()/1000);
 const activeBan = "(b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))";
@@ -60,9 +60,12 @@ export async function onRequestGet(context){
     let rows;
     try{rows=await list("a.avatar_url");}
     catch(error){if(!isMissingAvatarColumn(error))throw error;rows=await list("NULL");}
+    let managed=new Set();
+    try{const m=await s.db.prepare("SELECT id FROM yu_accounts WHERE managed_by IS NOT NULL").bind().all();managed=new Set((m.results||[]).map(x=>x.id));}
+    catch(error){if(!/no such column: managed_by/i.test(String(error?.message||error)))throw error;}
     const users=(rows.results||[]).filter(x=>s.access.role==="owner"||
       s.access.role==="admin"?(s.access.role==="owner"||!["owner","admin"].includes(x.role)):x.role==="user")
-      .map(x=>({id:x.id,username:x.username,avatarUrl:avatarImageUrl(x.id,x.avatar_url),createdAt:x.created_at,role:x.role,
+      .map(x=>({id:x.id,username:x.username,avatarUrl:avatarImageUrl(x.id,x.avatar_url),createdAt:x.created_at,role:x.role,managed:managed.has(x.id),
         suspension:x.ban_id?{id:x.ban_id,reason:x.ban_reason,createdAt:x.ban_created,expiresAt:x.ban_expires}:null}));
     return json({ok:true,users,limit:200});
   }catch{return fail(500,"admin_lookup_failed","No se pudo cargar la lista de cuentas.");}
@@ -79,6 +82,7 @@ export async function onRequestPost(context){
       const ta=await getAccountAccess(db,t.id);
       if(t.id===user.id)return fail(400,"self_ban_forbidden","No puedes suspender tu propia cuenta.");
       if(!canBanRole(access.role,ta.role))return fail(403,ta.role==="owner"?"owner_protected":"role_forbidden",ta.role==="owner"?"La cuenta owner está protegida.":"No tienes permisos para suspender ese rol.");
+      if(access.role!=="owner"&&await isManagedAccount(db,t.id))return fail(403,"managed_account","Solo YouPuro puede gestionar personajes.");
       if(!reasonOk(body.reason))return fail(400,"invalid_reason","Motivo obligatorio (3–500 caracteres).");
       const permanent=body.permanent===true;
       if(permanent&&!canBanPermanently(access.role))return fail(403,"permanent_ban_forbidden","Solo owner y admin pueden imponer suspensiones permanentes.");
@@ -107,6 +111,10 @@ export async function onRequestPost(context){
       if(!ban)return fail(404,"ban_not_found","Suspensión activa no encontrada.");
       const t=await target(db,ban.user_id);if(!t)return fail(404,"account_not_found","Cuenta no encontrada.");
       const ta=await getAccountAccess(db,t.id);if(ta.role==="owner")return fail(403,"owner_protected","La cuenta owner está protegida.");
+      if(access.role!=="owner"){
+        if(ta.role==="admin")return fail(403,"role_forbidden","Solo owner puede actuar sobre admins.");
+        if(await isManagedAccount(db,t.id))return fail(403,"managed_account","Solo YouPuro puede gestionar personajes.");
+      }
       const ts=now();
       const results=await db.batch([
         db.prepare(`UPDATE yu_account_bans SET revoked_at=?,revoked_by=? WHERE id=? AND revoked_at IS NULL
@@ -115,8 +123,10 @@ export async function onRequestPost(context){
             AND NOT EXISTS (SELECT 1 FROM yu_account_bans ab WHERE ab.user_id=aa.id
               AND ab.revoked_at IS NULL AND (ab.expires_at IS NULL OR ab.expires_at>?)))
           AND EXISTS (SELECT 1 FROM yu_accounts ta WHERE ta.id=?
-            AND COALESCE((SELECT tr.role FROM yu_account_roles tr WHERE tr.user_id=ta.id),'user')<>'owner')`)
-          .bind(ts,user.id,id,user.id,ts,t.id),
+            AND COALESCE((SELECT tr.role FROM yu_account_roles tr WHERE tr.user_id=ta.id),'user')<>'owner'
+            AND (COALESCE((SELECT tr.role FROM yu_account_roles tr WHERE tr.user_id=ta.id),'user')<>'admin'
+              OR (SELECT ar.role FROM yu_account_roles ar WHERE ar.user_id=?)='owner'))`)
+          .bind(ts,user.id,id,user.id,ts,t.id,user.id),
         db.prepare(`INSERT INTO yu_moderation_log(actor_id,target_user_id,action,details_json,created_at)
           SELECT ?,?,'ban_revoked',?,? WHERE changes()=1`).bind(user.id,t.id,JSON.stringify({banId:id}),ts)
       ]);
@@ -128,6 +138,7 @@ export async function onRequestPost(context){
       if(t.id===user.id)return fail(400,"self_role_change","No puedes cambiar tu propio rol.");
       const role=body.role;if(!["admin","moderator"].includes(role)||!manageable(access.role,role))return fail(403,"role_forbidden","No puedes gestionar ese rol.");
       const ta=await getAccountAccess(db,t.id);if(ta.role==="owner")return fail(403,"owner_protected","La cuenta owner está protegida.");
+      if(body.action==="grant_role"&&await isManagedAccount(db,t.id))return fail(403,"managed_account","Las cuentas administradas no pueden tener roles.");
       if(ta.isBanned)return fail(409,"target_suspended","No se pueden cambiar roles mientras la cuenta esté suspendida.");
       if(body.action==="grant_role"){
         if(ta.role===role)return fail(409,"role_unchanged","La cuenta ya tiene ese rol.");
