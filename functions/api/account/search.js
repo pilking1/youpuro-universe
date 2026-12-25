@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
     const patterns = terms.map(term => '%' + term + '%');
     const where = patterns.map(() => 'a.username LIKE ?').join(' AND ');
     const now = Math.floor(Date.now() / 1000);
-    const sql = 'SELECT a.id, a.username, a.avatar_url, COALESCE(r.role, \'user\') AS role FROM yu_accounts a LEFT JOIN yu_account_roles r ON r.user_id = a.id WHERE ' + where +
+    const sql = 'SELECT a.id, a.username, a.avatar_url, COALESCE(r.role, \'user\') AS role, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = a.username_normalized AND rn.kind = \'personaje\') AS is_character FROM yu_accounts a LEFT JOIN yu_account_roles r ON r.user_id = a.id WHERE ' + where +
       ' AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id = a.id ' +
       'AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?)) ' +
       'ORDER BY a.username COLLATE NOCASE LIMIT 12';
