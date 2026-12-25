@@ -12,6 +12,7 @@
   const feedTab=document.getElementById("feed-tab");
   const savedTab=document.getElementById("saved-tab");
   const totalNode=document.getElementById("star-total");
+  const globalTotalNode=document.getElementById("star-global-total");
   const nav=document.getElementById("parati-tabs");
   let currentView="feed";
   const reduceMotion=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
@@ -225,7 +226,8 @@
     setTimeout(()=>star.classList.remove("landed"),900);
   }
   function pop(button){button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop")}
-  function updateTotal(){totalNode.textContent=formatCount(stars.size)}
+  function updateTotal(){totalNode.textContent=formatCount(stars.size);updateGlobalTotal()}
+  function updateGlobalTotal(){if(globalTotalNode)globalTotalNode.textContent=formatCount([...stats.values()].reduce((sum,item)=>sum+(Number(item?.stars)||0),0))}
   function updateButtons(post,item){
     const star=post.querySelector(".parati-star"),heart=post.querySelector(".parati-heart");
     const hasStar=stars.has(item.id),hasFavorite=favorites.has(item.id),itemStats=stats.get(item.id);
@@ -551,7 +553,7 @@
     if(!statsAvailable||!ids.length)return;
     try{
       const fresh=await requestStats(ids);
-      fresh.forEach((value,id)=>{stats.set(id,value);const item=wallpapers.find(entry=>entry.id===id);if(item)updatePost(item)});
+      fresh.forEach((value,id)=>{stats.set(id,value);const item=wallpapers.find(entry=>entry.id===id);if(item)updatePost(item)});updateGlobalTotal();
     }catch{}
   }
   let scrollStatsTimer=0;

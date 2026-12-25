@@ -17,7 +17,7 @@ export async function socialFor(db, ids, viewerId = '') {
         (SELECT COUNT(*) FROM yu_profile_stars s WHERE s.post_id = p.id AND s.user_id = ?) AS starred
        FROM yu_profile_posts p WHERE p.id IN (${ids.map(() => '?').join(',')})`
     ).bind(viewerId, ...ids).all();
-    return Object.fromEntries(results.map(({ id, ...counts }) => [id, counts]));
+    return Object.fromEntries(results.map(({ id, ...counts }) => [id, { ...counts, likes: Number(counts.stars) || 0 }]));
   } catch (error) { if (missing(error)) return null; throw error; }
 }
 
@@ -61,9 +61,10 @@ export const onRequestPost = ({ request, env }) => write(request, env, async (db
   const body = await readJson(request);
   const post = body && await visiblePost(db, body.post);
   if (!post) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
-  if (body.action === 'star' || body.action === 'unstar') {
+  if (body.action === 'star' || body.action === 'unstar' || body.action === 'like' || body.action === 'unlike') {
     if (await consumeRateLimit(db, 'profile-star:' + user.id, 120, 3600)) return fail(429, 'rate_limited', 'Demasiadas estrellas. Inténtalo más tarde.');
-    await db.prepare(body.action === 'star'
+    const liking = body.action === 'star' || body.action === 'like';
+    await db.prepare(liking
       ? 'INSERT OR IGNORE INTO yu_profile_stars (post_id, user_id) VALUES (?, ?)'
       : 'DELETE FROM yu_profile_stars WHERE post_id = ? AND user_id = ?').bind(post.id, user.id).run();
     return json({ ok: true, ...(await socialFor(db, [post.id], user.id))[post.id] });
