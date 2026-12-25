@@ -142,9 +142,14 @@ async function renderProfile(context) {
   const avatarUrl = avatarImageUrl(account.id, account.avatar_url);
   const avatarSrc = avatarUrl ? new URL(avatarUrl, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const bio = String(profile?.bio || '').trim();
-  const verified = account.username.toLowerCase() === 'youpuro';
+  const usernameKey = account.username.toLowerCase();
+  const verified = usernameKey === 'youpuro' || usernameKey === 'weilis';
+  const verifiedBadgeUrl = usernameKey === 'weilis'
+    ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
+    : '/assets/icons/verificacion-oficial.svg';
+  const verifiedBadgeLabel = usernameKey === 'weilis' ? 'Personaje oficial verificado' : 'Cuenta oficial verificada';
   const verifiedBadge = verified
-    ? '<img class="yu-verified-badge" src="/assets/icons/verificacion-oficial.svg" alt="Cuenta oficial verificada" title="Cuenta oficial verificada" draggable="false">'
+    ? `<img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="${verifiedBadgeLabel}" title="${verifiedBadgeLabel}" draggable="false">`
     : '';
   const roleBadge = access.role === 'owner'
     ? '<span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span>'

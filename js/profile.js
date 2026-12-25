@@ -94,11 +94,12 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      if (account.username.toLowerCase() === "youpuro") {
+      if (["youpuro", "weilis"].includes(account.username.toLowerCase())) {
+        const isWeilis = account.username.toLowerCase() === "weilis";
         const badge = node("img", "account-search-verified");
-        badge.src = "/assets/icons/verificacion-oficial.svg";
-        badge.alt = "Cuenta oficial verificada";
-        badge.title = "Cuenta oficial verificada";
+        badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.title = badge.alt;
         badge.draggable = false;
         name.append(" ", badge);
       }
@@ -408,11 +409,12 @@
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
         const badge = node("img", "yu-verified-badge");
-        badge.src = "/assets/icons/verificacion-oficial.svg";
-        badge.alt = "Cuenta oficial verificada";
-        badge.title = "Cuenta oficial verificada";
+        const isWeilis = profile.username.toLowerCase() === "weilis";
+        badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.title = badge.alt;
         badge.draggable = false;
-        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        badge.setAttribute("aria-label", badge.alt);
         $("username").append(badge);
       }
       if (profile.role === "owner") {

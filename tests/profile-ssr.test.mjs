@@ -112,6 +112,18 @@ test('la cuenta oficial muestra insignias gráficas, no texto plano', async () =
   assert.match(h1, /yu-owner-badge/);
 });
 
+test('Weilis muestra la insignia gráfica propia y conserva PERSONAJE sin OWNER', async () => {
+  sqlite.exec(`INSERT INTO yu_accounts VALUES ('u5','Weilis','weilis',NULL,NULL);
+    INSERT INTO reserved_names VALUES ('weilis','personaje');
+    INSERT INTO yu_account_profiles VALUES ('u5','Cantante ficticia oficial.', 1700000000);`);
+  const res = await onRequest(ctx('curl/8.0', 'Weilis', null));
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /src="https:\/\/ik\.imagekit\.io\/80uel7cu5\/1798231635008\.png" alt="Personaje oficial verificado"/);
+  assert.match(html, /<span class="yu-character-badge"[^>]*>PERSONAJE<\/span>/);
+  assert.doesNotMatch(html, /yu-owner-badge/);
+});
+
 test('un personaje conserva su insignia plateada y sin OWNER', async () => {
   sqlite.exec(`INSERT INTO yu_accounts VALUES ('u4','guene','guene',NULL,NULL);
     INSERT INTO reserved_names VALUES ('guene','personaje');

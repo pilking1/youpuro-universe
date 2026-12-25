@@ -125,7 +125,7 @@ export async function onRequestGet({ request, env }) {
       storageReady,
       profile: {
         username: account.username,
-        verified: account.username.toLowerCase() === 'youpuro',
+        verified: ['youpuro', 'weilis'].includes(account.username.toLowerCase()),
         character: !!account.is_character,
         role: access.role,
         avatarUrl: avatarImageUrl(account.id, account.avatar_url),
