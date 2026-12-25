@@ -84,5 +84,11 @@
     } catch (error) { feed.innerHTML = ""; empty.hidden = false; empty.textContent = error.message || "No se pudieron cargar los textos."; }
     finally { refresh.disabled = false; refresh.innerHTML = 'Descubrir otros textos <span aria-hidden="true">↻</span>'; }
   }
-  refresh.addEventListener("click", load); load();
+  refresh.addEventListener("click", load);
+  // La URL llega renderizada desde el servidor: se enlazan los controles
+  // de las tarjetas ya presentes sin recargar ni parpadear. Sin datos
+  // del servidor (cáscara), se carga como siempre.
+  if (feed.hasAttribute("data-server-rendered") && feed.querySelector(".text-visor-card")) {
+    bindCopy(); bindStars(); bindDoubleTap();
+  } else load();
 })();

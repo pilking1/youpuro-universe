@@ -7,6 +7,7 @@ import { esc, jsonLdScript, seoHead, htmlResponse, robotsForPath, isBotRequest }
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequest as profileRequest } from '../functions/perfil/[usuario].js';
 import { onRequest as exploreRequest } from '../functions/perfil/index.js';
+import { onRequest as textoVisorRequest } from '../functions/texto-visor/index.js';
 
 globalThis.crypto ??= webcrypto;
 
@@ -76,6 +77,8 @@ test('robots.txt permite a buscadores e IAs y bloquea solo lo privado', () => {
   }
   assert.match(robots, /Disallow: \/admin\//);
   assert.match(robots, /Disallow: \/api\//);
+  // El avatar público sí puede leerse pese al bloqueo general de /api/.
+  assert.match(robots, /Allow: \/api\/account\/avatar-image/);
   assert.match(robots, /Sitemap: https:\/\/youpuro-universe\.pages\.dev\/sitemap\.xml/);
 });
 
@@ -106,6 +109,9 @@ sqlite.exec(`
   INSERT INTO yu_accounts VALUES ('u1','YouPuro','youpuro',NULL,NULL);
   INSERT INTO yu_accounts VALUES ('u3','suspendido_01','suspendido01',NULL,NULL);
   INSERT INTO yu_account_bans (user_id, created_at) VALUES ('u3', 1700000000);
+  INSERT INTO yu_profile_posts VALUES ('p2','u3','Texto de cuenta suspendida que no debe verse', 1700000200);
+  CREATE TABLE yu_text_visor_stars (post_id TEXT, visitor_hash TEXT, PRIMARY KEY (post_id, visitor_hash));
+  INSERT INTO yu_text_visor_stars VALUES ('p1','hash-uno'), ('p1','hash-dos');
 `);
 class Statement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.params = []; }
@@ -163,5 +169,28 @@ test('el explorador /perfil/ se sirve renderizado sin JavaScript', async () => {
   assert.match(html, /data-bio-form/);
   assert.match(html, /data-post-form/);
   assert.match(html, /property="og:title" content="Explorar perfiles \| YouPuro Universe"/);
+  assert.match(res.headers.get('X-Robots-Tag'), /^index, follow/);
+});
+
+test('Texto Visor se sirve con los textos ya renderizados', async () => {
+  const res = await textoVisorRequest({
+    request: new Request('https://youpuro-universe.pages.dev/texto-visor/', { headers: { 'User-Agent': 'Claude-User/1.0' } }),
+    env,
+    next: async () => new Response('estatico')
+  });
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  // El texto real está en el HTML inicial, sin la cáscara de carga.
+  assert.match(html, /Publicación visible sin JavaScript/);
+  assert.doesNotMatch(html, /Buscando palabras/);
+  assert.match(html, /data-server-rendered/);
+  assert.match(html, /class="text-visor-card" data-id="p1"/);
+  assert.match(html, /href="https:\/\/youpuro-universe\.pages\.dev\/perfil\/prueba_01"/);
+  // Estrellas reales del servidor (2 en la BD de prueba).
+  assert.match(html, /data-star-count>2</);
+  assert.match(html, /2 estrellas en Texto Visor/);
+  // Las cuentas suspendidas no aportan textos al feed.
+  assert.doesNotMatch(html, /Texto de cuenta suspendida/);
+  assert.match(html, /property="og:title" content="Texto Visor · YouPuro Universe"/);
   assert.match(res.headers.get('X-Robots-Tag'), /^index, follow/);
 });

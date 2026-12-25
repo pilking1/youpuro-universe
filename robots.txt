@@ -8,6 +8,7 @@ Disallow: /admin/
 Disallow: /admin/personajes/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 # Buscadores
 User-agent: Googlebot
@@ -15,12 +16,14 @@ Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 # Asistentes de IA que responden a personas (fetchers bajo demanda)
 User-agent: ChatGPT-User
@@ -28,12 +31,14 @@ Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Claude-User
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 # Rastreadores de IA para entrenamiento e índices
 User-agent: GPTBot
@@ -41,48 +46,56 @@ Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: CCBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 # Vistas previas sociales
 User-agent: facebookexternalhit
@@ -90,47 +103,55 @@ Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Twitterbot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: WhatsApp
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: TelegramBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Slackbot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: Discordbot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 User-agent: LinkedInBot
 Allow: /
 Disallow: /admin/
 Disallow: /cuenta-suspendida.html
 Disallow: /api/
+Allow: /api/account/avatar-image
 
 Sitemap: https://youpuro-universe.pages.dev/sitemap.xml
