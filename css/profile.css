@@ -57,3 +57,11 @@
 .profile-compose textarea{padding:10px 18px;border-radius:23px;resize:none;overflow:hidden}
 .profile-compose:not(.has-text) div{display:none}
 .yu-public-profile .profile-compose button{min-height:38px;border-radius:19px}
+
+
+/* Insignia de verificación de la cuenta oficial YouPuro. */
+.yu-verified-badge{
+  display:inline-grid;place-items:center;width:23px;height:23px;margin-left:9px;
+  border-radius:50%;background:#e83d9b;color:#fff;font:900 15px/1 "DM Sans",sans-serif;
+  box-shadow:0 0 12px #e83d9b88;text-shadow:none;vertical-align:middle;
+}
