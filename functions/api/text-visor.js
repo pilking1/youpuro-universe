@@ -51,9 +51,37 @@ export async function onRequestGet({ request, env }) {
   const db = env?.PARATI_DB;
   if (!db) return json({ ok: true, posts: [], totalStars: 0 });
   try {
-    const { user, actor } = await actorFor(request, db, new URL(request.url).searchParams.get('visitor'));
+    const url = new URL(request.url);
+    const { user, actor } = await actorFor(request, db, url.searchParams.get('visitor'));
     const suspended = await assertActive(user, db);
     if (suspended) return suspended;
+    // Modo estado: devuelve solo el estado de estrella (total y marcado
+    // por el visitante) de unos textos concretos ya mostrados en pantalla.
+    // Lo usa la hidratación de /texto-visor/ para corregir las tarjetas
+    // renderizadas en servidor, que salen siempre sin marcar, sin
+    // sustituirlas por otras publicaciones.
+    const requestedIds = String(url.searchParams.get('ids') || '')
+      .split(',')
+      .map(id => id.trim())
+      .filter(id => validPostId(id))
+      .slice(0, MAX_POSTS);
+    if (requestedIds.length) {
+      let stats;
+      try { stats = await statsFor(db, requestedIds, actor); }
+      catch (error) {
+        if (!missing(error)) throw error;
+        stats = { items: Object.fromEntries(requestedIds.map(id => [id, { stars: 0, starred: false }])), totalStars: 0 };
+      }
+      return json({
+        ok: true,
+        totalStars: stats.totalStars,
+        items: requestedIds.map(id => ({
+          id,
+          stars: stats.items[id]?.stars || 0,
+          starred: !!stats.items[id]?.starred
+        }))
+      });
+    }
     const now = Math.floor(Date.now() / 1000);
     const result = await db.prepare(`
       SELECT p.id, p.body, p.created_at, a.id AS user_id, a.username, a.avatar_url

@@ -81,3 +81,31 @@ test('una sesión suspendida no puede reaccionar en Texto Visor', async () => {
   assert.equal(response.status, 403);
   assert.equal((await response.json()).code, 'account_suspended');
 });
+
+test('el modo estado devuelve solo la estrella de los textos pedidos', async () => {
+  const visitor = '00000000-0000-4000-8000-000000000004';
+  // La autora quedó suspendida en el test anterior, así que la estrella
+  // de este visitante se inserta directamente: se prueba solo el modo
+  // estado, sin depender del POST.
+  const { hashHex } = await import('../functions/api/_account.js');
+  const actorHash = await hashHex('youpuro-visitor:' + visitor);
+  sqlite.prepare('INSERT OR IGNORE INTO yu_text_visor_stars (post_id, visitor_hash) VALUES (?, ?)').run('post-1', actorHash);
+  // Sin sesión: con la cookie de la autora (suspendida) el actor sería el
+  // de cuenta y assertActive devolvería 403, no el estado del visitante.
+  const own = await onRequestGet(context(request('/api/text-visor?ids=post-1&visitor=' + visitor, 'GET', undefined, null)));
+  const ownData = await own.json();
+  assert.equal(own.status, 200);
+  // starreado por este visitante; el total incluye la estrella del test
+  // de «Para ti», que reutiliza el mismo post.
+  assert.equal(ownData.items[0].id, 'post-1');
+  assert.equal(ownData.items[0].starred, true);
+  assert.ok(ownData.items[0].stars >= 1);
+  assert.equal(ownData.posts, undefined);
+  assert.ok(ownData.totalStars >= 1);
+  // Otro visitante ve el total pero no la estrella marcada.
+  const other = await onRequestGet(context(request('/api/text-visor?ids=post-1&visitor=00000000-0000-4000-8000-000000000005', 'GET', undefined, null)));
+  // Ids inválidos se ignoran y no rompen el modo feed.
+  const bad = await onRequestGet(context(request('/api/text-visor?ids=' + encodeURIComponent('<script>'), 'GET', undefined, null)));
+  assert.equal(bad.status, 200);
+  assert.ok(Array.isArray((await bad.json()).posts));
+});

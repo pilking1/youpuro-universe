@@ -86,9 +86,27 @@
   }
   refresh.addEventListener("click", load);
   // La URL llega renderizada desde el servidor: se enlazan los controles
-  // de las tarjetas ya presentes sin recargar ni parpadear. Sin datos
-  // del servidor (cáscara), se carga como siempre.
+  // de las tarjetas ya presentes sin recargar ni parpadear, y se pide el
+  // estado de estrella de esos textos (las tarjetas del servidor salen
+  // siempre sin marcar) para pintar solo ese estado, sin cambiar las
+  // tarjetas por otras. Sin datos del servidor (cáscara), se carga como
+  // siempre.
+  async function syncServerStars() {
+    const ids = [...feed.querySelectorAll(".text-visor-card")].map(node => node.dataset.id).filter(Boolean);
+    if (!ids.length) return;
+    try {
+      const response = await fetch("/api/text-visor?ids=" + encodeURIComponent(ids.join(",")) + "&visitor=" + encodeURIComponent(visitorId), { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !Array.isArray(data.items)) return;
+      totalStars = Number(data.totalStars) || 0;
+      for (const item of data.items) {
+        const node = feed.querySelector('.text-visor-card[data-id="' + CSS.escape(item.id) + '"]');
+        if (node) paintCard(node, item);
+      }
+      count.textContent = totalStars ? totalStars + " estrellas en Texto Visor" : count.textContent;
+    } catch {}
+  }
   if (feed.hasAttribute("data-server-rendered") && feed.querySelector(".text-visor-card")) {
-    bindCopy(); bindStars(); bindDoubleTap();
+    bindCopy(); bindStars(); bindDoubleTap(); syncServerStars();
   } else load();
 })();
