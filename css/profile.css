@@ -1,0 +1,37 @@
+.yu-public-profile-page{min-height:100vh;background:#07080b;color:#f5f1ff}
+.profile-home-link{margin-left:auto;color:#39ff88;text-decoration:none;font:800 12px "Nunito",sans-serif}
+.yu-public-profile{width:min(100% - 28px,680px);margin:26px auto 70px}
+.profile-back{display:inline-block;margin:0 0 18px;color:#b9a4f5;text-decoration:none;font:700 12px "Nunito",sans-serif}
+.profile-card,.profile-posts-section{padding:20px;border:1px solid #8b5cf64d;border-radius:18px;background:linear-gradient(145deg,#120e1b,#0b0b10);box-shadow:0 12px 40px #0005}
+.profile-loading{color:#b8aecb;font:700 13px "Nunito",sans-serif}
+.profile-identity{display:flex;align-items:center;gap:16px}
+.profile-avatar{width:88px;height:88px;flex:0 0 88px;aspect-ratio:1/1;object-fit:cover;border:2px solid #8b5cf6;border-radius:12px;background:#241436}
+.profile-identity-copy{min-width:0}
+.profile-kicker{margin:0 0 7px;color:#39ff88;font:900 9px "Nunito",sans-serif;letter-spacing:2px}
+.profile-identity h1{margin:0 0 7px;overflow-wrap:anywhere;font:800 clamp(18px,5vw,25px) "Unbounded",sans-serif}
+.profile-identity-copy span{color:#a69bb9;font:600 11px "Nunito",sans-serif}
+.profile-bio-section{margin-top:22px;padding-top:18px;border-top:1px solid #ffffff17}
+.profile-bio-section h2,.profile-section-heading h2{margin:0;color:#fff;font:700 16px "Unbounded",sans-serif}
+.profile-bio{margin:10px 0 0;color:#d2cadd;font:500 14px/1.65 "Nunito",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-bio:empty{display:none}
+.profile-edit-bio{margin-top:12px;padding:7px 11px;border:1px solid #8b5cf677;border-radius:8px;background:#8b5cf615;color:#d9caff;font:800 11px "Nunito",sans-serif}
+.profile-posts-section{margin-top:16px}
+.profile-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.profile-section-heading>span{color:#a99dbb;font:700 11px "Nunito",sans-serif}
+.profile-compose,.profile-bio-section form{display:grid;gap:9px;margin:0 0 18px}
+.profile-compose label,.profile-bio-section form label{color:#e9e2f5;font:800 12px "Nunito",sans-serif}
+.profile-compose textarea,.profile-bio-section textarea{width:100%;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid #ffffff25;border-radius:11px;outline:none;background:#ffffff0a;color:#fff;font:500 14px/1.55 "Nunito",sans-serif}
+.profile-compose textarea:focus,.profile-bio-section textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.profile-form-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.profile-form-footer small{color:#9388a6;font:700 10px "Nunito",sans-serif}
+.profile-form-footer button{padding:10px 16px;border:0;border-radius:9px;background:#8b5cf6;color:white;font:900 11px "Nunito",sans-serif}
+.profile-form-footer button:disabled{opacity:.5}
+.profile-post-list{display:grid;gap:10px}
+.profile-post{padding:14px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff06}
+.profile-post p{margin:0;color:#e8e1f1;font:500 14px/1.65 "Nunito",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-post footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#948aa4;font:600 10px "Nunito",sans-serif}
+.profile-post-delete{border:0;background:none;color:#ff9b9b;font:800 10px "Nunito",sans-serif}
+.profile-empty{margin:22px 0 4px;text-align:center;color:#9d93ac;font:600 12px "Nunito",sans-serif}
+.profile-global-status{min-height:20px;margin:12px 4px;color:#b9a4f5;font:700 11px/1.5 "Nunito",sans-serif}
+.profile-global-status.error{color:#ff9b9b}
+@media(max-width:420px){.profile-card,.profile-posts-section{padding:16px}.profile-avatar{width:72px;height:72px;flex-basis:72px}.yu-public-profile{width:min(100% - 20px,680px)}}
