@@ -2,6 +2,15 @@
 .yu-public-profile-page{min-height:100vh;background:#07080b;color:#f5f1ff;font-family:"DM Sans",sans-serif}
 .yu-public-profile{width:min(100% - 24px,640px);margin:12px auto 60px}
 .profile-back{display:inline-flex;align-items:center;min-height:44px;color:#b9a4f5;text-decoration:none}
+.profile-explore{border:1px solid #8b5cf64d;border-radius:16px;background:#100d18;padding:18px}
+.profile-explore h2{margin:0 0 6px;font:800 26px "Barlow Condensed",sans-serif}
+.profile-explore-hint{margin:0 0 14px;color:#d2cadd;line-height:1.5}
+.profile-explore-form{display:flex;gap:8px;flex-wrap:wrap}
+.profile-explore-form input{flex:1;min-width:180px;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0a;color:#fff;font:16px "DM Sans",sans-serif}
+.profile-explore-form button{background:#8b5cf6}
+.profile-explore-status{min-height:18px;margin:10px 0 0;color:#b9a4f5;font-size:13px}
+.profile-explore-status.error{color:#ff9b9b}
+.profile-explore .account-search-list{margin-top:12px}
 .profile-card,.profile-state,.profile-post,.profile-posts .profile-form{border:1px solid #8b5cf64d;border-radius:16px;background:#100d18}
 .profile-card{overflow:hidden;padding-bottom:18px}
 .profile-banner{height:96px;background:radial-gradient(circle at 85% 20%,var(--profile-glow,#39ff8855),transparent 45%),linear-gradient(115deg,var(--profile-dark,#4c1d95),var(--profile-accent,#8b5cf6) 55%,#130d20)}

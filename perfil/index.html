@@ -19,6 +19,16 @@
   </header>
   <main class="yu-public-profile">
     <a class="profile-back" href="/">← Inicio</a>
+    <section class="profile-explore" data-explore hidden>
+      <h2>Explorar perfiles</h2>
+      <p class="profile-explore-hint">Busca a una persona por su usuario y entra en su perfil público, sin necesidad de tener cuenta.</p>
+      <form class="profile-explore-form" data-explore-form>
+        <input type="search" data-explore-input maxlength="48" placeholder="Buscar usuario…" aria-label="Buscar usuario" autocomplete="off">
+        <button type="submit">Buscar</button>
+      </form>
+      <p class="profile-explore-status" data-explore-status role="status"></p>
+      <div class="account-search-list" data-explore-results></div>
+    </section>
     <section class="profile-state" data-state role="status">
       <p data-state-text>Cargando perfil…</p>
       <button type="button" data-retry hidden>Reintentar</button>

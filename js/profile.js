@@ -8,6 +8,82 @@
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
   const say = (text, error = false) => { $("status").textContent = text; $("status").classList.toggle("error", error); };
+  const exploreState = { timer: null, run: 0 };
+  const exploreSay = (text, error = false) => {
+    const el = $("explore-status");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle("error", error);
+  };
+  const explorePhoto = account => {
+    const wrap = node("span", "account-search-avatar");
+    if (account.avatarUrl) {
+      const img = node("img");
+      img.src = account.avatarUrl;
+      img.alt = "";
+      img.loading = "lazy";
+      img.onerror = () => { img.remove(); wrap.textContent = (account.username || "?").slice(0, 1).toUpperCase(); };
+      wrap.append(img);
+    } else {
+      wrap.classList.add("account-search-avatar-fallback");
+      wrap.textContent = (account.username || "?").slice(0, 1).toUpperCase();
+    }
+    return wrap;
+  };
+  async function runExploreSearch() {
+    const input = $("explore-input");
+    const results = $("explore-results");
+    if (!input || !results) return;
+    const query = input.value.trim().replace(/^@/, "");
+    const current = ++exploreState.run;
+    if (query.length < 2) {
+      results.replaceChildren();
+      exploreSay(query ? "Escribe al menos 2 caracteres." : "");
+      return;
+    }
+    exploreSay("Buscando…");
+    try {
+      const data = await api("/api/account/search?q=" + encodeURIComponent(query));
+      if (current !== exploreState.run) return;
+      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      results.replaceChildren(...accounts.map(account => {
+        const link = node("a", "account-search-result");
+        link.href = "/perfil/?u=" + encodeURIComponent(account.username);
+        const name = node("span", "account-search-name", "@" + account.username);
+        if (account.username.toLowerCase() === "youpuro") {
+          const badge = node("img", "account-search-verified");
+          badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+          badge.alt = "Cuenta oficial verificada";
+          badge.title = "Cuenta oficial verificada";
+          badge.draggable = false;
+          name.append(" ", badge);
+        }
+        if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
+        else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
+        link.append(explorePhoto(account), name, node("span", "account-search-arrow", "↗"));
+        return link;
+      }));
+      exploreSay(accounts.length ? "" : "No se encontró ningún perfil con ese usuario.");
+    } catch (error) {
+      if (current !== exploreState.run) return;
+      results.replaceChildren();
+      exploreSay(error.message || "No se pudo buscar.", true);
+    }
+  }
+  function showExplore() {
+    const box = $("explore");
+    if (!box) return;
+    $("card").hidden = $("posts").hidden = $("state").hidden = true;
+    $("retry").hidden = $("login").hidden = true;
+    box.hidden = false;
+    document.title = "Explorar perfiles | YouPuro Universe";
+    $("explore-input")?.focus();
+  }
+  $("explore-form")?.addEventListener("submit", event => { event.preventDefault(); runExploreSearch(); });
+  $("explore-input")?.addEventListener("input", () => {
+    clearTimeout(exploreState.timer);
+    exploreState.timer = setTimeout(runExploreSearch, 350);
+  });
   async function api(url, options) {
     const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options });
     const data = await response.json().catch(() => ({}));
@@ -302,6 +378,11 @@
     } catch (error) {
       if (current !== run) return;
       clearAvatarAccess();
+      if (error.status === 401 && !username) {
+        showExplore();
+        return;
+      }
+      $("state").hidden = false;
       $("state-text").textContent = error.message;
       $("login").hidden = error.status !== 401;
       $("retry").hidden = error.status === 401 || error.status === 404;
