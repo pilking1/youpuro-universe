@@ -78,7 +78,7 @@
     } else {
       content = '<p class="yu-account-subtitle">Tus guardados, Me gusta e historial se sincronizan con esta cuenta.</p><div class="yu-account-profile-card"><div class="yu-account-avatar-frame">' + avatarImage(user?.avatarUrl, "yu-account-avatar", "Foto de perfil de @" + (user?.username || "")) + '</div><div class="yu-account-avatar-fields"><div class="yu-account-user">@' + esc(user?.username || "") + '</div><label class="yu-account-file-label" for="yu-avatar-input">Elegir fotografía</label><input id="yu-avatar-input" class="yu-account-file-input" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG o WebP. Máximo 5 MB.</small></div></div><p class="yu-account-avatar-status" data-avatar-status role="status" aria-live="polite"></p><button class="yu-account-primary" type="button" data-avatar-save disabled>Guardar fotografía</button>' +
         (user?.avatarUrl ? '<button class="yu-account-secondary" type="button" data-avatar-remove>Quitar fotografía</button>' : '') +
-        '<a class="yu-account-secondary yu-account-profile-link" href="/perfil/">Ver mi perfil público ↗</a>' +
+        '<button class="yu-account-secondary yu-account-profile-link" type="button" data-open-public-profile>Ver mi perfil público ↗</button>' +
         (["owner","admin","moderator"].includes(accessRole) ? '<button class="yu-account-secondary" data-admin>Administración ↗</button>' : '') +
         '<button class="yu-account-secondary" data-close>Volver a YouPuro</button><button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
     }
@@ -111,6 +111,7 @@
     }
     dialog.querySelector("[data-logout]")?.addEventListener("click", logout);
     dialog.querySelector("[data-admin]")?.addEventListener("click", () => { location.href = "/admin/"; });
+    dialog.querySelector("[data-open-public-profile]")?.addEventListener("click", () => { closeDialog(); location.assign("/perfil/"); });
   }
   function selectAvatar(event) {
     const input = event.currentTarget, file = input.files?.[0];
