@@ -31,10 +31,15 @@
     if (!id) return;
     stars.add(id);
     saveStars();
-    cardNode.classList.add("is-starred", "star-pop");
-    void cardNode.offsetWidth;
+    cardNode.classList.add("is-starred");
     cardNode.classList.remove("star-pop");
-    if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+    void cardNode.offsetWidth;
+    cardNode.classList.add("star-pop");
+    window.clearTimeout(cardNode._starAnimationTimer);
+    cardNode._starAnimationTimer = window.setTimeout(() => {
+      cardNode.classList.remove("star-pop");
+    }, 900);
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch {}
   }
   function bindDoubleTap() {
     feed.querySelectorAll(".text-visor-card").forEach(cardNode => {
