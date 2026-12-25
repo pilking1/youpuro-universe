@@ -114,16 +114,31 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    if (await consumeRateLimit(db, `avatar-save:${user.id}`, 20, 3600)) {
+    const form = await request.formData();
+    const file = form.get('file');
+    const requestedTarget = form.get('targetUsername');
+    let targetId = user.id;
+
+    if (typeof requestedTarget === 'string' && requestedTarget.trim()) {
+      if (access.role !== 'owner' || user.username.toLowerCase() !== 'youpuro') {
+        return fail(403, 'character_management_forbidden', 'No tienes permisos para administrar ese personaje.');
+      }
+      const target = await db.prepare(
+        'SELECT id FROM yu_accounts WHERE username = ? COLLATE NOCASE AND managed_by = ? LIMIT 1'
+      ).bind(requestedTarget.trim(), user.id).first();
+      if (!target) {
+        return fail(403, 'character_management_forbidden', 'No tienes permisos para administrar ese personaje.');
+      }
+      targetId = target.id;
+    }
+
+    if (await consumeRateLimit(db, `avatar-save:${targetId}`, 20, 3600)) {
       return fail(
         429,
         'avatar_rate_limited',
         'Demasiados intentos. Espera un rato.'
       );
     }
-
-    const form = await request.formData();
-    const file = form.get('file');
 
     if (
       !file ||
@@ -149,11 +164,11 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const tag = await ownerTag(user.id);
+    const tag = await ownerTag(targetId);
 
     const account = await db.prepare(
       'SELECT avatar_url FROM yu_accounts WHERE id = ? LIMIT 1'
-    ).bind(user.id).first();
+    ).bind(targetId).first();
 
     if (!account) {
       return fail(404, 'account_not_found', 'No se encontró la cuenta.');
@@ -187,7 +202,7 @@ export async function onRequestPost({ request, env }) {
     try {
       result = await db.prepare(
         'UPDATE yu_accounts SET avatar_url = ? WHERE id = ? AND avatar_url IS ?'
-      ).bind(internalKey, user.id, account.avatar_url ?? null).run();
+      ).bind(internalKey, targetId, account.avatar_url ?? null).run();
     } catch (error) {
       console.error(`Avatar database update uncertain; keeping uploaded object: key=${key}`);
       throw error;
@@ -200,7 +215,7 @@ export async function onRequestPost({ request, env }) {
 
       const stillExists = await db.prepare(
         'SELECT id FROM yu_accounts WHERE id = ? LIMIT 1'
-      ).bind(user.id).first();
+      ).bind(targetId).first();
 
       if (stillExists) {
         return fail(
@@ -224,7 +239,7 @@ export async function onRequestPost({ request, env }) {
     const version = key.split('/').pop();
 
     const avatarUrl =
-      `/api/account/avatar-image?id=${encodeURIComponent(user.id)}&v=${encodeURIComponent(version)}`;
+      `/api/account/avatar-image?id=${encodeURIComponent(targetId)}&v=${encodeURIComponent(version)}`;
 
     return json({ ok: true, avatarUrl });
 
@@ -268,13 +283,30 @@ export async function onRequestDelete({ request, env }) {
       return fail(403, 'account_suspended', 'La cuenta está suspendida.');
     }
 
-    if (await consumeRateLimit(db, `avatar-delete:${user.id}`, 20, 3600)) {
+    const url = new URL(request.url);
+    const requestedTarget = url.searchParams.get('targetUsername');
+    let targetId = user.id;
+
+    if (requestedTarget?.trim()) {
+      if (access.role !== 'owner' || user.username.toLowerCase() !== 'youpuro') {
+        return fail(403, 'character_management_forbidden', 'No tienes permisos para administrar ese personaje.');
+      }
+      const target = await db.prepare(
+        'SELECT id FROM yu_accounts WHERE username = ? COLLATE NOCASE AND managed_by = ? LIMIT 1'
+      ).bind(requestedTarget.trim(), user.id).first();
+      if (!target) {
+        return fail(403, 'character_management_forbidden', 'No tienes permisos para administrar ese personaje.');
+      }
+      targetId = target.id;
+    }
+
+    if (await consumeRateLimit(db, `avatar-delete:${targetId}`, 20, 3600)) {
       return fail(429, 'avatar_rate_limited', 'Demasiados intentos. Espera un rato.');
     }
 
     const account = await db.prepare(
       'SELECT avatar_url FROM yu_accounts WHERE id = ? LIMIT 1'
-    ).bind(user.id).first();
+    ).bind(targetId).first();
 
     if (!account) {
       return fail(404, 'account_not_found', 'No se encontró la cuenta.');
@@ -284,13 +316,13 @@ export async function onRequestDelete({ request, env }) {
       return json({ ok: true, avatarUrl: null });
     }
 
-    const previousKey = ownedAvatarKey(account.avatar_url, await ownerTag(user.id));
+    const previousKey = ownedAvatarKey(account.avatar_url, await ownerTag(targetId));
     let result;
 
     try {
       result = await db.prepare(
         'UPDATE yu_accounts SET avatar_url = NULL WHERE id = ? AND avatar_url IS ?'
-      ).bind(user.id, account.avatar_url).run();
+      ).bind(targetId, account.avatar_url).run();
     } catch (error) {
       // No se sabe si la referencia cambió: el objeto se conserva.
       console.error(`Avatar removal uncertain; keeping object: key=${previousKey}`);

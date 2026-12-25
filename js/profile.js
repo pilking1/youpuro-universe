@@ -3,7 +3,7 @@
   const $ = name => document.querySelector(`[data-${name}]`);
   const params = new URLSearchParams(location.search);
   const username = params.get("u"), only = params.get("post");
-  let canSocial = false, signedIn = false;
+  let canSocial = false, signedIn = false, managesCharacter = false, avatarPreviewUrl = "";
   const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
@@ -39,18 +39,36 @@
   };
   const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
   const avatarAction = $("avatar-action"), avatarMenu = $("avatar-menu");
+  const avatarManager = $("avatar-manager"), avatarInput = $("avatar-input");
+  const avatarSave = $("avatar-save"), avatarRemove = $("avatar-remove"), avatarStatus = $("avatar-status");
+  const clearAvatarPreview = () => { if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl); avatarPreviewUrl = ""; };
+  const setAvatarStatus = (text, error = false) => { avatarStatus.textContent = text; avatarStatus.classList.toggle("error", error); };
+  function clearAvatarManager() {
+    managesCharacter = false;
+    avatarManager.hidden = true;
+    avatarInput.value = "";
+    avatarSave.disabled = true;
+    avatarRemove.hidden = true;
+    setAvatarStatus("");
+    clearAvatarPreview();
+  }
   function clearAvatarAccess() {
     avatarAction.hidden = true;
     avatarAction.setAttribute("aria-expanded", "false");
     avatarMenu.hidden = true;
     avatarMenu.replaceChildren();
+    clearAvatarManager();
   }
   function setupAvatarAccess(session) {
     clearAvatarAccess();
     if (!owner || !session?.user) return;
     const viewerUsername = session.user.username.toLowerCase();
     const isOwnProfile = viewerUsername === profile.username.toLowerCase();
-    const managesCharacter = profile.character && viewerUsername === "youpuro" && session.access?.role === "owner";
+    managesCharacter = profile.character && viewerUsername === "youpuro" && session.access?.role === "owner";
+    if (managesCharacter) {
+      avatarManager.hidden = false;
+      avatarRemove.hidden = !profile.avatarUrl;
+    }
     if (!isOwnProfile && !managesCharacter) return;
     const role = session.access?.role;
     if (!["owner", "admin", "moderator"].includes(role)) return;
@@ -65,6 +83,46 @@
     avatarAction.hidden = false;
     avatarAction.setAttribute("aria-expanded", "false");
   }
+  avatarInput.addEventListener("change", () => {
+    const file = avatarInput.files?.[0];
+    if (!file) return;
+    if (!/^(image\/jpeg|image\/png|image\/webp)$/.test(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+      avatarInput.value = "";
+      avatarSave.disabled = true;
+      setAvatarStatus("Elige un JPEG, PNG o WebP de hasta 5 MB.", true);
+      return;
+    }
+    clearAvatarPreview();
+    avatarPreviewUrl = URL.createObjectURL(file);
+    $("avatar").src = avatarPreviewUrl;
+    avatarSave.disabled = false;
+    setAvatarStatus("Vista previa lista. Pulsa «Guardar fotografía».");
+  });
+  avatarSave.addEventListener("click", () => act(avatarSave, async () => {
+    const file = avatarInput.files?.[0];
+    if (!file || !managesCharacter) return;
+    const form = new FormData();
+    form.append("file", file, file.name || "avatar");
+    form.append("targetUsername", profile.username);
+    const data = await api("/api/account/avatar", { method: "POST", body: form });
+    profile.avatarUrl = data.avatarUrl;
+    clearAvatarPreview();
+    $("avatar").src = data.avatarUrl;
+    avatarInput.value = "";
+    avatarSave.disabled = true;
+    avatarRemove.hidden = false;
+    setAvatarStatus("Fotografía guardada.");
+  }));
+  avatarRemove.addEventListener("click", () => {
+    if (!managesCharacter || !confirm("¿Quitar la foto de este personaje?")) return;
+    act(avatarRemove, async () => {
+      await api("/api/account/avatar?targetUsername=" + encodeURIComponent(profile.username), { method: "DELETE" });
+      profile.avatarUrl = null;
+      $("avatar").src = "/assets/icons/avatar-default.svg";
+      avatarRemove.hidden = true;
+      setAvatarStatus("Fotografía eliminada.");
+    });
+  });
   avatarAction.addEventListener("click", event => {
     event.stopPropagation();
     const open = avatarMenu.hidden;

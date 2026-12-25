@@ -17,6 +17,14 @@
 .profile-avatar-menu[hidden]{display:none!important}
 .profile-avatar-menu a{display:block;padding:10px 12px;border-radius:8px;color:#eee7ff;background:#8b5cf61f;text-decoration:none;font:600 13px "DM Sans",sans-serif;white-space:nowrap}
 .profile-avatar-menu a:hover,.profile-avatar-menu a:focus-visible{background:#8b5cf655;color:#fff}
+.profile-avatar-manager{display:grid;gap:8px;margin:14px 18px 0;padding:12px;border:1px solid #39ff8866;border-radius:12px;background:#39ff8810}
+.profile-avatar-manager strong{font-size:13px;color:#baffcf}
+.profile-avatar-manager label{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid #8b5cf688;border-radius:10px;background:#8b5cf61f;color:#eee7ff;font:600 14px "DM Sans",sans-serif;cursor:pointer}
+.profile-avatar-manager input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.profile-avatar-manager>div{display:flex;flex-wrap:wrap;gap:8px}
+.profile-avatar-manager [data-avatar-remove]{background:transparent}
+.profile-avatar-manager p{min-height:18px;margin:0;color:#b9a4f5;font-size:12px}
+.profile-avatar-manager p.error{color:#ff9b9b}
 .profile-identity h1{flex:1;display:flex;align-items:center;justify-content:center;height:88px;text-align:center;text-shadow:0 2px 10px #000c;min-width:0;margin:0;overflow-wrap:anywhere;font:800 clamp(28px,8vw,40px)/1 "Barlow Condensed",sans-serif}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
 .yu-public-profile button{min-height:44px;padding:0 16px;border:1px solid #8b5cf688;border-radius:10px;background:#8b5cf61f;color:#eee7ff;font:600 14px "DM Sans",sans-serif;cursor:pointer}

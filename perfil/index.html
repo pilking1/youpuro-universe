@@ -33,6 +33,13 @@
         <div class="profile-avatar-menu" data-avatar-menu hidden role="menu" aria-label="Accesos administrativos"></div>
         <h1 data-username></h1>
       </div>
+      <div class="profile-avatar-manager" data-avatar-manager hidden>
+        <strong>Cambiar foto del personaje</strong>
+        <label for="avatar-file">Elegir fotografía</label>
+        <input id="avatar-file" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp">
+        <div><button type="button" data-avatar-save disabled>Guardar fotografía</button><button type="button" data-avatar-remove hidden>Quitar fotografía</button></div>
+        <p data-avatar-status role="status"></p>
+      </div>
       <div class="profile-actions">
         <button type="button" data-share>Compartir perfil</button>
         <button type="button" data-edit-bio hidden>Editar descripción</button>
