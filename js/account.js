@@ -25,15 +25,7 @@
     trigger = document.createElement("button");
     trigger.type = "button"; trigger.className = "yu-account-trigger";
     trigger.textContent = "♙"; trigger.setAttribute("aria-label", "Abrir cuenta");
-    header.appendChild(trigger); trigger.addEventListener("click", event => {
-      if (event.target.closest(".yu-account-trigger-avatar") && user) {
-        event.preventDefault();
-        event.stopPropagation();
-        location.assign("/perfil/");
-        return;
-      }
-      openAccount();
-    });
+    header.appendChild(trigger); trigger.addEventListener("click", () => openAccount());
   }
   async function api(path, body) {
     const response = await fetch(path, {
@@ -71,8 +63,9 @@
     } else if (view === "register") {
       content = '<p class="yu-account-subtitle">Crea tu cuenta con un nombre de usuario y una contraseña.</p><form data-action="register"><label>Nombre de usuario<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" required><small>3–24 caracteres: letras, números, punto, guion o guion bajo.</small><small data-username-status aria-live="polite"></small></label><label>Contraseña<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><small>Mínimo 8 caracteres.</small></label><p class="yu-account-warning">Si olvidas tu contraseña no se podrá recuperar la cuenta.</p><button class="yu-account-primary" type="submit">Crear cuenta</button></form><button class="yu-account-link" data-view="login">Ya tengo una cuenta</button>';
     } else {
-      content = '<p class="yu-account-subtitle">Tus guardados, Me gusta e historial se sincronizan con esta cuenta.</p><div class="yu-account-profile-card"><div class="yu-account-avatar-frame">' + avatarImage(user?.avatarUrl, "yu-account-avatar", "Foto de perfil de @" + (user?.username || "")) + '</div><div class="yu-account-avatar-fields"><div class="yu-account-user">@' + esc(user?.username || "") + '</div><label class="yu-account-file-label" for="yu-avatar-input">Elegir fotografía</label><input id="yu-avatar-input" class="yu-account-file-input" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG o WebP. Máximo 5 MB.</small></div></div><p class="yu-account-avatar-status" data-avatar-status role="status" aria-live="polite"></p><button class="yu-account-primary" type="button" data-avatar-save disabled>Guardar fotografía</button>' +
+      content = '<p class="yu-account-subtitle">Administra tu perfil desde este menú.</p><nav class="yu-account-quick-menu" aria-label="Opciones de cuenta"><button class="yu-account-secondary" type="button" data-home>Inicio ↗</button><button class="yu-account-secondary" type="button" data-focus-avatar>Cambiar foto de perfil</button><button class="yu-account-secondary" type="button" data-profile-color>Color del perfil</button><button class="yu-account-secondary" type="button" data-username-edit>Cambiar nombre de usuario</button></nav><div class="yu-account-profile-card"><div class="yu-account-avatar-frame">' + avatarImage(user?.avatarUrl, "yu-account-avatar", "Foto de perfil de @" + (user?.username || "")) + '</div><div class="yu-account-avatar-fields"><div class="yu-account-user">@' + esc(user?.username || "") + '</div><label class="yu-account-file-label" for="yu-avatar-input">Elegir fotografía</label><input id="yu-avatar-input" class="yu-account-file-input" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG o WebP. Máximo 5 MB.</small></div></div><p class="yu-account-avatar-status" data-avatar-status role="status" aria-live="polite"></p><button class="yu-account-primary" type="button" data-avatar-save disabled>Guardar fotografía</button>' +
         (user?.avatarUrl ? '<button class="yu-account-secondary" type="button" data-avatar-remove>Quitar fotografía</button>' : '') +
+        '<div class="yu-account-color-picker" data-color-picker hidden><label for="yu-profile-color">Color del perfil<select id="yu-profile-color" data-color-input><option value="violet">Violeta</option><option value="green">Verde</option><option value="cyan">Cian</option><option value="gold">Dorado</option><option value="pink">Rosa</option></select></label><button class="yu-account-primary" type="button" data-color-save>Guardar color</button></div><form class="yu-account-username-form" data-username-form hidden><label for="yu-new-username">Nuevo nombre de usuario<input id="yu-new-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="off" required><small>3–24 caracteres: letras, números, punto, guion o guion bajo.</small></label><button class="yu-account-primary" type="submit">Guardar nombre</button></form>' +
         '<button class="yu-account-secondary yu-account-profile-link" type="button" data-open-public-profile>Ver mi perfil público ↗</button>' +
         (["owner","admin","moderator"].includes(accessRole) ? '<button class="yu-account-secondary" data-admin>Administración ↗</button>' : '') +
         '<button class="yu-account-secondary" data-close>Volver a YouPuro</button><button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
@@ -87,6 +80,21 @@
     dialog.querySelector("[data-avatar-input]")?.addEventListener("change", selectAvatar);
     dialog.querySelector("[data-avatar-save]")?.addEventListener("click", saveAvatar);
     dialog.querySelector("[data-avatar-remove]")?.addEventListener("click", removeAvatar);
+    dialog.querySelector("[data-home]")?.addEventListener("click", () => location.assign("/"));
+    dialog.querySelector("[data-focus-avatar]")?.addEventListener("click", () => dialog.querySelector("[data-avatar-input]")?.click());
+    dialog.querySelector("[data-profile-color]")?.addEventListener("click", () => {
+      const picker = dialog.querySelector("[data-color-picker]");
+      picker.hidden = !picker.hidden;
+      if (!picker.hidden) picker.querySelector("[data-color-input]").value = readPreferences().profileColor || "violet";
+    });
+    dialog.querySelector("[data-color-save]")?.addEventListener("click", saveProfileColor);
+    dialog.querySelector("[data-username-edit]")?.addEventListener("click", () => {
+      if (user?.username.toLowerCase() === "youpuro" || accessRole === "owner") { render("profile", "El nombre oficial YouPuro no se puede cambiar."); return; }
+      const form = dialog.querySelector("[data-username-form]");
+      form.hidden = !form.hidden;
+      if (!form.hidden) { form.elements.username.value = user.username; form.elements.username.focus(); }
+    });
+    dialog.querySelector("[data-username-form]")?.addEventListener("submit", changeUsername);
     const input = form?.elements?.username;
     if (view === "register" && input) {
       let timer;
@@ -107,6 +115,30 @@
     dialog.querySelector("[data-logout]")?.addEventListener("click", logout);
     dialog.querySelector("[data-admin]")?.addEventListener("click", () => { location.href = "/admin/"; });
     dialog.querySelector("[data-open-public-profile]")?.addEventListener("click", () => { closeDialog(); location.assign("/perfil/"); });
+  }
+  async function saveProfileColor() {
+    const input = dialog.querySelector("[data-color-input]");
+    if (!input) return;
+    const preferences = { ...readPreferences(), profileColor: input.value };
+    try {
+      localStorage.setItem(KEYS.preferences, JSON.stringify(preferences));
+      window.dispatchEvent(new CustomEvent("yu:account-preferences-changed", { detail: preferences }));
+      dialog.querySelector("[data-color-picker]").hidden = true;
+      dialog.querySelector("[data-avatar-status]").textContent = "Color del perfil guardado.";
+      scheduleSync();
+    } catch { dialog.querySelector("[data-avatar-status]").textContent = "No se pudo guardar el color."; }
+  }
+  async function changeUsername(event) {
+    event.preventDefault();
+    const form = event.currentTarget, submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
+    try {
+      const result = await api("/api/auth/username", Object.fromEntries(new FormData(form).entries()));
+      user = { ...user, username: result.user.username };
+      updateTrigger(); render("profile", "Nombre de usuario actualizado.");
+      window.dispatchEvent(new Event("yu:profile-changed"));
+    } catch (error) { render("profile", error.message); }
+    finally { submit.disabled = false; }
   }
   function selectAvatar(event) {
     const input = event.currentTarget, file = input.files?.[0];

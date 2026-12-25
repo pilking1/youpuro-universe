@@ -38,6 +38,19 @@
     const el = node("button", className, label); el.type = "button"; el.addEventListener("click", () => onClick(el)); return el;
   };
   const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
+  const PROFILE_PALETTE = {
+    violet: ["#4c1d95", "#8b5cf6", "#39ff8855"],
+    green: ["#164e25", "#39ff88", "#baffcf66"],
+    cyan: ["#164e63", "#22d3ee", "#67e8f966"],
+    gold: ["#654b12", "#f5b942", "#ffe08a66"],
+    pink: ["#651b4d", "#ec4899", "#f9a8d466"]
+  };
+  const applyProfileColor = color => {
+    const values = PROFILE_PALETTE[color] || PROFILE_PALETTE.violet;
+    $("card")?.style.setProperty("--profile-dark", values[0]);
+    $("card")?.style.setProperty("--profile-accent", values[1]);
+    $("card")?.style.setProperty("--profile-glow", values[2]);
+  };
   const avatarAction = $("avatar-action"), avatarMenu = $("avatar-menu");
   const avatarManager = $("avatar-manager"), avatarInput = $("avatar-input");
   const avatarSave = $("avatar-save"), avatarRemove = $("avatar-remove"), avatarStatus = $("avatar-status");
@@ -254,6 +267,7 @@
       }
       $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
       $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
+      applyProfileColor(profile.profileColor);
       $("avatar").alt = "Foto de perfil de @" + profile.username;
       let session = null;
       if (owner && signedIn) {
@@ -319,5 +333,6 @@
     if (event.target.closest(".yu-verified-badge")) event.preventDefault();
   }, true);
   window.addEventListener("yu:profile-changed", load);
+  window.addEventListener("yu:account-preferences-changed", event => applyProfileColor(event.detail?.profileColor));
   load();
 })();

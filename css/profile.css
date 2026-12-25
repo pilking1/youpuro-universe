@@ -4,7 +4,7 @@
 .profile-back{display:inline-flex;align-items:center;min-height:44px;color:#b9a4f5;text-decoration:none}
 .profile-card,.profile-state,.profile-post,.profile-posts .profile-form{border:1px solid #8b5cf64d;border-radius:16px;background:#100d18}
 .profile-card{overflow:hidden;padding-bottom:18px}
-.profile-banner{height:96px;background:radial-gradient(circle at 85% 20%,#39ff8855,transparent 45%),linear-gradient(115deg,#4c1d95,#8b5cf6 55%,#130d20)}
+.profile-banner{height:96px;background:radial-gradient(circle at 85% 20%,var(--profile-glow,#39ff8855),transparent 45%),linear-gradient(115deg,var(--profile-dark,#4c1d95),var(--profile-accent,#8b5cf6) 55%,#130d20)}
 .profile-identity{position:relative;display:flex;align-items:flex-start;gap:14px;margin-top:-44px;padding:0 18px}
 .profile-avatar-wrap{position:relative;flex:none;width:104px;height:104px}
 .profile-avatar{display:block;width:104px;height:104px;flex:none;aspect-ratio:1/1;object-fit:cover;border:3px solid #39ff88;border-radius:14px;background:#241436}

@@ -8,6 +8,7 @@ import { getAccountAccess } from './_permissions.js';
 const MAX_BIO = 240;
 const MAX_POST = 1200;
 const MAX_POSTS = 30;
+const PROFILE_COLORS = new Set(['violet', 'green', 'cyan', 'gold', 'pink']);
 
 // El código puede publicarse antes que la migración 0010 (esta función nunca la aplica).
 const isMissingProfileTable = error =>
@@ -96,6 +97,12 @@ export async function onRequestGet({ request, env }) {
     const cursor = /^(\d{1,12})_([\w-]{1,64})$/.exec(url.searchParams.get('before') || '');
     const [at, lastId] = cursor ? [Number(cursor[1]), cursor[2]] : [Number.MAX_SAFE_INTEGER, ''];
     const only = url.searchParams.get('post') || '';
+    let profileColor = 'violet';
+    try {
+      const preferences = await db.prepare('SELECT preferences_json FROM yu_preferences WHERE user_id = ? LIMIT 1').bind(account.id).first();
+      const parsed = JSON.parse(preferences?.preferences_json || '{}');
+      if (PROFILE_COLORS.has(parsed?.profileColor)) profileColor = parsed.profileColor;
+    } catch {}
     let storageReady = true;
     const [profile, posts, count] = await Promise.all([
       db.prepare('SELECT bio, updated_at FROM yu_account_profiles WHERE user_id = ? LIMIT 1')
@@ -122,6 +129,7 @@ export async function onRequestGet({ request, env }) {
         character: !!account.is_character,
         role: access.role,
         avatarUrl: avatarImageUrl(account.id, account.avatar_url),
+        profileColor,
         bio: profile?.bio || '',
         updatedAt: profile?.updated_at || null
       },

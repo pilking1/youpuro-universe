@@ -49,3 +49,4 @@
 .yu-account-name-popover[hidden]{display:none}
 
 .yu-account-profile-link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none;text-align:center}
+.yu-account-quick-menu{display:grid;gap:8px;margin:0 0 14px;padding-bottom:4px;border-bottom:1px solid #ffffff18}.yu-account-quick-menu button{margin-top:0;text-align:left}.yu-account-color-picker,.yu-account-username-form{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #8b5cf655;border-radius:12px;background:#8b5cf60d}.yu-account-color-picker label,.yu-account-username-form label{display:grid;gap:6px}.yu-account-color-picker select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #ffffff25;border-radius:9px;background:#171122;color:#fff}.yu-account-color-picker .yu-account-primary,.yu-account-username-form .yu-account-primary{margin-top:2px}
