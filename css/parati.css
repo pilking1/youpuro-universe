@@ -320,3 +320,5 @@ body.parati-page .parati-top .yu-account-trigger.is-signed-in::after{
   .parati-star.landed .parati-action-icon::after,.parati-star.landed .parati-star-shape::after,
   .parati-star.starred .parati-twinkle,.parati-post.in-view .parati-info>*,.parati-saved .saved-card{animation:none!important}
 }
+
+.parati-text-link{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border:1px solid #39ff8866;border-radius:10px;color:#baffcf;text-decoration:none;font:800 10px Nunito,sans-serif;white-space:nowrap}.parati-text-link:hover,.parati-text-link:focus-visible{background:#39ff8814;color:#fff}

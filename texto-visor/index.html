@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080b">
+  <meta name="description" content="Descubre textos y publicaciones recomendadas al azar en YouPuro Universe.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/texto-visor.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <title>Texto Visor · YouPuro Universe</title>
+</head>
+<body class="text-visor-page">
+  <header class="text-visor-top">
+    <a class="text-visor-logo" href="/" aria-label="Ir a Inicio">YouPuro <i>Universe</i></a>
+    <nav aria-label="Navegación de Texto Visor">
+      <a href="/">Inicio</a>
+      <a href="/parati/">Visor</a>
+    </nav>
+  </header>
+  <main class="text-visor-main">
+    <section class="text-visor-hero">
+      <p class="text-visor-kicker">✦ PALABRAS DEL UNIVERSO</p>
+      <h1>Texto Visor</h1>
+      <p>Publicaciones recomendadas al azar para encontrar una voz, una idea o una historia inesperada.</p>
+      <button id="text-visor-refresh" type="button">Descubrir otros textos <span aria-hidden="true">↻</span></button>
+    </section>
+    <section aria-labelledby="text-visor-heading">
+      <div class="text-visor-heading"><h2 id="text-visor-heading">Recomendados para ti</h2><span id="text-visor-count" aria-live="polite"></span></div>
+      <div id="text-visor-feed" class="text-visor-feed" aria-live="polite"><p class="text-visor-loading">Buscando palabras…</p></div>
+      <p id="text-visor-empty" class="text-visor-empty" hidden>Aún no hay publicaciones de texto disponibles.</p>
+    </section>
+  </main>
+  <footer><a href="/">← Volver a Inicio</a></footer>
+  <script src="/js/texto-visor.js" defer></script>
+  <script src="/js/account.js" defer></script>
+</body>
+</html>
