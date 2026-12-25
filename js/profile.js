@@ -134,7 +134,14 @@
       owner = data.viewerIsOwner; canSocial = data.social; signedIn = data.signedIn; cursor = data.nextCursor; total = data.total || 0;
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
-      $("username").textContent = "@" + profile.username;
+      $("username").replaceChildren(document.createTextNode("@" + profile.username));
+      if (profile.verified) {
+        const badge = node("span", "yu-verified-badge", "✓");
+        badge.setAttribute("role", "img");
+        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        badge.title = "Cuenta oficial verificada";
+        $("username").append(badge);
+      }
       $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
       $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
       $("avatar").alt = "Foto de perfil de @" + profile.username;
