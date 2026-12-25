@@ -30,20 +30,21 @@ export async function onRequestPost({ request, env }) {
 
   let row;
   try {
-    try {
-      row = await db.prepare('SELECT id, username, password_hash, managed_by FROM yu_accounts WHERE username = ? LIMIT 1')
-        .bind(u.username).first();
-    } catch (error) {
-      if (!/no such column: managed_by/i.test(String(error?.message || error))) throw error;
-      row = await db.prepare('SELECT id, username, password_hash, NULL AS managed_by FROM yu_accounts WHERE username = ? LIMIT 1')
-        .bind(u.username).first();
-    }
+    row = await db.prepare('SELECT id, username, password_hash FROM yu_accounts WHERE username = ? LIMIT 1')
+      .bind(u.username).first();
   } catch { return fail(500, 'err_lookup', 'No se pudo iniciar sesión.'); }
 
   let ok = false;
   try { ok = await verifyPassword(password, row ? row.password_hash : DUMMY_HASH); }
   catch { return fail(500, 'err_hash', 'No se pudo comprobar la contraseña.'); }
-  if (!row || !ok || row.managed_by) return fail(401, 'credenciales', MSG_BAD);
+  if (!row || !ok) return fail(401, 'credenciales', MSG_BAD);
+  try {
+    const managed = await db.prepare('SELECT managed_by FROM yu_accounts WHERE id = ? LIMIT 1').bind(row.id).first();
+    if (managed?.managed_by) return fail(401, 'credenciales', MSG_BAD);
+  } catch (error) {
+    if (!/no such column: managed_by/i.test(String(error?.message || error)))
+      return fail(500, 'err_lookup', 'No se pudo verificar el tipo de cuenta.');
+  }
 
   // La suspensión se comprueba después de verificar la contraseña y antes de crear sesión.
   let access;
