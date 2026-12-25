@@ -68,6 +68,12 @@
     $("[data-post-form]").hidden = !owner;
     $("[data-bio-form]").hidden = true;
     renderPosts();
+    if (data.storageReady === false) {
+      $("[data-bio-section]").hidden = true;
+      $("[data-posts-section]").hidden = true;
+      showStatus("La descripción y las publicaciones aún no están disponibles.");
+      return;
+    }
     if (owner) {
       $("[data-bio-form] textarea").value = profile.bio || "";
       updateCount("[data-bio-count]", $("[data-bio-form] textarea"));
