@@ -24,11 +24,25 @@ async function activeSession(request, db) {
 }
 
 async function findProfileAccount(db, sql, username) {
-  try { return await db.prepare(sql).bind(username).first(); }
-  catch (error) {
-    if (!/no such column: managed_by/i.test(String(error?.message || error))) throw error;
-    return await db.prepare(sql.replace("managed_by,", "NULL AS managed_by,")).bind(username).first();
+  const withoutCharacterLookup = sql.replace(
+    /EXISTS \(SELECT 1 FROM reserved_names rn WHERE rn\.normalized = yu_accounts\.username_normalized AND rn\.kind = \\'personaje\\'\) AS is_character/,
+    "0 AS is_character"
+  );
+  const candidates = [
+    sql,
+    withoutCharacterLookup,
+    sql.replace("managed_by,", "NULL AS managed_by,"),
+    withoutCharacterLookup.replace("managed_by,", "NULL AS managed_by,")
+  ];
+  let lastError;
+  for (const query of candidates) {
+    try { return await db.prepare(query).bind(username).first(); }
+    catch (error) {
+      lastError = error;
+      if (!/no such column: managed_by|no such table: (main\\.)?reserved_names/i.test(String(error?.message || error))) throw error;
+    }
   }
+  throw lastError;
 }
 
 async function profileTarget(db, session, body) {
