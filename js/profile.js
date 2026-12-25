@@ -37,8 +37,9 @@
     const query = input.value.trim().replace(/^@/, "");
     const current = ++exploreState.run;
     if (query.length < 2) {
+      if (!query) { loadExploreList(); return; }
       results.replaceChildren();
-      exploreSay(query ? "Escribe al menos 2 caracteres." : "");
+      exploreSay("Escribe al menos 2 caracteres.");
       return;
     }
     exploreSay("Buscando…");
@@ -46,28 +47,50 @@
       const data = await api("/api/account/search?q=" + encodeURIComponent(query));
       if (current !== exploreState.run) return;
       const accounts = Array.isArray(data.accounts) ? data.accounts : [];
-      results.replaceChildren(...accounts.map(account => {
-        const link = node("a", "account-search-result");
-        link.href = "/perfil/?u=" + encodeURIComponent(account.username);
-        const name = node("span", "account-search-name", "@" + account.username);
-        if (account.username.toLowerCase() === "youpuro") {
-          const badge = node("img", "account-search-verified");
-          badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
-          badge.alt = "Cuenta oficial verificada";
-          badge.title = "Cuenta oficial verificada";
-          badge.draggable = false;
-          name.append(" ", badge);
-        }
-        if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
-        else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
-        link.append(explorePhoto(account), name, node("span", "account-search-arrow", "↗"));
-        return link;
-      }));
+      renderExploreAccounts(accounts);
       exploreSay(accounts.length ? "" : "No se encontró ningún perfil con ese usuario.");
     } catch (error) {
       if (current !== exploreState.run) return;
       results.replaceChildren();
       exploreSay(error.message || "No se pudo buscar.", true);
+    }
+  }
+  function renderExploreAccounts(accounts) {
+    const results = $("explore-results");
+    if (!results) return;
+    results.replaceChildren(...accounts.map(account => {
+      const link = node("a", "account-search-result");
+      link.href = "/perfil/?u=" + encodeURIComponent(account.username);
+      const name = node("span", "account-search-name", "@" + account.username);
+      if (account.username.toLowerCase() === "youpuro") {
+        const badge = node("img", "account-search-verified");
+        badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+        badge.alt = "Cuenta oficial verificada";
+        badge.title = "Cuenta oficial verificada";
+        badge.draggable = false;
+        name.append(" ", badge);
+      }
+      if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
+      else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
+      link.append(explorePhoto(account), name, node("span", "account-search-arrow", "↗"));
+      return link;
+    }));
+  }
+  async function loadExploreList() {
+    const results = $("explore-results");
+    if (!results) return;
+    const current = ++exploreState.run;
+    exploreSay("Cargando perfiles…");
+    try {
+      const data = await api("/api/account/search?list=1");
+      if (current !== exploreState.run) return;
+      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      renderExploreAccounts(accounts);
+      exploreSay(accounts.length ? "Perfiles públicos" : "Todavía no hay perfiles públicos.");
+    } catch (error) {
+      if (current !== exploreState.run) return;
+      results.replaceChildren();
+      exploreSay("No se pudieron cargar los perfiles. Escribe un usuario para buscarlo.");
     }
   }
   function showExplore() {
@@ -77,6 +100,7 @@
     $("retry").hidden = $("login").hidden = true;
     box.hidden = false;
     document.title = "Explorar perfiles | YouPuro Universe";
+    loadExploreList();
     $("explore-input")?.focus();
   }
   $("explore-form")?.addEventListener("submit", event => { event.preventDefault(); runExploreSearch(); });
