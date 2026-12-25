@@ -165,15 +165,16 @@
     box.hidden = true;
     article.append(header, node("p", "", post.body), footer, box);
     if (canSocial) {
-      const star = button("", el => setStar("unstar", el), "profile-star");
+      const star = button("", el => setLike("unlike", el), "profile-star");
       const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); });
       const paint = () => {
-        star.hidden = !post.stars; star.textContent = "★ " + post.stars;
-        star.disabled = !post.starred; star.setAttribute("aria-label", post.starred ? "Quitar tu estrella" : "Estrellas: " + post.stars);
+        const likes = Number(post.likes ?? post.stars) || 0;
+        star.hidden = false; star.textContent = (post.starred ? "♥ " : "♡ ") + likes;
+        star.disabled = false; star.setAttribute("aria-label", post.starred ? "Quitar me gusta" : "Me gusta: " + likes);
         open.textContent = "Comentar" + (post.comments ? " · " + post.comments : "");
       };
-      const setStar = async (action, el) => {
-        if (!signedIn) return say("Inicia sesión para dar tu estrella.", true);
+      const setLike = async (action, el) => {
+        if (!signedIn) return say("Inicia sesión para indicar que te gusta.", true);
         await act(el, async () => { Object.assign(post, await social({ post: post.id, action })); });
         paint();
       };
@@ -202,13 +203,13 @@
       });
       const like = () => {
         const burst = node("span", "profile-burst", "★"); article.append(burst); setTimeout(() => burst.remove(), 800);
-        if (!post.starred) setStar("star", star); else paint();
+        if (!post.starred) setLike("like", star); else paint();
       };
       let last = 0;
       article.tabIndex = 0;
       article.addEventListener("pointerup", event => {
         if (event.target.closest("button, a, input, form, .profile-comments")) return;
-        if (event.timeStamp - last < 330) { last = 0; signedIn ? like() : say("Inicia sesión para dar tu estrella.", true); }
+        if (event.timeStamp - last < 330) { last = 0; signedIn ? like() : say("Inicia sesión para indicar que te gusta.", true); }
         else last = event.timeStamp;
       });
       article.addEventListener("keydown", event => { if (event.key === "Enter" && event.target === article && signedIn) like(); });

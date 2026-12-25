@@ -153,10 +153,10 @@ test('comentarios y estrellas: pendiente sin 0011, permisos y borrado en cascada
   sqlite.exec(readFileSync(new URL('../migrations/0011_profile_social.sql', import.meta.url), 'utf8'));
   sqlite.exec('DELETE FROM yu_account_bans');
   const send = body => social.onRequestPost(context(request('/api/account/profile-social', 'POST', bobToken, { post: made.post.id, ...body })));
-  await send({ action:'star' }); await send({ action:'star' });
+  await send({ action:'like' }); await send({ action:'like' });
   assert.equal((await send({ action:'comment', text:'<b>x</b>' })).status, 201);
   const data = await profile();
-  assert.deepEqual([data.posts[0].stars, data.posts[0].comments, data.posts[0].starred], [1, 1, 1]);
+  assert.deepEqual([data.posts[0].stars, data.posts[0].likes, data.posts[0].comments, data.posts[0].starred], [1, 1, 1, 1]);
   await onRequestDelete(context(request('/api/profile?id=' + made.post.id, 'DELETE', aliceToken)));
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM yu_profile_comments').get().n, 0);
 });
