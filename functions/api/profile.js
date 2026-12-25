@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }) {
       const valid = validateUsername(requested);
       if (!valid.ok) return fail(400, 'invalid_username', 'Nombre de usuario no válido.');
       account = await db.prepare(
-        'SELECT id, username, avatar_url FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1'
+        'SELECT id, username, avatar_url, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = 'personaje') AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1'
       ).bind(valid.username).first();
     } else {
       const viewer = await getSessionUser(request, db);
