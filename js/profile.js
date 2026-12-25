@@ -414,7 +414,7 @@
         badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
-        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        badge.setAttribute("aria-label", badge.alt);
         $("username").append(badge);
       }
       if (profile.role === "owner") {
