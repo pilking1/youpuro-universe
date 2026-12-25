@@ -145,6 +145,15 @@ test('el SSR incluye los nodos que profile.js necesita para hidratar sin errores
   }
 });
 
+test('el SSR siempre incluye data-total aunque la cuenta tenga 0 publicaciones', async () => {
+  // Regresión: sin el span, profile.js lanzaba "Cannot set properties of
+  // null (setting 'textContent')" al hidratar cuentas sin publicaciones.
+  const res = await onRequest(ctx('curl/8.0', 'YouPuro', null));
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<h2>Publicaciones <span data-total><\/span><\/h2>/);
+});
+
 test('un usuario inexistente devuelve 404 renderizado', async () => {
   const res = await onRequest(ctx('GPTBot/1.0', 'nadie123', null));
   assert.equal(res.status, 404);

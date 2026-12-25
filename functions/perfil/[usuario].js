@@ -217,7 +217,7 @@ async function renderProfile(context) {
       </form>
     </section>
     <section class="profile-posts" data-posts>
-      <h2>Publicaciones${total ? ` <span data-total>${esc(total)}</span>` : ''}</h2>
+      <h2>Publicaciones <span data-total>${total ? esc(total) : ''}</span></h2>
       <form class="profile-form profile-compose" data-post-form hidden>
         <textarea id="post" maxlength="1200" rows="1" placeholder="Nuevo post" aria-label="Nuevo post"></textarea>
         <div><small data-post-count></small><button type="submit">Publicar</button></div>

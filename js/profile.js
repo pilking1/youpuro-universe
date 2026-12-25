@@ -39,7 +39,7 @@
   const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
-  const say = (text, error = false) => { $("status").textContent = text; $("status").classList.toggle("error", error); };
+  const say = (text, error = false) => { const el = $("status"); if (!el) return; el.textContent = text; el.classList.toggle("error", error); };
   const exploreState = { timer: null, run: 0 };
   const exploreSay = (text, error = false) => {
     const el = $("explore-status");
@@ -373,9 +373,13 @@
   }
   function renderPosts() {
     $("list").replaceChildren(...posts.map(card));
-    $("total").textContent = total || "";
-    $("empty").hidden = posts.length > 0;
-    $("empty").textContent = only ? "Esa publicación ya no está disponible." : owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
+    const totalEl = $("total");
+    if (totalEl) totalEl.textContent = total || "";
+    const emptyEl = $("empty");
+    if (emptyEl) {
+      emptyEl.hidden = posts.length > 0;
+      emptyEl.textContent = only ? "Esa publicación ya no está disponible." : owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
+    }
     $("more").hidden = !cursor && !only;
     if (only) $("more").textContent = "Ver todas las publicaciones";
   }
@@ -446,7 +450,8 @@
         return;
       }
       $("state").hidden = false;
-      $("state-text").textContent = error.message;
+      const stateText = $("state-text");
+      if (stateText) stateText.textContent = error.message;
       $("login").hidden = error.status !== 401;
       $("retry").hidden = error.status === 401 || error.status === 404;
     }
