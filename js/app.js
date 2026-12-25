@@ -18,6 +18,13 @@
   let artworkTapTimer = null;
   let artworkTapId = null;
 
+  document.addEventListener("contextmenu", event => {
+    if (event.target.closest(".account-search-verified")) event.preventDefault();
+  }, true);
+  document.addEventListener("dragstart", event => {
+    if (event.target.closest(".account-search-verified")) event.preventDefault();
+  }, true);
+
   function shuffleCatalog() {
     const shuffled = [...catalog.wallpapers];
     for (let index = shuffled.length - 1; index > 0; index--) {
@@ -247,7 +254,7 @@
               : '<span class="account-search-avatar-fallback">' + esc(initials(username)) + '</span>';
             return '<a class="account-search-result" href="/perfil/?u=' + encodeURIComponent(username) + '">' +
               '<span class="account-search-avatar">' + avatar + '</span>' +
-              '<span class="account-search-name">@' + esc(username) + (username.toLowerCase() === 'youpuro' ? '<img class="account-search-verified" src="https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png" alt="Cuenta oficial verificada" title="Cuenta oficial verificada">' : '') + (account.role === 'owner' ? '<span class="account-search-owner" aria-label="Propietario" title="Propietario">OWNER</span>' : '') + '</span><span class="account-search-arrow">↗</span></a>';
+              '<span class="account-search-name">@' + esc(username) + (username.toLowerCase() === 'youpuro' ? '<img class="account-search-verified" draggable="false" src="https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png" alt="Cuenta oficial verificada" title="Cuenta oficial verificada">' : '') + (account.role === 'owner' ? '<span class="account-search-owner" aria-label="Propietario" title="Propietario">OWNER</span>' : '') + '</span><span class="account-search-arrow">↗</span></a>';
           }).join('')
         : '<p class="search-hint">No encontramos cuentas coincidentes.</p>';
     } catch {
