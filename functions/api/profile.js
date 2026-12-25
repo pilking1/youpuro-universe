@@ -1,0 +1,137 @@
+import {
+  json, fail, getSessionUser, validateUsername, checkOrigin, consumeRateLimit,
+  avatarImageUrl
+} from './_account.js';
+import { getAccountAccess } from './_permissions.js';
+
+const MAX_BIO = 240;
+const MAX_POST = 1200;
+const MAX_POSTS = 30;
+
+async function activeSession(request, db) {
+  const user = await getSessionUser(request, db);
+  if (!user) return { response: fail(401, 'auth_required', 'Inicia sesión para continuar.') };
+  const access = await getAccountAccess(db, user.id);
+  if (access.isBanned) return { response: fail(403, 'account_suspended', 'La cuenta está suspendida.') };
+  return { user };
+}
+
+function cleanText(value, max) {
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/\r\n?/g, '\n').trim();
+  if (!text || [...text].length > max) return null;
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(text)) return null;
+  return text;
+}
+
+export async function onRequestGet({ request, env }) {
+  const db = env?.PARATI_DB;
+  if (!db) return fail(503, 'err_config', 'Servicio de perfiles no configurado.');
+  const url = new URL(request.url);
+  const requested = url.searchParams.get('u');
+  let account;
+  try {
+    if (requested) {
+      const valid = validateUsername(requested);
+      if (!valid.ok) return fail(400, 'invalid_username', 'Nombre de usuario no válido.');
+      account = await db.prepare(
+        'SELECT id, username, avatar_url FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1'
+      ).bind(valid.username).first();
+    } else {
+      const viewer = await getSessionUser(request, db);
+      if (!viewer) return fail(401, 'auth_required', 'Inicia sesión para ver tu perfil.');
+      account = await db.prepare(
+        'SELECT id, username, avatar_url FROM yu_accounts WHERE id = ? LIMIT 1'
+      ).bind(viewer.id).first();
+    }
+    if (!account) return fail(404, 'profile_not_found', 'Este perfil no existe.');
+    const [profile, posts] = await Promise.all([
+      db.prepare('SELECT bio, updated_at FROM yu_account_profiles WHERE user_id = ? LIMIT 1')
+        .bind(account.id).first(),
+      db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?')
+        .bind(account.id, MAX_POSTS + 1).all()
+    ]);
+    const rows = posts.results || [];
+    const viewer = await getSessionUser(request, db);
+    return json({
+      ok: true,
+      profile: {
+        username: account.username,
+        avatarUrl: avatarImageUrl(account.id, account.avatar_url),
+        bio: profile?.bio || '',
+        updatedAt: profile?.updated_at || null
+      },
+      posts: rows.slice(0, MAX_POSTS),
+      hasMore: rows.length > MAX_POSTS,
+      viewerIsOwner: !!viewer && viewer.id === account.id
+    });
+  } catch {
+    return fail(500, 'profile_load_failed', 'No se pudo cargar el perfil.');
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  const db = env?.PARATI_DB;
+  if (!db) return fail(503, 'err_config', 'Servicio de perfiles no configurado.');
+  if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Origen no permitido.');
+  let session;
+  try { session = await activeSession(request, db); }
+  catch { return fail(500, 'auth_check_failed', 'No se pudo verificar la cuenta.'); }
+  if (session.response) return session.response;
+
+  let body;
+  try { body = await request.json(); } catch { return fail(400, 'invalid_json', 'Datos no válidos.'); }
+  const action = body?.action;
+  const now = Math.floor(Date.now() / 1000);
+
+  if (action === 'bio') {
+    const bio = typeof body.bio === 'string' ? body.bio.replace(/\r\n?/g, '\n').trim() : null;
+    if (bio === null || [...bio].length > MAX_BIO || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(bio)) {
+      return fail(400, 'invalid_bio', 'La descripción admite hasta 240 caracteres.');
+    }
+    try {
+      if (await consumeRateLimit(db, 'profile-bio:' + session.user.id, 12, 3600))
+        return fail(429, 'rate_limited', 'Has realizado demasiados cambios. Inténtalo más tarde.');
+      await db.prepare(
+        'INSERT INTO yu_account_profiles (user_id, bio, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET bio = excluded.bio, updated_at = excluded.updated_at'
+      ).bind(session.user.id, bio, now).run();
+      return json({ ok: true, bio });
+    } catch { return fail(500, 'bio_save_failed', 'No se pudo guardar la descripción.'); }
+  }
+
+  if (action === 'post') {
+    const text = cleanText(body.text, MAX_POST);
+    if (!text) return fail(400, 'invalid_post', 'Escribe un mensaje de hasta 1200 caracteres.');
+    try {
+      if (await consumeRateLimit(db, 'profile-post:' + session.user.id, 12, 3600))
+        return fail(429, 'rate_limited', 'Has publicado demasiado. Inténtalo más tarde.');
+      const count = await db.prepare('SELECT COUNT(*) AS total FROM yu_profile_posts WHERE user_id = ?')
+        .bind(session.user.id).first();
+      if ((count?.total || 0) >= 500) return fail(409, 'post_limit', 'Has alcanzado el límite de 500 publicaciones.');
+      const id = crypto.randomUUID();
+      await db.prepare('INSERT INTO yu_profile_posts (id, user_id, body, created_at) VALUES (?, ?, ?, ?)')
+        .bind(id, session.user.id, text, now).run();
+      return json({ ok: true, post: { id, body: text, created_at: now } }, 201);
+    } catch { return fail(500, 'post_save_failed', 'No se pudo publicar el mensaje.'); }
+  }
+
+  return fail(400, 'invalid_action', 'Acción no válida.');
+}
+
+export async function onRequestDelete({ request, env }) {
+  const db = env?.PARATI_DB;
+  if (!db) return fail(503, 'err_config', 'Servicio de perfiles no configurado.');
+  if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Origen no permitido.');
+  let session;
+  try { session = await activeSession(request, db); }
+  catch { return fail(500, 'auth_check_failed', 'No se pudo verificar la cuenta.'); }
+  if (session.response) return session.response;
+  const id = new URL(request.url).searchParams.get('id');
+  if (!id || id.length > 64) return fail(400, 'invalid_post', 'Publicación no válida.');
+  try {
+    const result = await db.prepare('DELETE FROM yu_profile_posts WHERE id = ? AND user_id = ?')
+      .bind(id, session.user.id).run();
+    if (!result.meta?.changes) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
+    return json({ ok: true });
+  } catch { return fail(500, 'post_delete_failed', 'No se pudo eliminar la publicación.'); }
+}
