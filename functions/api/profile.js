@@ -59,7 +59,7 @@ export async function onRequestGet({ request, env }) {
         : 'Este perfil no está disponible porque la cuenta está suspendida.';
       return fail(404, 'profile_unavailable', message);
     }
-    const cursor = /^(\\d{1,12})_([\\w-]{1,64})$/.exec(url.searchParams.get('before') || '');
+    const cursor = /^(\d{1,12})_([\w-]{1,64})$/.exec(url.searchParams.get('before') || '');
     const [at, lastId] = cursor ? [Number(cursor[1]), cursor[2]] : [Number.MAX_SAFE_INTEGER, ''];
     let storageReady = true;
     const [profile, posts, count] = await Promise.all([
