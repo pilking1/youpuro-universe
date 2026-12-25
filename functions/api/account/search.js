@@ -31,6 +31,7 @@ export async function onRequestGet({ request, env }) {
       accounts: (result.results || []).map(account => ({
         username: account.username,
         role: account.role,
+        isCharacter: !!account.is_character,
         avatarUrl: avatarImageUrl(account.id, account.avatar_url)
       }))
     });
