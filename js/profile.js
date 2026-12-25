@@ -1,7 +1,9 @@
 (() => {
   "use strict";
   const $ = name => document.querySelector(`[data-${name}]`);
-  const username = new URLSearchParams(location.search).get("u");
+  const params = new URLSearchParams(location.search);
+  const username = params.get("u"), only = params.get("post");
+  let canSocial = false, signedIn = false;
   const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
@@ -16,6 +18,7 @@
   const address = before => {
     const query = new URLSearchParams();
     if (username) query.set("u", username);
+    if (only) query.set("post", only);
     if (before) query.set("before", before);
     return "/api/profile?" + query;
   };
@@ -27,33 +30,90 @@
     $("bio").textContent = profile.bio || (owner ? "Añade una descripción para presentarte." : "Sin descripción todavía.");
     $("bio").hidden = false; $("bio-form").hidden = true; $("edit-bio").hidden = !owner;
   };
-  function renderPosts() {
-    $("list").replaceChildren(...posts.map(post => {
-      const article = document.createElement("article"), header = document.createElement("header");
-      const time = document.createElement("time"), text = document.createElement("p");
-      const date = new Date(Number(post.created_at) * 1000);
-      article.className = "profile-post";
-      time.dateTime = date.toISOString();
-      time.textContent = new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(date);
-      text.textContent = post.body;
-      header.append(time);
-      if (owner) {
-        const remove = document.createElement("button");
-        remove.type = "button"; remove.textContent = "Eliminar";
-        remove.addEventListener("click", () => act(remove, async () => {
-          if (!confirm("¿Eliminar esta publicación?")) return;
-          await api("/api/profile?id=" + encodeURIComponent(post.id), { method: "DELETE" });
-          posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
+  const node = (tag, className = "", text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+  const button = (label, onClick, className = "") => {
+    const el = node("button", className, label); el.type = "button"; el.addEventListener("click", () => onClick(el)); return el;
+  };
+  const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
+  const social = body => api("/api/account/profile-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  function card(post) {
+    const article = node("article", "profile-post"), header = node("header"), who = node("div");
+    const date = new Date(Number(post.created_at) * 1000);
+    const time = node("time", "", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date));
+    time.dateTime = date.toISOString();
+    who.append(node("strong", "", "@" + profile.username), time);
+    header.append(photo(profile.avatarUrl), who);
+    if (owner) header.append(button("Eliminar", el => act(el, async () => {
+      if (!confirm("¿Eliminar esta publicación?")) return;
+      await api("/api/profile?id=" + encodeURIComponent(post.id), { method: "DELETE" });
+      posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
+    }), "profile-remove"));
+    const footer = node("footer"), box = node("div", "profile-comments");
+    box.hidden = true;
+    article.append(header, node("p", "", post.body), footer, box);
+    if (canSocial) {
+      const star = button("", el => setStar("unstar", el), "profile-star");
+      const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); });
+      const paint = () => {
+        star.hidden = !post.stars; star.textContent = "★ " + post.stars;
+        star.disabled = !post.starred; star.setAttribute("aria-label", post.starred ? "Quitar tu estrella" : "Estrellas: " + post.stars);
+        open.textContent = "Comentar" + (post.comments ? " · " + post.comments : "");
+      };
+      const setStar = async (action, el) => {
+        if (!signedIn) return say("Inicia sesión para dar tu estrella.", true);
+        await act(el, async () => { Object.assign(post, await social({ post: post.id, action })); });
+        paint();
+      };
+      const comments = () => act(open, async () => {
+        const data = await api("/api/account/profile-social?post=" + encodeURIComponent(post.id));
+        post.comments = data.comments.length; paint();
+        box.replaceChildren(...data.comments.map(item => {
+          const row = node("div", "profile-comment"), text = node("div");
+          const link = Object.assign(node("a", "", "@" + item.username), { href: "/perfil/?u=" + encodeURIComponent(item.username) });
+          text.append(link, node("p", "", item.body));
+          row.append(photo(item.avatarUrl), text);
+          if (item.canDelete) row.append(button("×", el => act(el, async () => {
+            await api("/api/account/profile-social?comment=" + encodeURIComponent(item.id), { method: "DELETE" }); comments();
+          }), "profile-remove"));
+          return row;
         }));
-        header.append(remove);
-      }
-      article.append(header, text);
-      return article;
+        if (!signedIn) return box.append(node("p", "", "Inicia sesión para comentar."));
+        const form = node("form"), input = Object.assign(node("input"), { maxLength: 500, required: true, placeholder: "Escribe un comentario" });
+        input.setAttribute("aria-label", "Comentario");
+        form.append(input, node("button", "", "Enviar"));
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          act(event.submitter, async () => { await social({ post: post.id, action: "comment", text: input.value }); comments(); });
+        });
+        box.append(form);
+      });
+      const like = () => {
+        const burst = node("span", "profile-burst", "★"); article.append(burst); setTimeout(() => burst.remove(), 800);
+        if (!post.starred) setStar("star", star); else paint();
+      };
+      let last = 0;
+      article.tabIndex = 0;
+      article.addEventListener("pointerup", event => {
+        if (event.target.closest("button, a, input, form, .profile-comments")) return;
+        if (event.timeStamp - last < 330) { last = 0; signedIn ? like() : say("Inicia sesión para dar tu estrella.", true); }
+        else last = event.timeStamp;
+      });
+      article.addEventListener("keydown", event => { if (event.key === "Enter" && event.target === article && signedIn) like(); });
+      paint(); footer.append(star, open);
+    }
+    footer.append(button("Copiar link", async () => {
+      const url = `${location.origin}/perfil/?u=${encodeURIComponent(profile.username)}&post=${encodeURIComponent(post.id)}`;
+      try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); }
     }));
+    return article;
+  }
+  function renderPosts() {
+    $("list").replaceChildren(...posts.map(card));
     $("total").textContent = total || "";
     $("empty").hidden = posts.length > 0;
-    $("empty").textContent = owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
-    $("more").hidden = !cursor;
+    $("empty").textContent = only ? "Esa publicación ya no está disponible." : owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
+    $("more").hidden = !cursor && !only;
+    if (only) $("more").textContent = "Ver todas las publicaciones";
   }
   async function act(button, task) {
     button.disabled = true; say("");
@@ -68,7 +128,7 @@
       const data = await api(address());
       if (current !== run) return;
       ({ profile, posts } = data);
-      owner = data.viewerIsOwner; cursor = data.nextCursor; total = data.total || 0;
+      owner = data.viewerIsOwner; canSocial = data.social; signedIn = data.signedIn; cursor = data.nextCursor; total = data.total || 0;
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").textContent = "@" + profile.username;
@@ -80,7 +140,7 @@
         $("bio").hidden = true; $("edit-bio").hidden = true;
         return say("La descripción y las publicaciones aún no están disponibles.");
       }
-      $("posts").hidden = false; $("post-form").hidden = !owner;
+      $("posts").hidden = false; $("post-form").hidden = !owner || !!only;
       renderPosts(); count();
     } catch (error) {
       if (current !== run) return;
@@ -120,6 +180,7 @@
     });
   });
   $("more").addEventListener("click", () => act($("more"), async () => {
+    if (only) return location.assign("/perfil/?u=" + encodeURIComponent(profile.username));
     const current = run, data = await api(address(cursor));
     if (current !== run) return;
     posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));
