@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
-import { onRequestGet, onRequest } from '../functions/perfil/[usuario].js';
+import { onRequest } from '../functions/perfil/[usuario].js';
 
 globalThis.crypto ??= webcrypto;
 
@@ -29,16 +29,17 @@ class Statement {
   async run() { const r = this.db.prepare(this.sql).run(...this.params); return { meta: { changes: Number(r.changes) } }; }
 }
 const env = { PARATI_DB: { prepare: sql => new Statement(sqlite, sql) } };
+const interactive = async () => new Response('pagina-interactiva', { headers: { 'Content-Type': 'text/html' } });
 
 function ctx(ua, usuario, accept) {
   const req = new Request(`https://youpuro-universe.pages.dev/perfil/${usuario}`, {
     headers: { 'User-Agent': ua, ...(accept ? { Accept: accept } : {}) }
   });
-  return { request: req, env, params: { usuario } };
+  return { request: req, env, params: { usuario }, next: interactive };
 }
 
 test('un bot sin JavaScript recibe el perfil ya renderizado', async () => {
-  const res = await onRequestGet(ctx('GPTBot/1.0', 'YouPuro', null));
+  const res = await onRequest(ctx('GPTBot/1.0', 'YouPuro', null));
   const html = await res.text();
   assert.equal(res.status, 200);
   assert.match(html, /<title>@YouPuro \| YouPuro Universe<\/title>/);
@@ -49,7 +50,7 @@ test('un bot sin JavaScript recibe el perfil ya renderizado', async () => {
 });
 
 test('el contenido del usuario se escapa y enlaza cada publicación', async () => {
-  const res = await onRequestGet(ctx('ClaudeBot/1.0', 'prueba_01', null));
+  const res = await onRequest(ctx('ClaudeBot/1.0', 'prueba_01', null));
   const html = await res.text();
   assert.equal(res.status, 200);
   assert.match(html, /@prueba_01 \| YouPuro Universe/);
@@ -59,26 +60,22 @@ test('el contenido del usuario se escapa y enlaza cada publicación', async () =
 });
 
 test('un usuario inexistente devuelve 404 renderizado', async () => {
-  const res = await onRequestGet(ctx('GPTBot/1.0', 'nadie123', null));
+  const res = await onRequest(ctx('GPTBot/1.0', 'nadie123', null));
   assert.equal(res.status, 404);
   assert.match(await res.text(), /Perfil no encontrado/);
 });
 
 test('un navegador normal delega en la página estática interactiva', async () => {
-  let nextCalled = false;
-  const res = await onRequest({
-    ...ctx('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'YouPuro', 'text/html'),
-    next: async () => { nextCalled = true; return new Response('estatico'); }
-  });
-  assert.equal(nextCalled, true);
-  assert.equal(await res.text(), 'estatico');
+  const res = await onRequest(ctx(
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+    'YouPuro',
+    'text/html,application/xhtml+xml'
+  ));
+  assert.equal(await res.text(), 'pagina-interactiva');
 });
 
 test('onRequest sirve el SSR a bots sociales', async () => {
-  const res = await onRequest({
-    ...ctx('facebookexternalhit/1.1', 'YouPuro', null),
-    next: async () => new Response('estatico')
-  });
+  const res = await onRequest(ctx('facebookexternalhit/1.1', 'YouPuro', null));
   assert.equal(res.status, 200);
   assert.match(await res.text(), /@YouPuro \| YouPuro Universe/);
 });

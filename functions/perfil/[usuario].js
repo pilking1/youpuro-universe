@@ -95,7 +95,7 @@ async function findProfileAccount(db, username) {
   }
 }
 
-export async function onRequestGet(context) {
+async function renderProfile(context) {
   const { request, env, params } = context;
   const db = env?.PARATI_DB;
   if (!db) return htmlResponse(pageShell({
@@ -218,6 +218,8 @@ ${postsHtml}
 
 export async function onRequest(context) {
   const { request, next } = context;
-  if (request.method === 'GET' && wantsHtml(request)) return onRequestGet(context);
+  // Sin onRequestGet exportado: Pages no debe invocar el SSR directamente.
+  // Los navegadores normales delegan en next() y reciben la página interactiva.
+  if (request.method === 'GET' && wantsHtml(request)) return renderProfile(context);
   return next();
 }
