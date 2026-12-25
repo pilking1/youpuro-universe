@@ -1,4 +1,136 @@
+# YouPuro Universe — política para rastreadores y asistentes de IA.
+# Todo el contenido público es legible sin JavaScript en el HTML inicial.
+# Solo se bloquean las zonas privadas de administración y cuenta.
+
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin/personajes/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+# Buscadores
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+# Asistentes de IA que responden a personas (fetchers bajo demanda)
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+# Rastreadores de IA para entrenamiento e índices
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+# Vistas previas sociales
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: WhatsApp
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: TelegramBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Slackbot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: Discordbot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
+
+User-agent: LinkedInBot
+Allow: /
+Disallow: /admin/
+Disallow: /cuenta-suspendida.html
+Disallow: /api/
 
 Sitemap: https://youpuro-universe.pages.dev/sitemap.xml

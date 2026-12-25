@@ -54,7 +54,7 @@ test('un curl directo recibe el perfil completo en el HTML inicial', async () =>
   assert.match(html, /property="og:description"/);
   assert.match(html, /rel="canonical"/);
   assert.doesNotMatch(html, /noindex/);
-  assert.equal(res.headers.get('X-Robots-Tag'), 'index, follow');
+  assert.equal(res.headers.get('X-Robots-Tag'), 'index, follow, max-image-preview:large');
   const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(ld, 'debe incluir JSON-LD');
   assert.equal(JSON.parse(ld)['@type'], 'ProfilePage');

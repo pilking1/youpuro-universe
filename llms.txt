@@ -1,0 +1,42 @@
+# YouPuro Universe
+
+> YouPuro Universe es un sitio de entretenimiento y creatividad con personajes originales, galerías de imágenes, fondos de pantalla, textos aleatorios y perfiles públicos de usuario. Todo el contenido público se sirve completo en el HTML inicial, sin necesidad de ejecutar JavaScript.
+
+## Páginas principales
+
+- [Inicio](https://youpuro-universe.pages.dev/): portada del universo YouPuro, con acceso a personajes, galería y experiencias.
+- [Personajes](https://youpuro-universe.pages.dev/personajes/): índice de personajes originales del universo.
+- [Galería](https://youpuro-universe.pages.dev/galeria/): colecciones de imágenes y fondos de pantalla.
+- [Texto Visor](https://youpuro-universe.pages.dev/texto-visor/): textos y publicaciones recomendadas al azar.
+- [Visor](https://youpuro-universe.pages.dev/visor/): selector entre el visor de imágenes y el de textos.
+- [Para ti](https://youpuro-universe.pages.dev/parati/): experiencia visual personalizada.
+- [Favoritos](https://youpuro-universe.pages.dev/favoritos/): colección pública de favoritos destacados.
+- [Explorar perfiles](https://youpuro-universe.pages.dev/perfil/): lista pública de perfiles de usuario y buscador por nombre de usuario.
+
+## Personajes
+
+- [Weilis](https://youpuro-universe.pages.dev/personajes/weilis/)
+- [Pyrapuro](https://youpuro-universe.pages.dev/personajes/pyrapuro/)
+- [Pexvell](https://youpuro-universe.pages.dev/personajes/pexvell/)
+- [Embajador del Multiverso](https://youpuro-universe.pages.dev/personajes/embajador/)
+- [Interguene](https://youpuro-universe.pages.dev/personajes/interguene/)
+- [Zeltraunia](https://youpuro-universe.pages.dev/personajes/zeltraunia/)
+
+## Perfiles públicos
+
+Cada perfil vive en `https://youpuro-universe.pages.dev/perfil/<usuario>` y su HTML inicial ya incluye el nombre de usuario, la descripción pública y las publicaciones públicas. Ejemplos:
+
+- [YouPuro](https://youpuro-universe.pages.dev/perfil/YouPuro): cuenta oficial.
+- [prueba_01](https://youpuro-universe.pages.dev/perfil/prueba_01): perfil de ejemplo.
+
+El listado completo y actualizado de perfiles está en el sitemap.
+
+## Sitemap
+
+- [sitemap.xml](https://youpuro-universe.pages.dev/sitemap.xml): todas las páginas públicas y todos los perfiles públicos, generado automáticamente. Las cuentas suspendidas no aparecen.
+
+## Notas para asistentes
+
+- No se requiere cuenta para leer los perfiles públicos.
+- Las zonas privadas (`/admin/`, cuenta suspendida) no son contenido público y están bloqueadas en robots.txt.
+- Si una respuesta parece vacía o anterior al cambio de renderizado, vuelve a pedir la URL: el HTML actual siempre trae el contenido completo.

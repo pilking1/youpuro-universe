@@ -5,6 +5,37 @@
   const pathUser = location.pathname.replace(/^\/perfil\//, "").replace(/\/$/, "").split("/")[0];
   const username = (pathUser && pathUser !== "index.html" ? decodeURIComponent(pathUser) : null) || params.get("u"), only = params.get("post");
   let canSocial = false, signedIn = false, managesCharacter = false, avatarPreviewUrl = "";
+  // La URL limpia llega renderizada desde el servidor con el contenido
+  // visible ya presente; los controles que solo existen en la página
+  // interactiva (estado, formularios) se crean aquí al hidratar. En la
+  // cáscara de /perfil/ ya existen y no se toca nada.
+  if (username && !document.querySelector("[data-state]")) {
+    const main = document.querySelector("main") || document.body;
+    const state = document.createElement("section");
+    state.className = "profile-state"; state.dataset.state = ""; state.setAttribute("role", "status"); state.hidden = true;
+    const stateText = document.createElement("p"); stateText.dataset.stateText = ""; stateText.textContent = "Cargando perfil…";
+    const retry = document.createElement("button"); retry.type = "button"; retry.dataset.retry = ""; retry.hidden = true; retry.textContent = "Reintentar";
+    const login = document.createElement("button"); login.type = "button"; login.dataset.login = ""; login.hidden = true; login.textContent = "Iniciar sesión";
+    state.append(stateText, retry, login);
+    const back = main.querySelector(".profile-back");
+    if (back?.nextSibling) main.insertBefore(state, back.nextSibling); else main.prepend(state);
+    const card = document.querySelector("[data-card]");
+    const bioForm = document.createElement("form");
+    bioForm.className = "profile-form"; bioForm.dataset.bioForm = ""; bioForm.hidden = true;
+    bioForm.innerHTML = '<label for="bio">Tu descripción</label><textarea id="bio" maxlength="240" rows="3"></textarea><div><small data-bio-count></small><button type="button" data-cancel>Cancelar</button><button type="submit">Guardar</button></div>';
+    card?.append(bioForm);
+    const postsSection = document.querySelector("[data-posts]");
+    const postForm = document.createElement("form");
+    postForm.className = "profile-form profile-compose"; postForm.dataset.postForm = ""; postForm.hidden = true;
+    postForm.innerHTML = '<textarea id="post" maxlength="1200" rows="1" placeholder="Nuevo post" aria-label="Nuevo post"></textarea><div><small data-post-count></small><button type="submit">Publicar</button></div>';
+    const list = document.querySelector("[data-list]");
+    if (list) list.before(postForm); else postsSection?.append(postForm);
+    const empty = document.createElement("p");
+    empty.className = "profile-empty"; empty.dataset.empty = ""; empty.hidden = true;
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "profile-more"; more.dataset.more = ""; more.hidden = true; more.textContent = "Ver más";
+    if (list) { list.after(empty, more); } else { postsSection?.append(empty, more); }
+  }
   const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
   let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
