@@ -140,6 +140,8 @@
         badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
         badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
+        badge.draggable = false;
+        badge.setAttribute("aria-label", "Cuenta oficial verificada");
         $("username").append(badge);
       }
       if (profile.role === "owner") {
@@ -202,6 +204,12 @@
     posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));
     cursor = data.nextCursor; renderPosts();
   }));
+  document.addEventListener("contextmenu", event => {
+    if (event.target.closest(".yu-verified-badge")) event.preventDefault();
+  }, true);
+  document.addEventListener("dragstart", event => {
+    if (event.target.closest(".yu-verified-badge")) event.preventDefault();
+  }, true);
   window.addEventListener("yu:profile-changed", load);
   load();
 })();
