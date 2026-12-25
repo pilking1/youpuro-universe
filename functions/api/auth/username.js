@@ -1,8 +1,8 @@
 import {
   json, fail, readJson, getSessionUser, checkOrigin, validateUsername,
   usernameKeys, isReservedUsername
-} from '../../_account.js';
-import { getAccountAccess } from '../../_permissions.js';
+} from '../_account.js';
+import { getAccountAccess } from '../_permissions.js';
 
 export async function onRequestPost({ request, env }) {
   const db = env?.PARATI_DB;
