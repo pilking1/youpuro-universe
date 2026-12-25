@@ -25,6 +25,9 @@
   const count = () => {
     $("bio-count").textContent = [...bioInput.value].length + "/240";
     $("post-count").textContent = [...postInput.value].length + "/1200";
+    $("post-form").classList.toggle("has-text", !!postInput.value);
+    postInput.style.height = "";
+    if (postInput.value) postInput.style.height = postInput.scrollHeight + 2 + "px";
   };
   const showBio = () => {
     $("bio").textContent = profile.bio || (owner ? "Añade una descripción para presentarte." : "Sin descripción todavía.");
