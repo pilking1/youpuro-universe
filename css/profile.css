@@ -1,3 +1,4 @@
+.yu-public-profile-page [hidden]{display:none!important}
 .yu-public-profile-page{min-height:100vh;background:#07080b;color:#f5f1ff}
 .profile-home-link{margin-left:auto;color:#39ff88;text-decoration:none;font:800 12px "Nunito",sans-serif}
 .yu-public-profile{width:min(100% - 28px,680px);margin:26px auto 70px}
