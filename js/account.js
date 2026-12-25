@@ -186,6 +186,7 @@
       }
 
       user = { ...user, avatarUrl: saved.avatarUrl };
+      window.dispatchEvent(new Event("yu:profile-changed"));
       updateTrigger();
       render("profile");
 
@@ -222,6 +223,7 @@
       }
 
       user = { ...user, avatarUrl: null };
+      window.dispatchEvent(new Event("yu:profile-changed"));
       updateTrigger();
       render("profile");
 
@@ -280,6 +282,7 @@
       try { const remote = await api("/api/account/data"); mergeData(remote.data || {}); await syncNow(); }
       catch (error) { warning = error.message; }
       render("profile", warning);
+      window.dispatchEvent(new Event("yu:profile-changed"));
     } catch (error) { if (!redirectIfSuspended(error)) render(action, error.message); }
   }
   async function logout() {
@@ -288,6 +291,7 @@
     writeList(KEYS.saved, []); writeList(KEYS.liked, []); writeList(KEYS.history, []);
     try { localStorage.removeItem(KEYS.preferences); } catch {}
     window.dispatchEvent(new Event("yu:account-data-loaded")); closeDialog();
+    window.dispatchEvent(new Event("yu:profile-changed"));
   }
   window.addEventListener("yu:favorites-changed", scheduleSync);
   window.addEventListener("yu:stars-changed", scheduleSync);
