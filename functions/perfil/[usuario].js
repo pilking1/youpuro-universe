@@ -143,10 +143,14 @@ async function renderProfile(context) {
   const avatarSrc = avatarUrl ? new URL(avatarUrl, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const bio = String(profile?.bio || '').trim();
   const verified = account.username.toLowerCase() === 'youpuro';
-  const badges = [
-    verified ? ' Cuenta oficial verificada' : '',
-    access.role === 'owner' ? ' OWNER' : (account.is_character ? ' PERSONAJE' : '')
-  ].join('');
+  const verifiedBadge = verified
+    ? '<span class="yu-verified-badge" role="img" aria-label="Cuenta oficial verificada" title="Cuenta oficial verificada">✓</span>'
+    : '';
+  const roleBadge = access.role === 'owner'
+    ? '<span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span>'
+    : (account.is_character
+      ? '<span class="yu-character-badge" aria-label="Cuenta oficial de personaje" title="Cuenta oficial de personaje">PERSONAJE</span>'
+      : '');
   const title = `@${account.username} | YouPuro Universe`;
   const description = bio
     ? `@${account.username} en YouPuro Universe: ${bio.slice(0, 150)}`
@@ -191,7 +195,7 @@ async function renderProfile(context) {
           <button class="profile-avatar-action" data-avatar-action type="button" hidden aria-label="Abrir accesos de cuenta" aria-haspopup="menu"></button>
         </div>
         <div class="profile-avatar-menu" data-avatar-menu hidden role="menu" aria-label="Accesos administrativos"></div>
-        <h1 data-username>@${esc(account.username)}${esc(badges)}</h1>
+        <h1 data-username>@${esc(account.username)}${verifiedBadge}${roleBadge}</h1>
       </div>
       <div class="profile-avatar-manager" data-avatar-manager hidden></div>
       <div class="profile-actions">
