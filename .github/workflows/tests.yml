@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - sistema-permisos-owner
+      - beta-avatar
   pull_request:
     branches:
       - main
+      - beta-avatar
       - integracion-cuentas-preview
       - sistema-permisos-owner
 
@@ -23,5 +25,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Run account tests
         run: node --test tests/*.test.mjs

@@ -1,0 +1,356 @@
+(() => {
+  "use strict";
+  const $ = name => document.querySelector(`[data-${name}]`);
+  const params = new URLSearchParams(location.search);
+  const username = params.get("u"), only = params.get("post");
+  let canSocial = false, signedIn = false, managesCharacter = false, avatarPreviewUrl = "";
+  const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
+  let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
+
+  const say = (text, error = false) => { $("status").textContent = text; $("status").classList.toggle("error", error); };
+  async function api(url, options) {
+    const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(data.error || "No se pudo completar la operación."), { status: response.status });
+    return data;
+  }
+  const send = body => api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile?.character && owner ? { ...body, targetUsername: profile.username } : body) });
+  const address = before => {
+    const query = new URLSearchParams();
+    if (username) query.set("u", username);
+    if (only) query.set("post", only);
+    if (before) query.set("before", before);
+    return "/api/profile?" + query;
+  };
+  const count = () => {
+    $("bio-count").textContent = [...bioInput.value].length + "/240";
+    $("post-count").textContent = [...postInput.value].length + "/1200";
+    $("post-form").classList.toggle("has-text", !!postInput.value);
+    postInput.style.height = "";
+    if (postInput.value) postInput.style.height = postInput.scrollHeight + 2 + "px";
+  };
+  const showBio = () => {
+    $("bio").textContent = profile.bio || (owner ? "Añade una descripción para presentarte." : "Sin descripción todavía.");
+    $("bio").hidden = false; $("bio-form").hidden = true; $("edit-bio").hidden = !owner;
+  };
+  const node = (tag, className = "", text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+  const button = (label, onClick, className = "") => {
+    const el = node("button", className, label); el.type = "button"; el.addEventListener("click", () => onClick(el)); return el;
+  };
+  const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
+  const PROFILE_PALETTE = {
+    violet: ["#4c1d95", "#8b5cf6", "#39ff8855"],
+    green: ["#164e25", "#39ff88", "#baffcf66"],
+    cyan: ["#164e63", "#22d3ee", "#67e8f966"],
+    gold: ["#654b12", "#f5b942", "#ffe08a66"],
+    pink: ["#651b4d", "#ec4899", "#f9a8d466"]
+  };
+  const applyProfileColor = color => {
+    const values = PROFILE_PALETTE[color] || PROFILE_PALETTE.violet;
+    $("card")?.style.setProperty("--profile-dark", values[0]);
+    $("card")?.style.setProperty("--profile-accent", values[1]);
+    $("card")?.style.setProperty("--profile-glow", values[2]);
+  };
+  const avatarAction = $("avatar-action"), avatarMenu = $("avatar-menu");
+  const avatarManager = $("avatar-manager"), avatarInput = $("avatar-input");
+  const avatarSave = $("avatar-save"), avatarRemove = $("avatar-remove"), avatarStatus = $("avatar-status");
+  const clearAvatarPreview = () => { if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl); avatarPreviewUrl = ""; };
+  const setAvatarStatus = (text, error = false) => { avatarStatus.textContent = text; avatarStatus.classList.toggle("error", error); };
+  function clearAvatarManager() {
+    managesCharacter = false;
+    avatarManager.hidden = true;
+    avatarInput.value = "";
+    avatarSave.disabled = true;
+    avatarRemove.hidden = true;
+    setAvatarStatus("");
+    clearAvatarPreview();
+  }
+  function clearAvatarAccess() {
+    avatarAction.hidden = true;
+    avatarAction.setAttribute("aria-expanded", "false");
+    avatarMenu.hidden = true;
+    avatarMenu.replaceChildren();
+    clearAvatarManager();
+  }
+  function setupAvatarAccess(session) {
+    clearAvatarAccess();
+    if (!owner || !session?.user) return;
+    const viewerUsername = session.user.username.toLowerCase();
+    const isOwnProfile = viewerUsername === profile.username.toLowerCase();
+    managesCharacter = profile.character && viewerUsername === "youpuro" && session.access?.role === "owner";
+    if (managesCharacter) {
+      avatarManager.hidden = false;
+      avatarRemove.hidden = !profile.avatarUrl;
+    }
+    if (!isOwnProfile && !managesCharacter) return;
+    const role = session.access?.role;
+    if (!["owner", "admin", "moderator"].includes(role)) return;
+    const links = [];
+    if (role === "owner" && session.user.username.toLowerCase() === "youpuro") links.push(["Centro de Personajes ↗", "/personajes/"]);
+    links.push([role === "moderator" ? "Panel de moderación ↗" : "Administración ↗", "/admin/"]);
+    avatarMenu.replaceChildren(...links.map(([label, href]) => {
+      const link = document.createElement("a");
+      link.href = href; link.textContent = label; link.setAttribute("role", "menuitem");
+      return link;
+    }));
+    avatarAction.hidden = false;
+    avatarAction.setAttribute("aria-expanded", "false");
+  }
+  avatarInput.addEventListener("change", () => {
+    const file = avatarInput.files?.[0];
+    if (!file) return;
+    if (!/^(image\/jpeg|image\/png|image\/webp)$/.test(file.type) || file.size < 1 || file.size > 5 * 1024 * 1024) {
+      avatarInput.value = "";
+      avatarSave.disabled = true;
+      setAvatarStatus("Elige un JPEG, PNG o WebP de hasta 5 MB.", true);
+      return;
+    }
+    clearAvatarPreview();
+    avatarPreviewUrl = URL.createObjectURL(file);
+    $("avatar").src = avatarPreviewUrl;
+    avatarSave.disabled = false;
+    setAvatarStatus("Vista previa lista. Pulsa «Guardar fotografía».");
+  });
+  avatarSave.addEventListener("click", () => act(avatarSave, async () => {
+    const file = avatarInput.files?.[0];
+    if (!file || !managesCharacter) return;
+    const form = new FormData();
+    form.append("file", file, file.name || "avatar");
+    form.append("targetUsername", profile.username);
+    const data = await api("/api/account/avatar", { method: "POST", body: form });
+    profile.avatarUrl = data.avatarUrl;
+    clearAvatarPreview();
+    $("avatar").src = data.avatarUrl;
+    avatarInput.value = "";
+    avatarSave.disabled = true;
+    avatarRemove.hidden = false;
+    setAvatarStatus("Fotografía guardada.");
+  }));
+  avatarRemove.addEventListener("click", () => {
+    if (!managesCharacter || !confirm("¿Quitar la foto de este personaje?")) return;
+    act(avatarRemove, async () => {
+      await api("/api/account/avatar?targetUsername=" + encodeURIComponent(profile.username), { method: "DELETE" });
+      profile.avatarUrl = null;
+      $("avatar").src = "/assets/icons/avatar-default.svg";
+      avatarRemove.hidden = true;
+      setAvatarStatus("Fotografía eliminada.");
+    });
+  });
+  avatarAction.addEventListener("click", event => {
+    event.stopPropagation();
+    const open = avatarMenu.hidden;
+    avatarMenu.hidden = !open;
+    avatarAction.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".profile-avatar-action, .profile-avatar-menu")) {
+      avatarMenu.hidden = true;
+      avatarAction.setAttribute("aria-expanded", "false");
+    }
+  });
+  const social = body => api("/api/account/profile-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  function card(post) {
+    const article = node("article", "profile-post"), header = node("header"), who = node("div");
+    const date = new Date(Number(post.created_at) * 1000);
+    const time = node("time", "", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date));
+    time.dateTime = date.toISOString();
+    who.append(node("strong", "", "@" + profile.username), time);
+    header.append(photo(profile.avatarUrl), who);
+    if (owner) header.append(button("Eliminar", el => act(el, async () => {
+      if (!confirm("¿Eliminar esta publicación?")) return;
+      await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
+      posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
+    }), "profile-remove"));
+    const footer = node("footer"), box = node("div", "profile-comments");
+    box.hidden = true;
+    article.append(header, node("p", "", post.body), footer, box);
+    if (canSocial) {
+      const star = button("", () => setStar(!post.starred), "profile-star");
+      const icon = node("span", "profile-star-icon"), counter = node("span", "profile-star-count");
+      icon.setAttribute("aria-hidden", "true");
+      star.append(icon, counter);
+      const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); });
+      const paint = () => {
+        const stars = Number(post.stars) || 0, starred = !!post.starred;
+        icon.textContent = starred ? "★" : "☆";
+        counter.textContent = String(stars);
+        star.disabled = !!post.starPending;
+        star.setAttribute("aria-pressed", String(starred));
+        star.setAttribute("aria-label", (starred ? "Quitar estrella" : "Dar estrella") + " (" + stars + ")");
+        open.textContent = "Comentar" + (post.comments ? " · " + post.comments : "");
+      };
+      // El estado vive en el objeto post, así sobrevive si la lista se vuelve a pintar.
+      post.paint = paint;
+      const setStar = async active => {
+        if (!signedIn) return say("Inicia sesión para dar una estrella.", true);
+        const before = { stars: Number(post.stars) || 0, starred: !!post.starred };
+        if (post.starPending || before.starred === active) return;
+        Object.assign(post, { starPending: true, starred: active, stars: Math.max(0, before.stars + (active ? 1 : -1)) });
+        post.paint(); say("");
+        try {
+          const data = await social({ post: post.id, action: active ? "star" : "unstar" });
+          Object.assign(post, { stars: data.stars, starred: !!data.starred, comments: data.comments });
+        } catch (error) { Object.assign(post, before); say(error.message, true); }
+        finally { post.starPending = false; post.paint(); }
+      };
+      const comments = () => act(open, async () => {
+        const data = await api("/api/account/profile-social?post=" + encodeURIComponent(post.id));
+        post.comments = data.comments.length; paint();
+        box.replaceChildren(...data.comments.map(item => {
+          const row = node("div", "profile-comment"), text = node("div");
+          const link = Object.assign(node("a", "", "@" + item.username), { href: "/perfil/?u=" + encodeURIComponent(item.username) });
+          text.append(link, node("p", "", item.body));
+          row.append(photo(item.avatarUrl), text);
+          if (item.canDelete) row.append(button("×", el => act(el, async () => {
+            await api("/api/account/profile-social?comment=" + encodeURIComponent(item.id), { method: "DELETE" }); comments();
+          }), "profile-remove"));
+          return row;
+        }));
+        if (!signedIn) return box.append(node("p", "", "Inicia sesión para comentar."));
+        const form = node("form"), input = Object.assign(node("input"), { maxLength: 500, required: true, placeholder: "Escribe un comentario" });
+        input.setAttribute("aria-label", "Comentario");
+        form.append(input, node("button", "", "Enviar"));
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          act(event.submitter, async () => { await social({ post: post.id, action: "comment", text: input.value }); comments(); });
+        });
+        box.append(form);
+      });
+      const giveStar = point => {
+        if (!signedIn) return say("Inicia sesión para dar una estrella.", true);
+        window.YuStarFlight?.fly(article, icon, point);
+        setStar(true);
+      };
+      let last = 0, lastX = 0, lastY = 0;
+      article.tabIndex = 0;
+      article.addEventListener("pointerup", event => {
+        if (event.target.closest("button, a, input, form, .profile-comments") || event.isPrimary === false || event.button > 0) return;
+        const point = { x: event.clientX, y: event.clientY };
+        if (last && event.timeStamp - last < 330 && Math.hypot(point.x - lastX, point.y - lastY) < 64) { last = 0; giveStar(point); }
+        else { last = event.timeStamp; lastX = point.x; lastY = point.y; }
+      });
+      article.addEventListener("keydown", event => { if (event.key === "Enter" && !event.repeat && event.target === article) giveStar(); });
+      paint(); footer.append(star, open);
+    }
+    footer.append(button("Copiar link", async () => {
+      const url = `${location.origin}/perfil/?u=${encodeURIComponent(profile.username)}&post=${encodeURIComponent(post.id)}`;
+      try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); }
+    }));
+    return article;
+  }
+  function renderPosts() {
+    $("list").replaceChildren(...posts.map(card));
+    $("total").textContent = total || "";
+    $("empty").hidden = posts.length > 0;
+    $("empty").textContent = only ? "Esa publicación ya no está disponible." : owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
+    $("more").hidden = !cursor && !only;
+    if (only) $("more").textContent = "Ver todas las publicaciones";
+  }
+  async function act(button, task) {
+    button.disabled = true; say("");
+    try { await task(); } catch (error) { say(error.message, true); }
+    finally { button.disabled = false; }
+  }
+  async function load() {
+    const current = ++run;
+    $("card").hidden = $("posts").hidden = $("retry").hidden = $("login").hidden = true;
+    $("state").hidden = false; $("state-text").textContent = "Cargando perfil…"; say("");
+    try {
+      const data = await api(address());
+      if (current !== run) return;
+      ({ profile, posts } = data);
+      owner = data.viewerIsOwner; canSocial = data.social; signedIn = data.signedIn; cursor = data.nextCursor; total = data.total || 0;
+      $("state").hidden = true; $("card").hidden = false;
+      document.title = `@${profile.username} | YouPuro Universe`;
+      $("username").replaceChildren(document.createTextNode("@" + profile.username));
+      if (profile.verified) {
+        const badge = node("img", "yu-verified-badge");
+        badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+        badge.alt = "Cuenta oficial verificada";
+        badge.title = "Cuenta oficial verificada";
+        badge.draggable = false;
+        badge.setAttribute("aria-label", "Cuenta oficial verificada");
+        $("username").append(badge);
+      }
+      if (profile.role === "owner") {
+        const ownerBadge = node("span", "yu-owner-badge", "OWNER");
+        ownerBadge.setAttribute("aria-label", "Propietario de YouPuro Universe");
+        ownerBadge.title = "Propietario de YouPuro Universe";
+        $("username").append(ownerBadge);
+      } else if (profile.character) {
+        const characterBadge = node("span", "yu-character-badge", "PERSONAJE");
+        characterBadge.setAttribute("aria-label", "Cuenta oficial de personaje");
+        characterBadge.title = "Cuenta oficial de personaje";
+        $("username").append(characterBadge);
+      }
+      $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
+      $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
+      applyProfileColor(profile.profileColor);
+      $("avatar").alt = "Foto de perfil de @" + profile.username;
+      let session = null;
+      if (owner && signedIn) {
+        try { session = await api("/api/auth/session"); } catch {}
+      }
+      setupAvatarAccess(session);
+      showBio();
+      if (data.storageReady === false) {
+        $("bio").hidden = true; $("edit-bio").hidden = true;
+        return say("La descripción y las publicaciones aún no están disponibles.");
+      }
+      $("posts").hidden = false; $("post-form").hidden = !owner || !!only;
+      renderPosts(); count();
+    } catch (error) {
+      if (current !== run) return;
+      clearAvatarAccess();
+      $("state-text").textContent = error.message;
+      $("login").hidden = error.status !== 401;
+      $("retry").hidden = error.status === 401 || error.status === 404;
+    }
+  }
+  bioInput.addEventListener("input", count);
+  postInput.addEventListener("input", count);
+  $("retry").addEventListener("click", load);
+  $("login").addEventListener("click", () => document.querySelector(".yu-account-trigger")?.click());
+  $("share").addEventListener("click", async () => {
+    const url = location.origin + "/perfil/?u=" + encodeURIComponent(profile.username);
+    try {
+      if (navigator.share) await navigator.share({ url });
+      else { await navigator.clipboard.writeText(url); say("Enlace copiado."); }
+    } catch (error) { if (error.name !== "AbortError") say(url); }
+  });
+  $("edit-bio").addEventListener("click", () => {
+    bioInput.value = profile.bio; count();
+    $("bio-form").hidden = false; $("bio").hidden = $("edit-bio").hidden = true; bioInput.focus();
+  });
+  $("cancel").addEventListener("click", () => { showBio(); $("edit-bio").focus(); });
+  $("bio-form").addEventListener("submit", event => {
+    event.preventDefault();
+    act(event.submitter, async () => {
+      profile.bio = (await send({ action: "bio", bio: bioInput.value })).bio; showBio(); say("Descripción guardada.");
+    });
+  });
+  $("post-form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!postInput.value.trim()) return say("Escribe algo antes de publicar.", true);
+    act(event.submitter, async () => {
+      posts.unshift((await send({ action: "post", text: postInput.value })).post);
+      total++; postInput.value = ""; count(); renderPosts(); say("Publicación creada.");
+    });
+  });
+  $("more").addEventListener("click", () => act($("more"), async () => {
+    if (only) return location.assign("/perfil/?u=" + encodeURIComponent(profile.username));
+    const current = run, data = await api(address(cursor));
+    if (current !== run) return;
+    posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));
+    cursor = data.nextCursor; renderPosts();
+  }));
+  document.addEventListener("contextmenu", event => {
+    if (event.target.closest(".yu-verified-badge")) event.preventDefault();
+  }, true);
+  document.addEventListener("dragstart", event => {
+    if (event.target.closest(".yu-verified-badge")) event.preventDefault();
+  }, true);
+  window.addEventListener("yu:profile-changed", load);
+  window.addEventListener("yu:account-preferences-changed", event => applyProfileColor(event.detail?.profileColor));
+  load();
+})();

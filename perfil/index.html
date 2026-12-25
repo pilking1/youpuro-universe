@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080b">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Perfil | YouPuro Universe</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/profile.css">
+  <link rel="icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png" type="image/png">
+  <link rel="stylesheet" href="/css/logo-brand.css">
+</head>
+<body class="yu-public-profile-page">
+  <header class="topbar">
+    <a class="topbar-brand" href="/" aria-label="Volver a YouPuro Universe"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a>
+  </header>
+  <main class="yu-public-profile">
+    <a class="profile-back" href="/">← Inicio</a>
+    <section class="profile-state" data-state role="status">
+      <p data-state-text>Cargando perfil…</p>
+      <button type="button" data-retry hidden>Reintentar</button>
+      <button type="button" data-login hidden>Iniciar sesión</button>
+    </section>
+    <section class="profile-card" data-card hidden>
+      <div class="profile-banner"></div>
+      <div class="profile-identity">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" data-avatar width="104" height="104" src="/assets/icons/avatar-default.svg" alt="">
+          <button class="profile-avatar-action" data-avatar-action type="button" hidden aria-label="Abrir accesos de cuenta" aria-haspopup="menu"></button>
+        </div>
+        <div class="profile-avatar-menu" data-avatar-menu hidden role="menu" aria-label="Accesos administrativos"></div>
+        <h1 data-username></h1>
+      </div>
+      <div class="profile-avatar-manager" data-avatar-manager hidden>
+        <strong>Cambiar foto del personaje</strong>
+        <label for="avatar-file">Elegir fotografía</label>
+        <input id="avatar-file" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp">
+        <div><button type="button" data-avatar-save disabled>Guardar fotografía</button><button type="button" data-avatar-remove hidden>Quitar fotografía</button></div>
+        <p data-avatar-status role="status"></p>
+      </div>
+      <div class="profile-actions">
+        <button type="button" data-share>Compartir perfil</button>
+        <button type="button" data-edit-bio hidden>Editar descripción</button>
+      </div>
+      <p class="profile-bio" data-bio></p>
+      <form class="profile-form" data-bio-form hidden>
+        <label for="bio">Tu descripción</label>
+        <textarea id="bio" maxlength="240" rows="3"></textarea>
+        <div><small data-bio-count></small><button type="button" data-cancel>Cancelar</button><button type="submit">Guardar</button></div>
+      </form>
+    </section>
+    <section class="profile-posts" data-posts hidden>
+      <h2>Publicaciones <span data-total></span></h2>
+      <form class="profile-form profile-compose" data-post-form hidden>
+        <textarea id="post" maxlength="1200" rows="1" placeholder="Nuevo post" aria-label="Nuevo post"></textarea>
+        <div><small data-post-count></small><button type="submit">Publicar</button></div>
+      </form>
+      <div data-list></div>
+      <p class="profile-empty" data-empty hidden></p>
+      <button type="button" class="profile-more" data-more hidden>Ver más</button>
+    </section>
+    <p class="profile-status" data-status role="status"></p>
+  </main>
+  <script src="/js/account.js" defer></script>
+  <script src="/js/star-flight.js" defer></script>
+  <script src="/js/profile.js" defer></script>
+<script src="/js/logo-aura.js" defer></script>
+</body>
+</html>

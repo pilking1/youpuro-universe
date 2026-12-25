@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090812"><meta name="robots" content="noindex,nofollow">
+<title>Personajes · YouPuro Universe</title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/logo-brand.css"><link rel="stylesheet" href="/css/characters-admin.css">
+</head>
+<body>
+<header class="admin-top"><a class="topbar-brand admin-brand" href="/" aria-label="YouPuro Universe — volver al inicio"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a><a href="/admin/" class="back-link">Administración ↗</a></header>
+<main class="admin-shell">
+<section class="admin-intro"><p class="eyebrow">GESTIÓN OFICIAL</p><h1>Personajes</h1><p>Crea y administra perfiles oficiales sin contraseñas individuales.</p><div id="character-identity" class="identity">Verificando cuenta propietaria…</div></section>
+<section class="character-create">
+<h2>Crear cuenta de personaje</h2><p>Solo aparecen nombres reservados como personajes oficiales.</p>
+<form id="character-form"><label for="character-name">Personaje</label><select id="character-name" required><option value="">Cargando catálogo…</option></select><button type="submit">Crear cuenta</button></form>
+</section>
+<div id="character-message" role="status" aria-live="polite"></div>
+<section class="admin-toolbar"><div><h2>Catálogo de personajes</h2><p id="character-count">Cargando…</p></div><button id="character-refresh" type="button">Actualizar ↻</button></section>
+<section id="character-list" class="admin-users"><div class="loading">Cargando personajes…</div></section>
+</main>
+<script src="/js/logo-aura.js" defer></script><script src="/js/characters-admin.js" defer></script>
+</body></html>

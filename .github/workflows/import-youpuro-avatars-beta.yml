@@ -1,0 +1,45 @@
+name: Importar YouPuro Avatares Final
+
+on:
+  push:
+    branches:
+      - beta-avatar
+    paths:
+      - .github/workflows/import-youpuro-avatars-beta.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-youpuro-avatars-beta
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout beta-avatar
+        uses: actions/checkout@v4
+        with:
+          ref: beta-avatar
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract project archive
+        run: |
+          test -s youpuro-avatares-final.zip
+          mkdir -p /tmp/youpuro-avatar-import
+          unzip -q youpuro-avatares-final.zip -d /tmp/youpuro-avatar-import
+          test -f /tmp/youpuro-avatar-import/functions/api/account/avatar.js
+          test -f /tmp/youpuro-avatar-import/functions/api/account/_b2.js
+          cp -a /tmp/youpuro-avatar-import/. .
+          rm -f youpuro-avatares-final.zip
+      - name: Commit imported files to beta-avatar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to import."
+            exit 0
+          fi
+          git commit -m "Importar YouPuro Avatares Final en beta-avatar"
+          git push origin HEAD:beta-avatar

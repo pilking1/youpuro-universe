@@ -38,6 +38,13 @@ export async function onRequestPost({ request, env }) {
   try { ok = await verifyPassword(password, row ? row.password_hash : DUMMY_HASH); }
   catch { return fail(500, 'err_hash', 'No se pudo comprobar la contraseña.'); }
   if (!row || !ok) return fail(401, 'credenciales', MSG_BAD);
+  try {
+    const managed = await db.prepare('SELECT managed_by FROM yu_accounts WHERE id = ? LIMIT 1').bind(row.id).first();
+    if (managed?.managed_by) return fail(401, 'credenciales', MSG_BAD);
+  } catch (error) {
+    if (!/no such column: managed_by/i.test(String(error?.message || error)))
+      return fail(500, 'err_lookup', 'No se pudo verificar el tipo de cuenta.');
+  }
 
   // La suspensión se comprueba después de verificar la contraseña y antes de crear sesión.
   let access;

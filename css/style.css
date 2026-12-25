@@ -1454,3 +1454,67 @@ body > footer { flex-shrink:0; }
 .parati-entry-button{flex:0 0 auto;display:inline-flex;align-items:center;gap:13px;padding:13px 20px;border:1px solid #a76aff99;border-radius:9px;background:#28163d;color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
 .parati-entry-button:hover{background:#48236c;border-color:#d0a4ff}
 @media(max-width:600px){.parati-entry{margin:18px 14px 0;padding:18px 15px;align-items:flex-start;flex-direction:column;gap:15px}.parati-entry-button{align-self:stretch;justify-content:center}}
+
+
+/* Búsqueda combinada: fondos a la izquierda y cuentas a la derecha. */
+.search-results-columns{
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(220px,.75fr);
+  gap:18px;
+  align-items:start;
+}
+.search-results-section{min-width:0;padding:12px;border:1px solid #a34dff35;border-radius:12px;background:#090a10}
+.search-wallpapers-section{grid-column:1;grid-row:1}
+.search-accounts-section{grid-column:2;grid-row:1}
+.search-results-section .search-results-heading{margin-bottom:12px}
+.search-accounts-section .search-results-heading{color:#c99aff}
+.account-search-list{display:grid;gap:8px}
+.account-search-result{
+  display:flex;align-items:center;gap:10px;min-width:0;padding:9px;
+  border:1px solid #ffffff16;border-radius:10px;background:#11121a;
+  color:#f5f1ff;text-decoration:none;transition:border-color .18s,background .18s;
+}
+.account-search-result:hover{border-color:#a34dff99;background:#1a1424}
+.account-search-avatar{
+  flex:0 0 38px;width:38px;height:38px;overflow:hidden;display:grid;place-items:center;
+  border-radius:50%;border:1px solid #a34dff70;background:#21162e;
+}
+.account-search-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.account-search-avatar-fallback{color:#baff79;font-size:12px;font-weight:900}
+.account-search-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
+.account-search-arrow{color:#aaff69;font-size:15px}
+@media(max-width:700px){
+  .search-results-columns{grid-template-columns:minmax(0,1.45fr) minmax(112px,.8fr);gap:8px}
+  .search-wallpapers-section{grid-column:1;grid-row:1}
+  .search-accounts-section{grid-column:2;grid-row:1}
+  .search-results-section{padding:7px}
+  .search-suggestion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .account-search-list{grid-template-columns:minmax(0,1fr)}
+  .account-search-result{gap:6px;padding:6px}
+  .account-search-avatar{width:28px;height:28px;flex-basis:28px}
+  .account-search-name{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+  .account-search-arrow{display:none}
+}
+@media(max-width:380px){.account-search-list{grid-template-columns:minmax(0,1fr)}}
+
+
+.account-search-verified{
+  display:inline-block;width:16px;height:16px;margin-left:5px;object-fit:contain;
+  border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
+  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;
+  user-select:none;-webkit-user-select:none;
+}
+.account-search-owner{
+  display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
+  color:#e7bd55;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
+  text-shadow:0 0 6px #d6a83d55;vertical-align:middle;white-space:nowrap;
+}
+.account-search-character{
+  display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
+  color:#c7cbd3;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
+  text-shadow:0 0 6px #c7cbd355;vertical-align:middle;white-space:nowrap;
+}
+
+
+/* Distintivo dorado del propietario en los resultados de búsqueda. */
+

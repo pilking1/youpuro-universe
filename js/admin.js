@@ -7,9 +7,9 @@ async function api(url,options){const r=await fetch(url,{credentials:"same-origi
 function say(text,error=false){message.textContent=text;message.classList.toggle("error",error)}
 function roleName(v){return ({owner:"Owner",admin:"Administrador",moderator:"Moderador",user:"Usuario"})[v]||v}
 function actions(u){
- if(u.id===actor.id||u.role==="owner")return "";
+ if(u.id===actor.id||u.role==="owner"||u.managed&&role!=="owner")return "";
  const a=[];
- if(role==="owner"){
+ if(role==="owner"&&!u.managed){
   if(u.role==="admin")a.push('<button class="action" data-action="revoke_role" data-role="admin">Quitar admin</button>');
   else a.push('<button class="action primary" data-action="grant_role" data-role="admin">Hacer admin</button>');
   if(u.role==="moderator")a.push('<button class="action" data-action="revoke_role" data-role="moderator">Quitar moderador</button>');
@@ -25,9 +25,10 @@ function actions(u){
 function render(users){
  $("#admin-count").textContent=users.length+" cuentas mostradas (máximo 200)";
  if(!users.length){usersNode.innerHTML='<div class="empty">No hay cuentas visibles para tu rol.</div>';return}
- usersNode.innerHTML=users.map(u=>'<article class="user-card" data-user="'+esc(u.id)+'"><div class="user-head"><div><div class="username">@'+esc(u.username)+'</div><div class="user-meta">Creada: '+(u.createdAt?new Date(u.createdAt*1000).toLocaleDateString():"—")+'</div></div><span class="role '+esc(u.role)+'">'+roleName(u.role)+'</span></div>'+
+ usersNode.innerHTML=users.map(u=>'<article class="user-card" data-user="'+esc(u.id)+'"><div class="user-head"><div class="user-info">'+avatarImage(u.avatarUrl,'Foto de perfil de @'+u.username,'user-avatar')+'<div><div class="username">@'+esc(u.username)+'</div><div class="user-meta">Creada: '+(u.createdAt?new Date(u.createdAt*1000).toLocaleDateString():"—")+'</div></div></div><span class="role '+esc(u.role)+'">'+roleName(u.role)+'</span>'+(u.managed?'<span class="role character-label">PERSONAJE</span>':'')+'</div>'+
  (u.suspension?'<div class="suspension"><strong>Cuenta suspendida</strong>'+esc(u.suspension.reason)+'<br>Hasta: '+(u.suspension.expiresAt?new Date(u.suspension.expiresAt*1000).toLocaleString():"Permanente")+'</div>':'')+
  '<div class="user-actions">'+actions(u)+'</div></article>').join("");
+ bindAvatarFallbacks(usersNode);
  usersNode.querySelectorAll("button[data-action]").forEach(b=>b.addEventListener("click",()=>act(b.closest("[data-user]").dataset.user,b)));
 }
 async function load({clearMessage=true}={}){
@@ -46,8 +47,12 @@ async function act(userId,b){
 }
 async function start(){
  try{const p=await api("/api/auth/session");if(!p.user||!p.access||!["owner","admin","moderator"].includes(p.access.role)){location.replace("/");return}
- actor=p.user;role=p.access.role;$("#admin-identity").textContent="@"+actor.username+" · "+roleName(role);await load()
+ actor=p.user;role=p.access.role;$("#characters-link").hidden=!(role==="owner"&&actor.username.toLowerCase()==="youpuro");const identity=$("#admin-identity");identity.innerHTML=avatarImage(actor.avatarUrl,"","identity-avatar")+'<span>@'+esc(actor.username)+' · '+esc(roleName(role))+'</span>';bindAvatarFallbacks(identity);await load()
  }catch{location.replace("/")}
 }
 $("#admin-refresh").addEventListener("click",load);start();
+
+const DEFAULT_AVATAR="/assets/icons/avatar-default.svg";
+function avatarImage(url,alt,className){return '<img class="'+esc(className)+'" src="'+esc(url||DEFAULT_AVATAR)+'" alt="'+esc(alt||"")+'" data-avatar-image loading="lazy" decoding="async">'}
+function bindAvatarFallbacks(root){root?.querySelectorAll("[data-avatar-image]").forEach(image=>image.addEventListener("error",()=>{image.src=DEFAULT_AVATAR},{once:true}))}
 })();
