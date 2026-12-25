@@ -1,141 +1,130 @@
 (() => {
   "use strict";
-  const $ = selector => document.querySelector(selector);
-  const params = new URLSearchParams(location.search);
-  const requestedUsername = params.get("u");
-  const status = $("[data-global-status]");
-  let profile = null;
-  let posts = [];
-  let owner = false;
+  const $ = name => document.querySelector(`[data-${name}]`);
+  const username = new URLSearchParams(location.search).get("u");
+  const bioInput = document.getElementById("bio"), postInput = document.getElementById("post");
+  let profile, posts = [], owner = false, cursor = null, total = 0, run = 0;
 
-  function showStatus(message, isError = false) {
-    status.textContent = message || "";
-    status.classList.toggle("error", isError);
-  }
-  async function api(url, options = {}) {
-    const response = await fetch(url, { credentials:"same-origin", cache:"no-store", ...options });
+  const say = (text, error = false) => { $("status").textContent = text; $("status").classList.toggle("error", error); };
+  async function api(url, options) {
+    const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "No se pudo completar la operación.");
+    if (!response.ok) throw Object.assign(new Error(data.error || "No se pudo completar la operación."), { status: response.status });
     return data;
   }
-  function formatDate(seconds) {
-    const date = new Date(Number(seconds) * 1000);
-    return new Intl.DateTimeFormat("es", { dateStyle:"medium", timeStyle:"short" }).format(date);
-  }
+  const send = body => api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const address = before => {
+    const query = new URLSearchParams();
+    if (username) query.set("u", username);
+    if (before) query.set("before", before);
+    return "/api/profile?" + query;
+  };
+  const count = () => {
+    $("bio-count").textContent = [...bioInput.value].length + "/240";
+    $("post-count").textContent = [...postInput.value].length + "/1200";
+  };
+  const showBio = () => {
+    $("bio").textContent = profile.bio || (owner ? "Añade una descripción para presentarte." : "Sin descripción todavía.");
+    $("bio").hidden = false; $("bio-form").hidden = true; $("edit-bio").hidden = !owner;
+  };
   function renderPosts() {
-    const list = $("[data-post-list]");
-    list.replaceChildren();
-    posts.forEach(post => {
-      const article = document.createElement("article");
+    $("list").replaceChildren(...posts.map(post => {
+      const article = document.createElement("article"), header = document.createElement("header");
+      const time = document.createElement("time"), text = document.createElement("p");
+      const date = new Date(Number(post.created_at) * 1000);
       article.className = "profile-post";
-      const paragraph = document.createElement("p");
-      paragraph.textContent = post.body;
-      const footer = document.createElement("footer");
-      const date = document.createElement("time");
-      date.dateTime = new Date(Number(post.created_at) * 1000).toISOString();
-      date.textContent = formatDate(post.created_at);
-      footer.append(date);
+      time.dateTime = date.toISOString();
+      time.textContent = new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(date);
+      text.textContent = post.body;
+      header.append(time);
       if (owner) {
         const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "profile-post-delete";
-        remove.textContent = "Eliminar";
-        remove.addEventListener("click", () => deletePost(post.id));
-        footer.append(remove);
+        remove.type = "button"; remove.textContent = "Eliminar";
+        remove.addEventListener("click", () => act(remove, async () => {
+          if (!confirm("¿Eliminar esta publicación?")) return;
+          await api("/api/profile?id=" + encodeURIComponent(post.id), { method: "DELETE" });
+          posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
+        }));
+        header.append(remove);
       }
-      article.append(paragraph, footer);
-      list.append(article);
-    });
-    $("[data-empty]").hidden = posts.length > 0;
-    $("[data-post-count]").textContent = String(posts.length);
+      article.append(header, text);
+      return article;
+    }));
+    $("total").textContent = total || "";
+    $("empty").hidden = posts.length > 0;
+    $("empty").textContent = owner ? "Tu primera publicación aparecerá aquí." : "Aún no hay publicaciones.";
+    $("more").hidden = !cursor;
   }
-  function renderProfile(data) {
-    profile = data.profile;
-    posts = data.posts || [];
-    owner = !!data.viewerIsOwner;
-    $("[data-status]").hidden = true;
-    $("[data-identity]").hidden = false;
-    $("[data-bio-section]").hidden = false;
-    $("[data-posts-section]").hidden = false;
-    document.title = "@" + profile.username + " | YouPuro Universe";
-    $("[data-username]").textContent = "@" + profile.username;
-    const avatar = $("[data-avatar]");
-    avatar.src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
-    avatar.alt = "Foto de perfil de @" + profile.username;
-    avatar.addEventListener("error", () => { avatar.src = "/assets/icons/avatar-default.svg"; }, { once:true });
-    $("[data-bio]").textContent = profile.bio || (owner ? "Añade una descripción para presentarte." : "Este usuario aún no ha escrito una descripción.");
-    $("[data-edit-bio]").hidden = !owner;
-    $("[data-post-form]").hidden = !owner;
-    $("[data-bio-form]").hidden = true;
-    renderPosts();
-    if (data.storageReady === false) {
-      $("[data-bio-section]").hidden = true;
-      $("[data-posts-section]").hidden = true;
-      showStatus("La descripción y las publicaciones aún no están disponibles.");
-      return;
-    }
-    if (owner) {
-      $("[data-bio-form] textarea").value = profile.bio || "";
-      updateCount("[data-bio-count]", $("[data-bio-form] textarea"));
-    }
-  }
-  function updateCount(output, input) { $(output).textContent = String([...input.value].length); }
-  const bioInput = $("[data-bio-form] textarea");
-  const postInput = $("[data-post-form] textarea");
-  bioInput.addEventListener("input", () => updateCount("[data-bio-count]", bioInput));
-  postInput.addEventListener("input", () => updateCount("[data-post-count-input]", postInput));
-  $("[data-edit-bio]").addEventListener("click", () => {
-    $("[data-bio-form]").hidden = false;
-    $("[data-edit-bio]").hidden = true;
-    bioInput.focus();
-  });
-  $("[data-bio-form]").addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = event.currentTarget.querySelector("button[type=submit]");
-    button.disabled = true;
-    try {
-      const result = await api("/api/profile", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"bio", bio:bioInput.value }) });
-      profile.bio = result.bio;
-      $("[data-bio]").textContent = result.bio || "Añade una descripción para presentarte.";
-      $("[data-bio-form]").hidden = true;
-      $("[data-edit-bio]").hidden = false;
-      showStatus("Descripción guardada.");
-    } catch (error) { showStatus(error.message, true); }
+  async function act(button, task) {
+    button.disabled = true; say("");
+    try { await task(); } catch (error) { say(error.message, true); }
     finally { button.disabled = false; }
-  });
-  $("[data-post-form]").addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = event.currentTarget.querySelector("button[type=submit]");
-    if (!postInput.value.trim()) return;
-    button.disabled = true;
-    try {
-      const result = await api("/api/profile", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"post", text:postInput.value }) });
-      posts.unshift(result.post);
-      postInput.value = "";
-      updateCount("[data-post-count-input]", postInput);
-      renderPosts();
-      showStatus("Publicación creada.");
-    } catch (error) { showStatus(error.message, true); }
-    finally { button.disabled = false; }
-  });
-  async function deletePost(id) {
-    if (!confirm("¿Eliminar esta publicación?")) return;
-    try {
-      await api("/api/profile?id=" + encodeURIComponent(id), { method:"DELETE" });
-      posts = posts.filter(post => post.id !== id);
-      renderPosts();
-      showStatus("Publicación eliminada.");
-    } catch (error) { showStatus(error.message, true); }
   }
   async function load() {
+    const current = ++run;
+    $("card").hidden = $("posts").hidden = $("retry").hidden = $("login").hidden = true;
+    $("state").hidden = false; $("state-text").textContent = "Cargando perfil…"; say("");
     try {
-      const query = requestedUsername ? "?u=" + encodeURIComponent(requestedUsername) : "";
-      const data = await api("/api/profile" + query);
-      renderProfile(data);
+      const data = await api(address());
+      if (current !== run) return;
+      ({ profile, posts } = data);
+      owner = data.viewerIsOwner; cursor = data.nextCursor; total = data.total || 0;
+      $("state").hidden = true; $("card").hidden = false;
+      document.title = `@${profile.username} | YouPuro Universe`;
+      $("username").textContent = "@" + profile.username;
+      $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
+      $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
+      $("avatar").alt = "Foto de perfil de @" + profile.username;
+      showBio();
+      if (data.storageReady === false) {
+        $("bio").hidden = true; $("edit-bio").hidden = true;
+        return say("La descripción y las publicaciones aún no están disponibles.");
+      }
+      $("posts").hidden = false; $("post-form").hidden = !owner;
+      renderPosts(); count();
     } catch (error) {
-      $("[data-status]").textContent = error.message;
-      showStatus(error.message, true);
+      if (current !== run) return;
+      $("state-text").textContent = error.message;
+      $("login").hidden = error.status !== 401;
+      $("retry").hidden = error.status === 401 || error.status === 404;
     }
   }
+  bioInput.addEventListener("input", count);
+  postInput.addEventListener("input", count);
+  $("retry").addEventListener("click", load);
+  $("login").addEventListener("click", () => document.querySelector(".yu-account-trigger")?.click());
+  $("share").addEventListener("click", async () => {
+    const url = location.origin + "/perfil/?u=" + encodeURIComponent(profile.username);
+    try {
+      if (navigator.share) await navigator.share({ url });
+      else { await navigator.clipboard.writeText(url); say("Enlace copiado."); }
+    } catch (error) { if (error.name !== "AbortError") say(url); }
+  });
+  $("edit-bio").addEventListener("click", () => {
+    bioInput.value = profile.bio; count();
+    $("bio-form").hidden = false; $("bio").hidden = $("edit-bio").hidden = true; bioInput.focus();
+  });
+  $("cancel").addEventListener("click", () => { showBio(); $("edit-bio").focus(); });
+  $("bio-form").addEventListener("submit", event => {
+    event.preventDefault();
+    act(event.submitter, async () => {
+      profile.bio = (await send({ action: "bio", bio: bioInput.value })).bio; showBio(); say("Descripción guardada.");
+    });
+  });
+  $("post-form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!postInput.value.trim()) return say("Escribe algo antes de publicar.", true);
+    act(event.submitter, async () => {
+      posts.unshift((await send({ action: "post", text: postInput.value })).post);
+      total++; postInput.value = ""; count(); renderPosts(); say("Publicación creada.");
+    });
+  });
+  $("more").addEventListener("click", () => act($("more"), async () => {
+    const current = run, data = await api(address(cursor));
+    if (current !== run) return;
+    posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));
+    cursor = data.nextCursor; renderPosts();
+  }));
+  window.addEventListener("yu:profile-changed", load);
   load();
 })();
