@@ -48,7 +48,7 @@ export async function onRequestGet({ request, env }) {
       const viewer = await getSessionUser(request, db);
       if (!viewer) return fail(401, 'auth_required', 'Inicia sesión para ver tu perfil.');
       account = await db.prepare(
-        'SELECT id, username, avatar_url FROM yu_accounts WHERE id = ? LIMIT 1'
+        'SELECT id, username, avatar_url, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = 'personaje') AS is_character FROM yu_accounts WHERE id = ? LIMIT 1'
       ).bind(viewer.id).first();
     }
     if (!account) return fail(404, 'profile_not_found', 'Este perfil no existe.');
