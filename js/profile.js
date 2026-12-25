@@ -47,7 +47,11 @@
   }
   function setupAvatarAccess(session) {
     clearAvatarAccess();
-    if (!owner || !session?.user || session.user.username.toLowerCase() !== profile.username.toLowerCase()) return;
+    if (!owner || !session?.user) return;
+    const viewerUsername = session.user.username.toLowerCase();
+    const isOwnProfile = viewerUsername === profile.username.toLowerCase();
+    const managesCharacter = profile.character && viewerUsername === "youpuro" && session.access?.role === "owner";
+    if (!isOwnProfile && !managesCharacter) return;
     const role = session.access?.role;
     if (!["owner", "admin", "moderator"].includes(role)) return;
     const links = [];
