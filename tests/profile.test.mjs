@@ -1,0 +1,116 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { webcrypto } from 'node:crypto';
+import { createSession } from '../functions/api/_account.js';
+import { onRequestGet, onRequestPost, onRequestDelete } from '../functions/api/profile.js';
+
+globalThis.crypto ??= webcrypto;
+const ORIGIN = 'https://youpuro-profile-test.example';
+let sqlite, db, env, aliceToken, bobToken;
+
+class Statement {
+  constructor(database, sql) { this.database = database; this.sql = sql; this.params = []; }
+  bind(...params) { this.params = params; return this; }
+  first() { return this.database.prepare(this.sql).get(...this.params) ?? null; }
+  all() { return { results: this.database.prepare(this.sql).all(...this.params) }; }
+  run() { const r = this.database.prepare(this.sql).run(...this.params); return { meta: { changes: Number(r.changes) } }; }
+}
+class D1 {
+  constructor(database) { this.database = database; }
+  prepare(sql) { return new Statement(this.database, sql); }
+}
+function request(path, method, token, body, origin = ORIGIN) {
+  return new Request(ORIGIN + path, {
+    method,
+    headers: {
+      Origin: origin,
+      ...(token ? { Cookie: 'yu_session=' + token } : {}),
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+}
+function context(req) { return { request: req, env }; }
+
+before(async () => {
+  sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(`
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE yu_accounts (
+      id TEXT PRIMARY KEY, username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      username_normalized TEXT NOT NULL, password_hash TEXT NOT NULL,
+      recovery_hash TEXT NOT NULL, created_at INTEGER NOT NULL,
+      security_question_1 TEXT, security_answer_hash_1 TEXT,
+      security_question_2 TEXT, security_answer_hash_2 TEXT
+    );
+    CREATE TABLE yu_sessions (
+      token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES yu_accounts(id),
+      expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+    );
+    CREATE TABLE yu_account_roles (
+      user_id TEXT PRIMARY KEY, role TEXT NOT NULL, granted_by TEXT, created_at INTEGER NOT NULL
+    );
+    CREATE TABLE yu_account_bans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, actor_id TEXT,
+      reason TEXT, created_at INTEGER NOT NULL, expires_at INTEGER, revoked_at INTEGER
+    );
+    CREATE TABLE yu_auth_limits (
+      limit_key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, window_start INTEGER NOT NULL
+    );
+  `);
+  const now = Math.floor(Date.now() / 1000);
+  sqlite.prepare('INSERT INTO yu_accounts (id,username,username_normalized,password_hash,recovery_hash,created_at) VALUES (?,?,?,?,?,?)')
+    .run('alice-id','Alice','alice','hash','',now);
+  sqlite.prepare('INSERT INTO yu_accounts (id,username,username_normalized,password_hash,recovery_hash,created_at) VALUES (?,?,?,?,?,?)')
+    .run('bob-id','Bob','bob','hash','',now);
+  sqlite.exec(readFileSync(new URL('../migrations/0009_account_avatar.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0010_public_profiles.sql', import.meta.url), 'utf8'));
+  db = new D1(sqlite);
+  env = { PARATI_DB: db };
+  aliceToken = await createSession(db, 'alice-id');
+  bobToken = await createSession(db, 'bob-id');
+});
+
+after(() => sqlite?.close());
+
+test('perfil público carga sin iniciar sesión y no expone controles de edición', async () => {
+  const response = await onRequestGet(context(request('/api/profile?u=Alice', 'GET')));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.profile.username, 'Alice');
+  assert.equal(data.profile.bio, '');
+  assert.equal(data.viewerIsOwner, false);
+});
+
+test('propietario puede guardar descripción y publicar solo texto', async () => {
+  const bioResponse = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'bio', bio:'Hola, soy Alice.' })));
+  assert.equal(bioResponse.status, 200);
+  const postResponse = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'Mi primera publicación.' })));
+  assert.equal(postResponse.status, 201);
+  const post = (await postResponse.json()).post;
+  assert.equal(post.body, 'Mi primera publicación.');
+  assert.ok(post.id);
+});
+
+test('el contenido se entrega como texto y solo el propietario puede borrar publicaciones', async () => {
+  const postResponse = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'<img src=x onerror=alert(1)>' })));
+  const post = (await postResponse.json()).post;
+  const publicResponse = await onRequestGet(context(request('/api/profile?u=Alice', 'GET', bobToken)));
+  const data = await publicResponse.json();
+  assert.equal(data.profile.bio, 'Hola, soy Alice.');
+  assert.equal(data.posts[0].body, '<img src=x onerror=alert(1)>');
+  assert.equal(data.viewerIsOwner, false);
+  const denied = await onRequestDelete(context(request('/api/profile?id=' + post.id, 'DELETE', bobToken)));
+  assert.equal(denied.status, 404);
+  const removed = await onRequestDelete(context(request('/api/profile?id=' + post.id, 'DELETE', aliceToken)));
+  assert.equal(removed.status, 200);
+});
+
+test('mutaciones rechazan origen externo y publicaciones vacías', async () => {
+  const badOrigin = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'hola' }, 'https://evil.example')));
+  assert.equal(badOrigin.status, 403);
+  const empty = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'   ' })));
+  assert.equal(empty.status, 400);
+});
