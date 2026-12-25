@@ -73,6 +73,11 @@
   color:#e7bd55;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
   text-shadow:0 0 7px #d6a83d55;vertical-align:middle;
 }
+.yu-character-badge{
+  display:inline-block;margin-left:8px;padding:0;border:0;border-radius:0;background:none;
+  color:#c7cbd3;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
+  text-shadow:0 0 7px #c7cbd355;vertical-align:middle;
+}
 .yu-verified-badge{
   display:inline-block;width:24px;height:24px;margin-left:8px;object-fit:contain;
   border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
