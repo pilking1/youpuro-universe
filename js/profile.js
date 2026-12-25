@@ -354,8 +354,14 @@
   }
   async function load() {
     const current = ++run;
-    $("card").hidden = $("posts").hidden = $("retry").hidden = $("login").hidden = true;
-    $("state").hidden = false; $("state-text").textContent = "Cargando perfil…"; say("");
+    // La URL limpia llega ya renderizada desde el servidor: se hidrata sin
+    // parpadeo. La cáscara de /perfil/ sigue mostrando «Cargando perfil…».
+    const serverRendered = !!$("card") && !$("card").hidden && !!$("username")?.textContent.trim();
+    if (!serverRendered) {
+      $("card").hidden = $("posts").hidden = $("retry").hidden = $("login").hidden = true;
+      $("state").hidden = false; $("state-text").textContent = "Cargando perfil…";
+    }
+    say("");
     try {
       const data = await api(address());
       if (current !== run) return;

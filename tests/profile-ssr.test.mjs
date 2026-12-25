@@ -19,7 +19,9 @@ sqlite.exec(`
   INSERT INTO yu_accounts VALUES ('u2','prueba_01','prueba01',NULL,NULL);
   INSERT INTO yu_account_roles VALUES ('u1','owner');
   INSERT INTO yu_account_profiles VALUES ('u1','Cuenta oficial de YouPuro Universe.', 1700000000);
+  INSERT INTO yu_account_profiles VALUES ('u2','Perfil de prueba para verificar el renderizado.', 1700000000);
   INSERT INTO yu_profile_posts VALUES ('p1','u2','Hola <script>alert(1)</script> mundo', 1700000100);
+  INSERT INTO yu_profile_posts VALUES ('p2','u2','Segunda publicación pública', 1700000200);
 `);
 class Statement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.params = []; }
@@ -38,25 +40,55 @@ function ctx(ua, usuario, accept) {
   return { request: req, env, params: { usuario }, next: interactive };
 }
 
-test('un bot sin JavaScript recibe el perfil ya renderizado', async () => {
-  const res = await onRequest(ctx('GPTBot/1.0', 'YouPuro', null));
+const BROWSER_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
+const CHATGPT_UA = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)';
+
+test('un curl directo recibe el perfil completo en el HTML inicial', async () => {
+  const res = await onRequest(ctx('curl/8.0', 'prueba_01', null));
   const html = await res.text();
   assert.equal(res.status, 200);
-  assert.match(html, /<title>@YouPuro \| YouPuro Universe<\/title>/);
-  assert.match(html, /Cuenta oficial de YouPuro Universe/);
+  assert.match(html, /<title>@prueba_01 \| YouPuro Universe<\/title>/);
+  assert.match(html, /Perfil de prueba para verificar el renderizado/);
+  assert.match(html, /Segunda publicación pública/);
   assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /rel="canonical"/);
   assert.doesNotMatch(html, /noindex/);
   assert.equal(res.headers.get('X-Robots-Tag'), 'index, follow');
 });
 
-test('el contenido del usuario se escapa y enlaza cada publicación', async () => {
-  const res = await onRequest(ctx('ClaudeBot/1.0', 'prueba_01', null));
+test('ChatGPT-User recibe el SSR aunque se presente como navegador', async () => {
+  const res = await onRequest(ctx(CHATGPT_UA, 'prueba_01', 'text/html'));
   const html = await res.text();
   assert.equal(res.status, 200);
   assert.match(html, /@prueba_01 \| YouPuro Universe/);
   assert.match(html, /Hola &lt;script&gt;alert\(1\)&lt;\/script&gt; mundo/);
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
-  assert.match(html, /Ver publicación/);
+});
+
+test('un navegador normal recibe el HTML renderizado e hidratable', async () => {
+  const res = await onRequest(ctx(BROWSER_UA, 'YouPuro', 'text/html'));
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<title>@YouPuro \| YouPuro Universe<\/title>/);
+  assert.match(html, /Cuenta oficial de YouPuro Universe/);
+  // Estructura data-* que profile.js necesita para hidratar.
+  assert.match(html, /data-card/);
+  assert.match(html, /data-username/);
+  assert.match(html, /data-list/);
+  assert.match(html, /data-share/);
+  assert.match(html, /\/js\/profile\.js/);
+});
+
+test('bots sociales reciben título, descripción y publicaciones', async () => {
+  for (const ua of ['GPTBot/1.0', 'ClaudeBot/1.0', 'facebookexternalhit/1.1', 'WhatsApp/2.26', 'Twitterbot/1.0', 'TelegramBot (like TwitterBot)', 'Mozilla/5.0 (compatible; Googlebot/2.1)']) {
+    const res = await onRequest(ctx(ua, 'prueba_01', null));
+    const html = await res.text();
+    assert.equal(res.status, 200, ua);
+    assert.match(html, /@prueba_01 \| YouPuro Universe/, ua);
+    assert.match(html, /property="og:title"/, ua);
+    assert.match(html, /Segunda publicación pública/, ua);
+  }
 });
 
 test('un usuario inexistente devuelve 404 renderizado', async () => {
@@ -65,17 +97,14 @@ test('un usuario inexistente devuelve 404 renderizado', async () => {
   assert.match(await res.text(), /Perfil no encontrado/);
 });
 
-test('un navegador normal delega en la página estática interactiva', async () => {
-  const res = await onRequest(ctx(
-    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
-    'YouPuro',
-    'text/html,application/xhtml+xml'
-  ));
-  assert.equal(await res.text(), 'pagina-interactiva');
-});
-
-test('onRequest sirve el SSR a bots sociales', async () => {
-  const res = await onRequest(ctx('facebookexternalhit/1.1', 'YouPuro', null));
-  assert.equal(res.status, 200);
-  assert.match(await res.text(), /@YouPuro \| YouPuro Universe/);
+test('una cuenta suspendida no expone su contenido', async () => {
+  sqlite.exec(`INSERT INTO yu_accounts VALUES ('u3','suspendido','suspendido',NULL,NULL);
+    INSERT INTO yu_account_bans (user_id, reason, created_at, expires_at, revoked_at) VALUES ('u3','Spam',1700000000,NULL,NULL);
+    INSERT INTO yu_account_profiles VALUES ('u3','Bio secreta que no debe verse',1700000000);
+    INSERT INTO yu_profile_posts VALUES ('p9','u3','Post que no debe verse',1700000300);`);
+  const res = await onRequest(ctx('GPTBot/1.0', 'suspendido', null));
+  const html = await res.text();
+  assert.equal(res.status, 404);
+  assert.doesNotMatch(html, /Bio secreta/);
+  assert.doesNotMatch(html, /Post que no debe verse/);
 });
