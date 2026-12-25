@@ -14,7 +14,7 @@
     if (!response.ok) throw Object.assign(new Error(data.error || "No se pudo completar la operación."), { status: response.status });
     return data;
   }
-  const send = body => api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const send = body => api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile?.character && owner ? { ...body, targetUsername: profile.username } : body) });
   const address = before => {
     const query = new URLSearchParams();
     if (username) query.set("u", username);
@@ -48,7 +48,7 @@
     header.append(photo(profile.avatarUrl), who);
     if (owner) header.append(button("Eliminar", el => act(el, async () => {
       if (!confirm("¿Eliminar esta publicación?")) return;
-      await api("/api/profile?id=" + encodeURIComponent(post.id), { method: "DELETE" });
+      await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
       posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
     }), "profile-remove"));
     const footer = node("footer"), box = node("div", "profile-comments");
