@@ -1,4 +1,4 @@
-import { json, fail, getSessionUser, checkOrigin, hashPassword, usernameKeys, avatarImageUrl } from "../_account.js";
+import { json, fail, getSessionUser, checkOrigin, hashPassword, avatarImageUrl } from "../_account.js";
 import { getAccountAccess } from "../_permissions.js";
 
 async function owner(context) {
@@ -47,10 +47,9 @@ export async function onRequestPost(context) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   if (!name || name.length > 80) return fail(400, "invalid_character", "Selecciona un personaje válido.");
   try {
-    const key = usernameKeys(name).canonical;
     const reserved = await auth.db.prepare(
-      "SELECT name, normalized FROM reserved_names WHERE normalized = ? AND kind = 'personaje' LIMIT 1"
-    ).bind(key).first();
+      "SELECT name, normalized FROM reserved_names WHERE name = ? COLLATE NOCASE AND kind = 'personaje' LIMIT 1"
+    ).bind(name).first();
     if (!reserved) return fail(400, "not_reserved_character", "Ese nombre no está registrado como personaje oficial.");
     const existing = await auth.db.prepare("SELECT id, username FROM yu_accounts WHERE username_normalized = ? LIMIT 1")
       .bind(reserved.normalized).first();
