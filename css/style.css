@@ -1495,3 +1495,10 @@ body > footer { flex-shrink:0; }
   .account-search-name{font-size:11px}
 }
 @media(max-width:380px){.account-search-list{grid-template-columns:minmax(0,1fr)}}
+
+
+.account-search-verified{
+  display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;
+  border-radius:50%;background:#e83d9b;color:#fff;font-size:10px;font-weight:900;
+  vertical-align:middle;
+}
