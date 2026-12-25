@@ -142,6 +142,12 @@
         badge.title = "Cuenta oficial verificada";
         $("username").append(badge);
       }
+      if (profile.role === "owner") {
+        const ownerBadge = node("span", "yu-owner-badge", "OWNER");
+        ownerBadge.setAttribute("aria-label", "Propietario de YouPuro Universe");
+        ownerBadge.title = "Propietario de YouPuro Universe";
+        $("username").append(ownerBadge);
+      }
       $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
       $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
       $("avatar").alt = "Foto de perfil de @" + profile.username;
