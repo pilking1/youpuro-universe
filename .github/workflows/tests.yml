@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - sistema-permisos-owner
+      - beta-avatar
   pull_request:
     branches:
       - main
