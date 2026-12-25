@@ -8,6 +8,12 @@ const MAX_BIO = 240;
 const MAX_POST = 1200;
 const MAX_POSTS = 30;
 
+// El código puede publicarse antes que la migración 0010 (esta función nunca la aplica).
+const isMissingProfileTable = error =>
+  /no such table: (main\.)?yu_(account_profiles|profile_posts)\b/i.test(String(error?.message || error));
+const pendingStorage = () =>
+  fail(503, 'profile_storage_pending', 'La descripción y las publicaciones aún no están disponibles.');
+
 async function activeSession(request, db) {
   const user = await getSessionUser(request, db);
   if (!user) return { response: fail(401, 'auth_required', 'Inicia sesión para continuar.') };
@@ -45,16 +51,22 @@ export async function onRequestGet({ request, env }) {
       ).bind(viewer.id).first();
     }
     if (!account) return fail(404, 'profile_not_found', 'Este perfil no existe.');
+    let storageReady = true;
     const [profile, posts] = await Promise.all([
       db.prepare('SELECT bio, updated_at FROM yu_account_profiles WHERE user_id = ? LIMIT 1')
         .bind(account.id).first(),
       db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?')
         .bind(account.id, MAX_POSTS + 1).all()
-    ]);
+    ]).catch(error => {
+      if (!isMissingProfileTable(error)) throw error;
+      storageReady = false;
+      return [null, { results: [] }];
+    });
     const rows = posts.results || [];
     const viewer = await getSessionUser(request, db);
     return json({
       ok: true,
+      storageReady,
       profile: {
         username: account.username,
         avatarUrl: avatarImageUrl(account.id, account.avatar_url),
@@ -96,7 +108,7 @@ export async function onRequestPost({ request, env }) {
         'INSERT INTO yu_account_profiles (user_id, bio, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET bio = excluded.bio, updated_at = excluded.updated_at'
       ).bind(session.user.id, bio, now).run();
       return json({ ok: true, bio });
-    } catch { return fail(500, 'bio_save_failed', 'No se pudo guardar la descripción.'); }
+    } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'bio_save_failed', 'No se pudo guardar la descripción.'); }
   }
 
   if (action === 'post') {
@@ -112,7 +124,7 @@ export async function onRequestPost({ request, env }) {
       await db.prepare('INSERT INTO yu_profile_posts (id, user_id, body, created_at) VALUES (?, ?, ?, ?)')
         .bind(id, session.user.id, text, now).run();
       return json({ ok: true, post: { id, body: text, created_at: now } }, 201);
-    } catch { return fail(500, 'post_save_failed', 'No se pudo publicar el mensaje.'); }
+    } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_save_failed', 'No se pudo publicar el mensaje.'); }
   }
 
   return fail(400, 'invalid_action', 'Acción no válida.');
@@ -133,5 +145,5 @@ export async function onRequestDelete({ request, env }) {
       .bind(id, session.user.id).run();
     if (!result.meta?.changes) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
     return json({ ok: true });
-  } catch { return fail(500, 'post_delete_failed', 'No se pudo eliminar la publicación.'); }
+  } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_delete_failed', 'No se pudo eliminar la publicación.'); }
 }
