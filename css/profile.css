@@ -1,38 +1,34 @@
 .yu-public-profile-page [hidden]{display:none!important}
-.yu-public-profile-page{min-height:100vh;background:#07080b;color:#f5f1ff}
-.profile-home-link{margin-left:auto;color:#39ff88;text-decoration:none;font:800 12px "Nunito",sans-serif}
-.yu-public-profile{width:min(100% - 28px,680px);margin:26px auto 70px}
-.profile-back{display:inline-block;margin:0 0 18px;color:#b9a4f5;text-decoration:none;font:700 12px "Nunito",sans-serif}
-.profile-card,.profile-posts-section{padding:20px;border:1px solid #8b5cf64d;border-radius:18px;background:linear-gradient(145deg,#120e1b,#0b0b10);box-shadow:0 12px 40px #0005}
-.profile-loading{color:#b8aecb;font:700 13px "Nunito",sans-serif}
-.profile-identity{display:flex;align-items:center;gap:16px}
-.profile-avatar{width:88px;height:88px;flex:0 0 88px;aspect-ratio:1/1;object-fit:cover;border:2px solid #8b5cf6;border-radius:12px;background:#241436}
-.profile-identity-copy{min-width:0}
-.profile-kicker{margin:0 0 7px;color:#39ff88;font:900 9px "Nunito",sans-serif;letter-spacing:2px}
-.profile-identity h1{margin:0 0 7px;overflow-wrap:anywhere;font:800 clamp(18px,5vw,25px) "Unbounded",sans-serif}
-.profile-identity-copy span{color:#a69bb9;font:600 11px "Nunito",sans-serif}
-.profile-bio-section{margin-top:22px;padding-top:18px;border-top:1px solid #ffffff17}
-.profile-bio-section h2,.profile-section-heading h2{margin:0;color:#fff;font:700 16px "Unbounded",sans-serif}
-.profile-bio{margin:10px 0 0;color:#d2cadd;font:500 14px/1.65 "Nunito",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-bio:empty{display:none}
-.profile-edit-bio{margin-top:12px;padding:7px 11px;border:1px solid #8b5cf677;border-radius:8px;background:#8b5cf615;color:#d9caff;font:800 11px "Nunito",sans-serif}
-.profile-posts-section{margin-top:16px}
-.profile-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.profile-section-heading>span{color:#a99dbb;font:700 11px "Nunito",sans-serif}
-.profile-compose,.profile-bio-section form{display:grid;gap:9px;margin:0 0 18px}
-.profile-compose label,.profile-bio-section form label{color:#e9e2f5;font:800 12px "Nunito",sans-serif}
-.profile-compose textarea,.profile-bio-section textarea{width:100%;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid #ffffff25;border-radius:11px;outline:none;background:#ffffff0a;color:#fff;font:500 14px/1.55 "Nunito",sans-serif}
-.profile-compose textarea:focus,.profile-bio-section textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
-.profile-form-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profile-form-footer small{color:#9388a6;font:700 10px "Nunito",sans-serif}
-.profile-form-footer button{padding:10px 16px;border:0;border-radius:9px;background:#8b5cf6;color:white;font:900 11px "Nunito",sans-serif}
-.profile-form-footer button:disabled{opacity:.5}
-.profile-post-list{display:grid;gap:10px}
-.profile-post{padding:14px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff06}
-.profile-post p{margin:0;color:#e8e1f1;font:500 14px/1.65 "Nunito",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-post footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#948aa4;font:600 10px "Nunito",sans-serif}
-.profile-post-delete{border:0;background:none;color:#ff9b9b;font:800 10px "Nunito",sans-serif}
-.profile-empty{margin:22px 0 4px;text-align:center;color:#9d93ac;font:600 12px "Nunito",sans-serif}
-.profile-global-status{min-height:20px;margin:12px 4px;color:#b9a4f5;font:700 11px/1.5 "Nunito",sans-serif}
-.profile-global-status.error{color:#ff9b9b}
-@media(max-width:420px){.profile-card,.profile-posts-section{padding:16px}.profile-avatar{width:72px;height:72px;flex-basis:72px}.yu-public-profile{width:min(100% - 20px,680px)}}
+.yu-public-profile-page{min-height:100vh;background:#07080b;color:#f5f1ff;font-family:"DM Sans",sans-serif}
+.yu-public-profile{width:min(100% - 24px,640px);margin:12px auto 60px}
+.profile-back{display:inline-flex;align-items:center;min-height:44px;color:#b9a4f5;text-decoration:none}
+.profile-card,.profile-state,.profile-post,.profile-posts .profile-form{border:1px solid #8b5cf64d;border-radius:16px;background:#100d18}
+.profile-card{overflow:hidden;padding-bottom:18px}
+.profile-banner{height:96px;background:radial-gradient(circle at 85% 20%,#39ff8855,transparent 45%),linear-gradient(115deg,#4c1d95,#8b5cf6 55%,#130d20)}
+.profile-identity{display:flex;align-items:flex-end;gap:14px;margin-top:-44px;padding:0 18px}
+.profile-avatar{width:104px;height:104px;flex:none;aspect-ratio:1/1;object-fit:cover;border:3px solid #39ff88;border-radius:14px;background:#241436}
+.profile-identity h1{min-width:0;margin:0;overflow-wrap:anywhere;font:800 clamp(28px,8vw,40px)/1 "Barlow Condensed",sans-serif}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
+.yu-public-profile button{min-height:44px;padding:0 16px;border:1px solid #8b5cf688;border-radius:10px;background:#8b5cf61f;color:#eee7ff;font:600 14px "DM Sans",sans-serif;cursor:pointer}
+.yu-public-profile button:disabled{opacity:.5}
+.yu-public-profile :focus-visible{outline:2px solid #39ff88;outline-offset:2px}
+.profile-bio,.profile-post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.profile-bio{margin:14px 18px 0;color:#d2cadd}
+.profile-state{padding:28px 18px;text-align:center}
+.profile-posts{margin-top:18px}
+.profile-posts h2{font:800 24px "Barlow Condensed",sans-serif}
+.profile-posts h2 span{color:#39ff88}
+.profile-form{display:grid;gap:8px;margin:14px 18px 0}
+.profile-posts .profile-form{margin:0 0 14px;padding:14px}
+.profile-form textarea{box-sizing:border-box;width:100%;resize:vertical;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0a;color:#fff;font:16px/1.5 "DM Sans",sans-serif}
+.profile-form div{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.profile-form small{margin-right:auto;color:#a99dbb}
+.profile-form button:last-child{background:#8b5cf6}
+.profile-post{margin-bottom:10px;padding:14px 16px;border-left:3px solid #8b5cf6}
+.profile-post header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a99dbb;font-size:13px}
+.profile-post p{margin:8px 0 0}
+.yu-public-profile .profile-post header button{border:0;background:none;color:#ff9b9b}
+.profile-empty{text-align:center;color:#a99dbb;padding:24px}
+.profile-more{display:block;margin:14px auto}
+.profile-status{color:#b9a4f5;text-align:center}
+.profile-status.error{color:#ff9b9b}
