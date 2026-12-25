@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080b">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Perfil | YouPuro Universe</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/profile.css">
+  <link rel="icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png" type="image/png">
+</head>
+<body class="yu-public-profile-page">
+  <header class="topbar">
+    <a class="topbar-brand" href="/" aria-label="Volver a YouPuro Universe"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a>
+    <a class="profile-home-link" href="/">Inicio ↗</a>
+  </header>
+  <main class="yu-public-profile">
+    <a class="profile-back" href="/">← Volver a YouPuro Universe</a>
+    <section class="profile-card" aria-live="polite">
+      <div class="profile-loading" data-status>Cargando perfil…</div>
+      <div class="profile-identity" data-identity hidden>
+        <img class="profile-avatar" data-avatar src="/assets/icons/avatar-default.svg" alt="">
+        <div class="profile-identity-copy">
+          <p class="profile-kicker">YOUPURO UNIVERSE</p>
+          <h1 data-username></h1>
+          <span>Perfil público</span>
+        </div>
+      </div>
+      <section class="profile-bio-section" data-bio-section hidden>
+        <h2>Sobre mí</h2>
+        <p class="profile-bio" data-bio></p>
+        <form data-bio-form hidden>
+          <label for="profile-bio-input">Tu descripción</label>
+          <textarea id="profile-bio-input" name="bio" maxlength="240" rows="3" placeholder="Cuéntale a los demás un poco sobre ti…"></textarea>
+          <div class="profile-form-footer"><small><span data-bio-count>0</span>/240</small><button type="submit">Guardar descripción</button></div>
+        </form>
+        <button class="profile-edit-bio" type="button" data-edit-bio hidden>Editar descripción</button>
+      </section>
+    </section>
+
+    <section class="profile-posts-section" data-posts-section hidden>
+      <div class="profile-section-heading"><div><p class="profile-kicker">EXPRESIÓN PERSONAL</p><h2>Publicaciones</h2></div><span data-post-count>0</span></div>
+      <form class="profile-compose" data-post-form hidden>
+        <label for="profile-post-input">Escribe una publicación</label>
+        <textarea id="profile-post-input" name="text" maxlength="1200" rows="4" placeholder="¿Qué quieres compartir? Solo texto, sin fotos ni archivos."></textarea>
+        <div class="profile-form-footer"><small><span data-post-count-input>0</span>/1200</small><button type="submit">Publicar</button></div>
+      </form>
+      <div class="profile-post-list" data-post-list></div>
+      <p class="profile-empty" data-empty hidden>Aún no hay publicaciones.</p>
+    </section>
+    <p class="profile-global-status" data-global-status role="status" aria-live="polite"></p>
+  </main>
+  <script src="/js/profile.js" defer></script>
+</body>
+</html>
