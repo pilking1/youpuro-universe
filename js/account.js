@@ -25,7 +25,20 @@
     trigger = document.createElement("button");
     trigger.type = "button"; trigger.className = "yu-account-trigger";
     trigger.textContent = "♙"; trigger.setAttribute("aria-label", "Abrir cuenta");
-    header.appendChild(trigger); trigger.addEventListener("click", openAccount);
+    header.appendChild(trigger); trigger.addEventListener("click", event => {
+      if (event.target.closest(".yu-account-trigger-avatar")) {
+        event.preventDefault();
+        event.stopPropagation();
+        const label = trigger.querySelector(".yu-account-name-popover");
+        if (label) {
+          const shown = label.hidden;
+          label.hidden = !shown;
+          trigger.setAttribute("aria-expanded", String(shown));
+        }
+        return;
+      }
+      openAccount();
+    });
   }
   async function api(path, body) {
     const response = await fetch(path, {
@@ -43,7 +56,7 @@
   function updateTrigger() {
     if (!trigger) return;
     trigger.innerHTML = user
-      ? avatarImage(user.avatarUrl, "yu-account-trigger-avatar", "Foto de perfil de @" + user.username) + '<span>@' + esc(user.username.slice(0, 10)) + '</span>'
+      ? avatarImage(user.avatarUrl, "yu-account-trigger-avatar", "Foto de perfil de @" + user.username) + '<span class="yu-account-name-popover" hidden>@' + esc(user.username) + '</span>'
       : '<span class="yu-account-trigger-guest" aria-hidden="true">♙</span>';
     trigger.title = user ? "Cuenta: " + user.username : "Iniciar sesión";
     trigger.setAttribute("aria-label", trigger.title);
@@ -123,11 +136,14 @@
   async function prepareAvatar(file) {
     const bitmap = await createImageBitmap(file, { imageOrientation:"from-image" });
     try {
-      const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+      const side = Math.min(bitmap.width, bitmap.height);
+      const sx = Math.round((bitmap.width - side) / 2);
+      const sy = Math.round((bitmap.height - side) / 2);
+      const scale = Math.min(1, 512 / side);
       const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      canvas.width = Math.max(1, Math.round(side * scale));
+      canvas.height = canvas.width;
+      canvas.getContext("2d").drawImage(bitmap, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, file.type, 0.9));
       if (!blob || !AVATAR_MIME_TYPES.has(blob.type) || blob.size > MAX_AVATAR_BYTES) throw new Error("encode");
       return blob;
