@@ -25,7 +25,7 @@ async function activeSession(request, db) {
 
 async function findProfileAccount(db, sql, username) {
   const withoutCharacterLookup = sql.replace(
-    /EXISTS \(SELECT 1 FROM reserved_names rn WHERE rn\.normalized = yu_accounts\.username_normalized AND rn\.kind = \\'personaje\\'\) AS is_character/,
+    /EXISTS \(SELECT 1 FROM reserved_names rn WHERE rn\.normalized = yu_accounts\.username_normalized AND rn\.kind = 'personaje'\) AS is_character/,
     "0 AS is_character"
   );
   const candidates = [
@@ -39,7 +39,7 @@ async function findProfileAccount(db, sql, username) {
     try { return await db.prepare(query).bind(username).first(); }
     catch (error) {
       lastError = error;
-      if (!/no such column: managed_by|no such table: (main\\.)?reserved_names/i.test(String(error?.message || error))) throw error;
+      if (!/no such column: managed_by|no such table: (main\.)?reserved_names/i.test(String(error?.message || error))) throw error;
     }
   }
   throw lastError;
