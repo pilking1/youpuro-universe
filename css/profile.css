@@ -86,28 +86,97 @@
 .yu-public-profile .profile-compose button{min-height:38px;border-radius:19px}
 
 
-/* Insignia de verificación de la cuenta oficial YouPuro. */
+/* Perfil público: jerarquía visual y distintivos vectoriales sin dependencias externas. */
+.yu-public-profile-page{
+  background:radial-gradient(ellipse at 50% -18%,#28134b 0%,#100d19 34%,#07080b 72%)!important;
+}
+.yu-public-profile{width:min(100% - 28px,760px);margin:18px auto 72px}
+.yu-public-profile .profile-back{margin:0 0 12px;padding:0 4px;color:#c4a8ff;font-weight:700}
+.yu-public-profile .profile-card{
+  position:relative;overflow:hidden;padding:0 0 24px;border:1px solid #9b6bff55;
+  border-radius:24px;background:linear-gradient(155deg,#171020 0%,#100d18 62%,#0b1010 100%);
+  box-shadow:0 22px 70px #0008,0 0 34px #713bd51c;
+}
+.yu-public-profile .profile-banner{
+  height:154px;background:
+    radial-gradient(ellipse at 78% 12%,#39ff8860,transparent 36%),
+    radial-gradient(ellipse at 18% 0%,#a855f766,transparent 48%),
+    linear-gradient(115deg,#160d27 0%,#48218a 52%,#101c20 100%);
+}
+.yu-public-profile .profile-identity{
+  align-items:flex-end;gap:18px;margin-top:-66px;padding:0 26px;min-width:0;
+}
+.yu-public-profile .profile-avatar-wrap{width:128px;height:128px}
+.yu-public-profile .profile-avatar{
+  width:128px;height:128px;border:4px solid #101018;border-radius:24px;
+  outline:2px solid #39ff88;box-shadow:0 10px 30px #0009;background:#171020;
+}
+.yu-public-profile .profile-avatar-action{width:128px;height:128px;border-radius:24px}
+.yu-public-profile .profile-identity h1{
+  display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:flex-start;align-content:flex-end;
+  gap:7px 0;height:auto;min-height:78px;margin:0 0 8px;text-align:left;
+  font:800 clamp(30px,7vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.01em;
+}
 .yu-verified-badge{
-  display:inline-grid;place-items:center;width:23px;height:23px;margin-left:9px;
-  border-radius:50%;background:#dc263d;color:#fff;font:900 15px/1 "DM Sans",sans-serif;
-  box-shadow:0 0 12px #dc263d88;text-shadow:none;vertical-align:middle;
+  display:inline-block!important;flex:none;width:30px;height:30px;margin:0 0 0 9px;
+  object-fit:contain;border:0;background:none;box-shadow:none;
+  vertical-align:middle;pointer-events:none;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 0 6px #f2251b55);
 }
-
-
-/* Distintivo dorado para la cuenta propietaria. */
-.yu-owner-badge{
-  display:inline-block;margin-left:8px;padding:0;border:0;border-radius:0;background:none;
-  color:#e7bd55;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
-  text-shadow:0 0 7px #d6a83d55;vertical-align:middle;
+.yu-owner-badge,.yu-character-badge{
+  display:inline-flex;align-items:center;min-height:22px;margin:0 0 2px 9px;padding:3px 9px;
+  border:1px solid currentColor;border-radius:7px;background:#ffffff08;
+  font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.15em;vertical-align:middle;
 }
-.yu-character-badge{
-  display:inline-block;margin-left:8px;padding:0;border:0;border-radius:0;background:none;
-  color:#c7cbd3;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;
-  text-shadow:0 0 7px #c7cbd355;vertical-align:middle;
+.yu-owner-badge{color:#f0c75e;text-shadow:0 0 12px #d6a83d55}
+.yu-character-badge{color:#cbd1dc;text-shadow:0 0 12px #c7cbd355}
+.yu-public-profile .profile-actions{padding:20px 26px 0}
+.yu-public-profile .profile-actions button{
+  min-height:42px;border-radius:12px;background:#8b5cf625;border-color:#a77aff88;
 }
-.yu-verified-badge{
-  display:inline-block;width:24px;height:24px;margin-left:8px;object-fit:contain;
-  border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
-  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;
-  user-select:none;-webkit-user-select:none;
+.yu-public-profile .profile-actions button:first-child{background:#8b5cf6;color:#fff;border-color:#a78bfa}
+.yu-public-profile .profile-bio{margin:16px 26px 0;color:#e1d9ed;font-size:15px;line-height:1.75}
+.yu-public-profile .profile-posts{margin-top:24px}
+.yu-public-profile .profile-posts h2{
+  display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0 4px;
+  font:800 27px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;
+}
+.yu-public-profile .profile-post{border:1px solid #8b5cf655;border-left:3px solid #a879ff;border-radius:17px;background:linear-gradient(145deg,#15111d,#0d0d12);box-shadow:0 10px 28px #0005}
+.yu-public-profile .profile-post header{border-bottom:1px solid #ffffff12}
+.yu-public-profile .profile-post footer,.yu-public-profile .profile-posts .profile-form{border-color:#ffffff16}
+.yu-public-profile .profile-empty{padding:30px 18px;border:1px dashed #8b5cf655;border-radius:16px;background:#100d18;color:#bdb1cf}
+.yu-public-profile .profile-avatar-menu{left:26px;top:calc(154px + 72px);border-color:#9b6bff88}
+.yu-public-profile .profile-avatar-manager{margin:18px 26px 0}
+.yu-public-profile .profile-status{min-height:20px}
+.account-search-verified{
+  display:inline-block!important;width:20px;height:20px;margin-left:5px;object-fit:contain;
+  border:0;background:none;box-shadow:none;vertical-align:middle;
+  pointer-events:none;user-select:none;-webkit-user-select:none;
+}
+.account-search-owner,.account-search-character{
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border:1px solid currentColor;
+  border-radius:6px;background:#ffffff08;font:900 8px/1 "DM Sans",sans-serif;letter-spacing:.12em;
+  vertical-align:middle;white-space:nowrap;
+}
+.account-search-owner{color:#f0c75e;text-shadow:0 0 6px #d6a83d55}
+.account-search-character{color:#cbd1dc;text-shadow:0 0 6px #c7cbd355}
+@media(max-width:520px){
+  .yu-public-profile{width:min(100% - 20px,760px);margin-top:10px}
+  .yu-public-profile .profile-banner{height:126px}
+  .yu-public-profile .profile-identity{gap:12px;margin-top:-52px;padding:0 16px}
+  .yu-public-profile .profile-avatar-wrap,.yu-public-profile .profile-avatar,.yu-public-profile .profile-avatar-action{width:104px;height:104px}
+  .yu-public-profile .profile-avatar{border-radius:20px}
+  .yu-public-profile .profile-avatar-action{border-radius:20px}
+  .yu-public-profile .profile-identity h1{min-height:66px;margin-bottom:4px;font-size:clamp(27px,8vw,38px)}
+  .yu-verified-badge{width:26px;height:26px;margin-left:6px}
+  .yu-owner-badge,.yu-character-badge{min-height:19px;margin-left:6px;padding:3px 7px;font-size:9px}
+  .yu-public-profile .profile-actions{padding:17px 16px 0}
+  .yu-public-profile .profile-bio{margin:14px 16px 0;font-size:14px}
+  .yu-public-profile .profile-avatar-manager{margin:16px}
+  .yu-public-profile .profile-avatar-menu{left:16px;top:calc(126px + 62px)}
+}
+@media(max-width:360px){
+  .yu-public-profile .profile-identity{gap:10px;padding:0 12px}
+  .yu-public-profile .profile-avatar-wrap,.yu-public-profile .profile-avatar,.yu-public-profile .profile-avatar-action{width:88px;height:88px}
+  .yu-public-profile .profile-identity h1{font-size:26px}
 }

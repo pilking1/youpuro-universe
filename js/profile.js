@@ -96,7 +96,7 @@
       const name = node("span", "account-search-name", "@" + account.username);
       if (account.username.toLowerCase() === "youpuro") {
         const badge = node("img", "account-search-verified");
-        badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+        badge.src = "/assets/icons/verificacion-oficial.svg";
         badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
         badge.draggable = false;
@@ -404,7 +404,7 @@
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
         const badge = node("img", "yu-verified-badge");
-        badge.src = "https://i.postimg.cc/NM5DSvRm/file-00000000fbd482a7bc5674644b6612d4.png";
+        badge.src = "/assets/icons/verificacion-oficial.svg";
         badge.alt = "Cuenta oficial verificada";
         badge.title = "Cuenta oficial verificada";
         badge.draggable = false;

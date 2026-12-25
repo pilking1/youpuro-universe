@@ -1499,22 +1499,23 @@ body > footer { flex-shrink:0; }
 
 
 .account-search-verified{
-  display:inline-block;width:16px;height:16px;margin-left:5px;object-fit:contain;
-  border:0;border-radius:0;background:none;box-shadow:none;vertical-align:middle;
+  display:inline-block;width:20px;height:20px;margin-left:5px;object-fit:contain;
+  border:0;background:none;box-shadow:none;vertical-align:middle;
   pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;
   user-select:none;-webkit-user-select:none;
 }
 .account-search-owner{
-  display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
-  color:#e7bd55;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;
+  border:1px solid currentColor;border-radius:6px;background:#ffffff08;
+  color:#f0c75e;font-size:8px;font-weight:900;letter-spacing:.12em;line-height:1;
   text-shadow:0 0 6px #d6a83d55;vertical-align:middle;white-space:nowrap;
 }
 .account-search-character{
-  display:inline-block;margin-left:6px;padding:0;border:0;border-radius:0;background:none;
-  color:#c7cbd3;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1;
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;
+  border:1px solid currentColor;border-radius:6px;background:#ffffff08;
+  color:#cbd1dc;font-size:8px;font-weight:900;letter-spacing:.12em;line-height:1;
   text-shadow:0 0 6px #c7cbd355;vertical-align:middle;white-space:nowrap;
 }
 
 
 /* Distintivo dorado del propietario en los resultados de búsqueda. */
-
