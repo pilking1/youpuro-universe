@@ -46,6 +46,15 @@ before(async () => {
 });
 after(() => sqlite?.close());
 
+test('la identidad anónima de Texto Visor no usa UUID global fijo', () => {
+  const source = readFileSync(new URL('../js/texto-visor.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /00000000-0000-4000-8000-000000000000/);
+  assert.match(source, /yu-parati-visitor/);
+  assert.match(source, /sessionVisitorId/);
+  assert.match(source, /getRandomValues/);
+  assert.match(source, /randomVisitorId/);
+});
+
 test('Texto Visor devuelve el total y persiste activar/quitar estrella', async () => {
   const visitor = '00000000-0000-4000-8000-000000000001';
   let response = await onRequestGet(context(request('/api/text-visor?visitor=' + visitor, 'GET', undefined, null)));

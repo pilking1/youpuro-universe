@@ -3,12 +3,34 @@
   const feed = document.getElementById("text-visor-feed"), empty = document.getElementById("text-visor-empty");
   const count = document.getElementById("text-visor-count"), refresh = document.getElementById("text-visor-refresh");
   const STAR_KEY = "yu-text-visor-stars", VISITOR_KEY = "yu-parati-visitor";
-  let stars = readStars(), visitorId = getVisitorId(), totalStars = 0;
+  let sessionVisitorId = null, stars = readStars(), visitorId = getVisitorId(), totalStars = 0;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
   const avatar = url => url || "/assets/icons/avatar-default.svg";
   function readStars() { try { const value = JSON.parse(localStorage.getItem(STAR_KEY) || "[]"); return new Set(Array.isArray(value) ? value.filter(item => typeof item === "string") : []); } catch { return new Set(); } }
   function saveStars() { try { localStorage.setItem(STAR_KEY, JSON.stringify([...stars])); } catch {} }
-  function getVisitorId() { try { let id = localStorage.getItem(VISITOR_KEY); if (id && /^[a-f0-9-]{36}$/i.test(id)) return id; id = crypto.randomUUID(); localStorage.setItem(VISITOR_KEY, id); return id; } catch { return "00000000-0000-4000-8000-000000000000"; } }
+  function randomVisitorId() {
+    const bytes = new Uint8Array(16);
+    try {
+      if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+      else for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256);
+    } catch { for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256); }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  function getVisitorId() {
+    try {
+      const stored = localStorage.getItem(VISITOR_KEY);
+      if (stored && /^[a-f0-9-]{36}$/i.test(stored)) return stored;
+    } catch {}
+    if (sessionVisitorId) return sessionVisitorId;
+    let id;
+    try { id = typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : randomVisitorId(); }
+    catch { id = randomVisitorId(); }
+    try { localStorage.setItem(VISITOR_KEY, id); }
+    catch { sessionVisitorId = id; }
+    return id;
+  }
   const formatDate = value => { const date = new Date(Number(value) * 1000); return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date); };
   function card(post) {
     const href = "/perfil/?u=" + encodeURIComponent(post.username), starred = post.starred ?? stars.has(post.id);
