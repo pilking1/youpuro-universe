@@ -7,32 +7,24 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const query = String(url.searchParams.get('q') || '').trim().replace(/^@/, '');
   if (query.length < 2) return json({ ok: true, accounts: [] });
-  if (query.length > 48 || !/^[A-Za-z0-9._\-\s]+$/.test(query)) {
+  if (query.length > 48 || !/^[A-Za-z0-9._\\-\\s]+$/.test(query)) {
     return fail(400, 'invalid_query', 'Búsqueda no válida.');
   }
-  const terms = query.split(/\s+/).filter(Boolean).slice(0, 4);
+  const terms = query.split(/\\s+/).filter(Boolean).slice(0, 4);
   if (terms.some(term => term.length > 24)) return fail(400, 'invalid_query', 'Búsqueda no válida.');
 
   try {
     if (await consumeRateLimit(db, 'account-search:' + clientIp(request), 90, 60)) {
       return fail(429, 'rate_limited', 'Demasiadas búsquedas. Inténtalo en un momento.');
     }
-    const patterns = terms.map(term => '%' + term.replace(/[\\%_]/g, '\\$&') + '%');
-    const where = patterns.map(() => "a.username LIKE ? ESCAPE '\\'").join(' AND ');
+    const patterns = terms.map(term => '%' + term.replace(/[\\\\%_]/g, '\\\\$&') + '%');
+    const where = patterns.map(() => "a.username LIKE ? ESCAPE '\\\\'").join(' AND ');
     const now = Math.floor(Date.now() / 1000);
-    const result = await db.prepare(
-      \`SELECT a.id, a.username, a.avatar_url
-         FROM yu_accounts a
-        WHERE \${where}
-          AND NOT EXISTS (
-            SELECT 1 FROM yu_account_bans b
-             WHERE b.user_id = a.id
-               AND b.revoked_at IS NULL
-               AND (b.expires_at IS NULL OR b.expires_at > ?)
-          )
-        ORDER BY a.username COLLATE NOCASE
-        LIMIT 12\`
-    ).bind(...patterns, now).all();
+    const sql = 'SELECT a.id, a.username, a.avatar_url FROM yu_accounts a WHERE ' + where +
+      ' AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id = a.id ' +
+      'AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?)) ' +
+      'ORDER BY a.username COLLATE NOCASE LIMIT 12';
+    const result = await db.prepare(sql).bind(...patterns, now).all();
 
     return json({
       ok: true,
