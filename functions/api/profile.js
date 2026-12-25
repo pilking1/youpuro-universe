@@ -20,7 +20,26 @@ async function activeSession(request, db) {
   if (!user) return { response: fail(401, 'auth_required', 'Inicia sesión para continuar.') };
   const access = await getAccountAccess(db, user.id);
   if (access.isBanned) return { response: fail(403, 'account_suspended', 'La cuenta está suspendida.') };
-  return { user };
+  return { user, access };
+}
+
+async function findProfileAccount(db, sql, username) {
+  try { return await db.prepare(sql).bind(username).first(); }
+  catch (error) {
+    if (!/no such column: managed_by/i.test(String(error?.message || error))) throw error;
+    return await db.prepare(sql.replace("managed_by,", "NULL AS managed_by,")).bind(username).first();
+  }
+}
+
+async function profileTarget(db, session, body) {
+  const requested = typeof body?.targetUsername === "string" ? body.targetUsername.trim() : "";
+  if (!requested) return session.user.id;
+  if (session.access?.role !== "owner" || session.user.username.toLowerCase() !== "youpuro")
+    throw new Error("character_management_forbidden");
+  const target = await db.prepare("SELECT id FROM yu_accounts WHERE username = ? COLLATE NOCASE AND managed_by = ? LIMIT 1")
+    .bind(requested, session.user.id).first();
+  if (!target) throw new Error("character_not_managed");
+  return target.id;
 }
 
 function cleanText(value, max) {
@@ -41,15 +60,15 @@ export async function onRequestGet({ request, env }) {
     if (requested) {
       const valid = validateUsername(requested);
       if (!valid.ok) return fail(400, 'invalid_username', 'Nombre de usuario no válido.');
-      account = await db.prepare(
-        'SELECT id, username, avatar_url, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = \'personaje\') AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1'
-      ).bind(valid.username).first();
+      account = await findProfileAccount(db,
+        'SELECT id, username, avatar_url, managed_by, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = \'personaje\') AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1'
+      , valid.username);
     } else {
       const viewer = await getSessionUser(request, db);
       if (!viewer) return fail(401, 'auth_required', 'Inicia sesión para ver tu perfil.');
-      account = await db.prepare(
-        'SELECT id, username, avatar_url, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = \'personaje\') AS is_character FROM yu_accounts WHERE id = ? LIMIT 1'
-      ).bind(viewer.id).first();
+      account = await findProfileAccount(db,
+        'SELECT id, username, avatar_url, managed_by, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = \'personaje\') AS is_character FROM yu_accounts WHERE id = ? LIMIT 1'
+      , viewer.id);
     }
     if (!account) return fail(404, 'profile_not_found', 'Este perfil no existe.');
     const access = await getAccountAccess(db, account.id);
@@ -96,7 +115,7 @@ export async function onRequestGet({ request, env }) {
       hasMore: rows.length > MAX_POSTS,
       nextCursor: rows.length > MAX_POSTS ? `${rows[MAX_POSTS - 1].created_at}_${rows[MAX_POSTS - 1].id}` : null,
       total: count?.total || 0,
-      viewerIsOwner: !!viewer && viewer.id === account.id
+      viewerIsOwner: !!viewer && (viewer.id === account.id || (account.managed_by === viewer.id && (await getAccountAccess(db, viewer.id)).role === 'owner'))
     });
   } catch {
     return fail(500, 'profile_load_failed', 'No se pudo cargar el perfil.');
@@ -117,6 +136,9 @@ export async function onRequestPost({ request, env }) {
   if (!body) return fail(400, 'invalid_json', 'Datos no válidos.');
   const action = body?.action;
   const now = Math.floor(Date.now() / 1000);
+  let targetId;
+  try { targetId = await profileTarget(db, session, body); }
+  catch { return fail(403, 'character_management_forbidden', 'No tienes permisos para administrar ese personaje.'); }
 
   if (action === 'bio') {
     const bio = typeof body.bio === 'string' ? body.bio.replace(/\r\n?/g, '\n').trim() : null;
@@ -124,11 +146,11 @@ export async function onRequestPost({ request, env }) {
       return fail(400, 'invalid_bio', 'La descripción admite hasta 240 caracteres.');
     }
     try {
-      if (await consumeRateLimit(db, 'profile-bio:' + session.user.id, 12, 3600))
+      if (await consumeRateLimit(db, 'profile-bio:' + targetId, 12, 3600))
         return fail(429, 'rate_limited', 'Has realizado demasiados cambios. Inténtalo más tarde.');
       await db.prepare(
         'INSERT INTO yu_account_profiles (user_id, bio, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET bio = excluded.bio, updated_at = excluded.updated_at'
-      ).bind(session.user.id, bio, now).run();
+      ).bind(targetId, bio, now).run();
       return json({ ok: true, bio });
     } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'bio_save_failed', 'No se pudo guardar la descripción.'); }
   }
@@ -137,14 +159,14 @@ export async function onRequestPost({ request, env }) {
     const text = cleanText(body.text, MAX_POST);
     if (!text) return fail(400, 'invalid_post', 'Escribe un mensaje de hasta 1200 caracteres.');
     try {
-      if (await consumeRateLimit(db, 'profile-post:' + session.user.id, 12, 3600))
+      if (await consumeRateLimit(db, 'profile-post:' + targetId, 12, 3600))
         return fail(429, 'rate_limited', 'Has publicado demasiado. Inténtalo más tarde.');
       const count = await db.prepare('SELECT COUNT(*) AS total FROM yu_profile_posts WHERE user_id = ?')
-        .bind(session.user.id).first();
+        .bind(targetId).first();
       if ((count?.total || 0) >= 500) return fail(409, 'post_limit', 'Has alcanzado el límite de 500 publicaciones.');
       const id = crypto.randomUUID();
       await db.prepare('INSERT INTO yu_profile_posts (id, user_id, body, created_at) VALUES (?, ?, ?, ?)')
-        .bind(id, session.user.id, text, now).run();
+        .bind(id, targetId, text, now).run();
       return json({ ok: true, post: { id, body: text, created_at: now } }, 201);
     } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_save_failed', 'No se pudo publicar el mensaje.'); }
   }
@@ -160,11 +182,22 @@ export async function onRequestDelete({ request, env }) {
   try { session = await activeSession(request, db); }
   catch { return fail(500, 'auth_check_failed', 'No se pudo verificar la cuenta.'); }
   if (session.response) return session.response;
-  const id = new URL(request.url).searchParams.get('id');
+  const url = new URL(request.url);
+  const id = url.searchParams.get('id');
+  const targetUsername = url.searchParams.get('u');
+  let targetId = session.user.id;
+  if (targetUsername) {
+    if (session.user.username.toLowerCase() !== 'youpuro') return fail(403, 'character_management_forbidden', 'No tienes permisos.');
+    try {
+      const target = await db.prepare('SELECT id FROM yu_accounts WHERE username = ? COLLATE NOCASE AND managed_by = ? LIMIT 1').bind(targetUsername, session.user.id).first();
+      if (!target) return fail(404, 'character_not_found', 'Personaje no encontrado.');
+      targetId = target.id;
+    } catch { return fail(500, 'character_lookup_failed', 'No se pudo comprobar el personaje.'); }
+  }
   if (!id || id.length > 64) return fail(400, 'invalid_post', 'Publicación no válida.');
   try {
     const result = await db.prepare('DELETE FROM yu_profile_posts WHERE id = ? AND user_id = ?')
-      .bind(id, session.user.id).run();
+      .bind(id, targetId).run();
     if (!result.meta?.changes) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
     return json({ ok: true });
   } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_delete_failed', 'No se pudo eliminar la publicación.'); }
