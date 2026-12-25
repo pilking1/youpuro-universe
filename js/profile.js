@@ -149,6 +149,11 @@
         ownerBadge.setAttribute("aria-label", "Propietario de YouPuro Universe");
         ownerBadge.title = "Propietario de YouPuro Universe";
         $("username").append(ownerBadge);
+      } else if (profile.character) {
+        const characterBadge = node("span", "yu-character-badge", "PERSONAJE");
+        characterBadge.setAttribute("aria-label", "Cuenta oficial de personaje");
+        characterBadge.title = "Cuenta oficial de personaje";
+        $("username").append(characterBadge);
       }
       $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
       $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
