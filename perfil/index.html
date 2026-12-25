@@ -42,9 +42,8 @@
     </section>
     <section class="profile-posts" data-posts hidden>
       <h2>Publicaciones <span data-total></span></h2>
-      <form class="profile-form" data-post-form hidden>
-        <label for="post">Nueva publicación (solo texto)</label>
-        <textarea id="post" maxlength="1200" rows="3" placeholder="¿Qué quieres compartir?"></textarea>
+      <form class="profile-form profile-compose" data-post-form hidden>
+        <textarea id="post" maxlength="1200" rows="1" placeholder="Nuevo post" aria-label="Nuevo post"></textarea>
         <div><small data-post-count></small><button type="submit">Publicar</button></div>
       </form>
       <div data-list></div>
