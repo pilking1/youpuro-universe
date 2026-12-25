@@ -38,6 +38,41 @@
     const el = node("button", className, label); el.type = "button"; el.addEventListener("click", () => onClick(el)); return el;
   };
   const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
+  const avatarAction = $("avatar-action"), avatarMenu = $("avatar-menu");
+  function clearAvatarAccess() {
+    avatarAction.hidden = true;
+    avatarAction.setAttribute("aria-expanded", "false");
+    avatarMenu.hidden = true;
+    avatarMenu.replaceChildren();
+  }
+  function setupAvatarAccess(session) {
+    clearAvatarAccess();
+    if (!owner || !session?.user || session.user.username.toLowerCase() !== profile.username.toLowerCase()) return;
+    const role = session.access?.role;
+    if (!["owner", "admin", "moderator"].includes(role)) return;
+    const links = [];
+    if (role === "owner" && session.user.username.toLowerCase() === "youpuro") links.push(["Centro de Personajes ↗", "/personajes/"]);
+    links.push([role === "moderator" ? "Panel de moderación ↗" : "Administración ↗", "/admin/"]);
+    avatarMenu.replaceChildren(...links.map(([label, href]) => {
+      const link = document.createElement("a");
+      link.href = href; link.textContent = label; link.setAttribute("role", "menuitem");
+      return link;
+    }));
+    avatarAction.hidden = false;
+    avatarAction.setAttribute("aria-expanded", "false");
+  }
+  avatarAction.addEventListener("click", event => {
+    event.stopPropagation();
+    const open = avatarMenu.hidden;
+    avatarMenu.hidden = !open;
+    avatarAction.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".profile-avatar-action, .profile-avatar-menu")) {
+      avatarMenu.hidden = true;
+      avatarAction.setAttribute("aria-expanded", "false");
+    }
+  });
   const social = body => api("/api/account/profile-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   function card(post) {
     const article = node("article", "profile-post"), header = node("header"), who = node("div");
@@ -158,6 +193,11 @@
       $("avatar").onerror = () => { $("avatar").onerror = null; $("avatar").src = "/assets/icons/avatar-default.svg"; };
       $("avatar").src = profile.avatarUrl || "/assets/icons/avatar-default.svg";
       $("avatar").alt = "Foto de perfil de @" + profile.username;
+      let session = null;
+      if (owner && signedIn) {
+        try { session = await api("/api/auth/session"); } catch {}
+      }
+      setupAvatarAccess(session);
       showBio();
       if (data.storageReady === false) {
         $("bio").hidden = true; $("edit-bio").hidden = true;
@@ -167,6 +207,7 @@
       renderPosts(); count();
     } catch (error) {
       if (current !== run) return;
+      clearAvatarAccess();
       $("state-text").textContent = error.message;
       $("login").hidden = error.status !== 401;
       $("retry").hidden = error.status === 401 || error.status === 404;
