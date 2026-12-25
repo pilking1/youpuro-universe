@@ -86,6 +86,7 @@ export async function onRequestGet({ request, env }) {
       profile: {
         username: account.username,
         verified: account.username.toLowerCase() === 'youpuro',
+        role: access.role,
         avatarUrl: avatarImageUrl(account.id, account.avatar_url),
         bio: profile?.bio || '',
         updatedAt: profile?.updated_at || null
