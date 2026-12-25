@@ -55,7 +55,7 @@ export async function onRequestPost(context) {
     const existing = await auth.db.prepare("SELECT id, username FROM yu_accounts WHERE username_normalized = ? LIMIT 1")
       .bind(reserved.normalized).first();
     if (existing) return fail(409, "character_exists", "Ese personaje ya tiene una cuenta.");
-    const username = reserved.name.replace(/\\s+/g, "");
+    const username = reserved.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Za-z0-9._-]/g, "");
     if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) return fail(400, "username_format", "El nombre reservado no es compatible con el formato de cuenta.");
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
