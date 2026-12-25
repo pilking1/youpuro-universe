@@ -132,7 +132,8 @@
     $("retry").hidden = $("login").hidden = true;
     box.hidden = false;
     document.title = "Explorar perfiles | YouPuro Universe";
-    loadExploreList();
+    // Si el servidor ya renderizó el listado, se muestra tal cual.
+    if (!document.querySelector("[data-explore-results]")?.children.length) loadExploreList();
     $("explore-input")?.focus();
   }
   $("explore-form")?.addEventListener("submit", event => { event.preventDefault(); runExploreSearch(); });

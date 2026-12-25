@@ -6,6 +6,7 @@ import { webcrypto } from 'node:crypto';
 import { esc, jsonLdScript, seoHead, htmlResponse, robotsForPath, isBotRequest } from '../functions/_lib/seo.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequest as profileRequest } from '../functions/perfil/[usuario].js';
+import { onRequest as exploreRequest } from '../functions/perfil/index.js';
 
 globalThis.crypto ??= webcrypto;
 
@@ -102,6 +103,9 @@ sqlite.exec(`
   INSERT INTO yu_accounts VALUES ('u2','prueba_01','prueba01',NULL,NULL);
   INSERT INTO yu_account_profiles VALUES ('u2','Bio visible para bots.', 1700000000);
   INSERT INTO yu_profile_posts VALUES ('p1','u2','Publicación visible sin JavaScript', 1700000100);
+  INSERT INTO yu_accounts VALUES ('u1','YouPuro','youpuro',NULL,NULL);
+  INSERT INTO yu_accounts VALUES ('u3','suspendido_01','suspendido01',NULL,NULL);
+  INSERT INTO yu_account_bans (user_id, created_at) VALUES ('u3', 1700000000);
 `);
 class Statement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.params = []; }
@@ -133,4 +137,31 @@ test('el HTML de perfil no duplica contenido ni muestra textos de carga', async 
 test('htmlResponse fija la política de robots en cabecera', async () => {
   const res = htmlResponse('<html></html>', { robots: 'noindex, nofollow' });
   assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+});
+
+test('el explorador /perfil/ se sirve renderizado sin JavaScript', async () => {
+  const res = await exploreRequest({
+    request: new Request('https://youpuro-universe.pages.dev/perfil/', { headers: { 'User-Agent': 'Claude-User/1.0' } }),
+    env,
+    next: async () => new Response('estatico')
+  });
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  // Listado público visible en el HTML inicial, con enlaces limpios.
+  assert.match(html, /href="https:\/\/youpuro-universe\.pages\.dev\/perfil\/prueba_01"/);
+  assert.match(html, /@prueba_01/);
+  // YouPuro primero, como en la API de listado.
+  assert.ok(html.indexOf('/perfil/YouPuro') < html.indexOf('/perfil/prueba_01'), 'YouPuro debe ir primero');
+  // Las cuentas suspendidas nunca aparecen.
+  assert.doesNotMatch(html, /suspendido_01/);
+  // Sin cáscara de carga: el explorador viene visible y el estado oculto.
+  assert.doesNotMatch(html, /Cargando perfil/);
+  assert.match(html, /<section class="profile-explore" data-explore>/);
+  assert.match(html, /data-state role="status" hidden/);
+  // Controles que profile.js necesita al hidratar.
+  assert.match(html, /data-avatar-input/);
+  assert.match(html, /data-bio-form/);
+  assert.match(html, /data-post-form/);
+  assert.match(html, /property="og:title" content="Explorar perfiles \| YouPuro Universe"/);
+  assert.match(res.headers.get('X-Robots-Tag'), /^index, follow/);
 });
