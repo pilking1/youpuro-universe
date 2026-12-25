@@ -13,9 +13,9 @@ let sqlite, db, env, aliceToken, bobToken;
 class Statement {
   constructor(database, sql) { this.database = database; this.sql = sql; this.params = []; }
   bind(...params) { this.params = params; return this; }
-  first() { return this.database.prepare(this.sql).get(...this.params) ?? null; }
-  all() { return { results: this.database.prepare(this.sql).all(...this.params) }; }
-  run() { const r = this.database.prepare(this.sql).run(...this.params); return { meta: { changes: Number(r.changes) } }; }
+  async first() { return this.database.prepare(this.sql).get(...this.params) ?? null; }
+  async all() { return { results: this.database.prepare(this.sql).all(...this.params) }; }
+  async run() { const r = this.database.prepare(this.sql).run(...this.params); return { meta: { changes: Number(r.changes) } }; }
 }
 class D1 {
   constructor(database) { this.database = database; }
@@ -100,7 +100,7 @@ test('el contenido se entrega como texto y solo el propietario puede borrar publ
   const publicResponse = await onRequestGet(context(request('/api/profile?u=Alice', 'GET', bobToken)));
   const data = await publicResponse.json();
   assert.equal(data.profile.bio, 'Hola, soy Alice.');
-  assert.equal(data.posts[0].body, '<img src=x onerror=alert(1)>');
+  assert.equal(data.posts.find(item => item.id === post.id)?.body, '<img src=x onerror=alert(1)>');
   assert.equal(data.viewerIsOwner, false);
   const denied = await onRequestDelete(context(request('/api/profile?id=' + post.id, 'DELETE', bobToken)));
   assert.equal(denied.status, 404);
@@ -113,4 +113,17 @@ test('mutaciones rechazan origen externo y publicaciones vacías', async () => {
   assert.equal(badOrigin.status, 403);
   const empty = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'   ' })));
   assert.equal(empty.status, 400);
+});
+
+
+test('sin la migración 0010 el perfil muestra la identidad y rechaza escrituras', async () => {
+  sqlite.exec('DROP TABLE yu_profile_posts; DROP TABLE yu_account_profiles;');
+  const response = await onRequestGet(context(request('/api/profile', 'GET', aliceToken)));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.storageReady, false);
+  assert.equal(data.profile.username, 'Alice');
+  assert.deepEqual(data.posts, []);
+  const write = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'bio', bio:'x' })));
+  assert.equal(write.status, 503);
 });
