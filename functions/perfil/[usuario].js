@@ -143,13 +143,16 @@ async function renderProfile(context) {
   const avatarSrc = avatarUrl ? new URL(avatarUrl, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const bio = String(profile?.bio || '').trim();
   const usernameKey = account.username.toLowerCase();
-  const verified = usernameKey === 'youpuro' || usernameKey === 'weilis';
-  const verifiedBadgeUrl = usernameKey === 'weilis'
-    ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
-    : '/assets/icons/verificacion-oficial.svg';
-  const verifiedBadgeLabel = usernameKey === 'weilis' ? 'Personaje oficial verificado' : 'Cuenta oficial verificada';
+  const verified = ['youpuro', 'weilis', 'pexvell'].includes(usernameKey);
+  const verifiedBadgeUrl = usernameKey === 'pexvell'
+    ? '/assets/icons/verificacion-pexvell.svg'
+    : usernameKey === 'weilis'
+      ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
+      : '/assets/icons/verificacion-oficial.svg';
+  const verifiedBadgeLabel = usernameKey === 'youpuro' ? 'Cuenta oficial verificada' : 'Personaje oficial verificado';
+  const hasVerifiedInfo = usernameKey === 'youpuro' || usernameKey === 'weilis';
   const verifiedBadge = verified
-    ? `<img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="${verifiedBadgeLabel}" title="${verifiedBadgeLabel}" role="button" tabindex="0" data-verified-info="${usernameKey}" aria-label="Más información sobre la verificación de ${esc(account.username)}" aria-haspopup="dialog" draggable="false">`
+    ? `<img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="${verifiedBadgeLabel}" title="${verifiedBadgeLabel}"${hasVerifiedInfo ? ` role="button" tabindex="0" data-verified-info="${usernameKey}" aria-label="Más información sobre la verificación de ${esc(account.username)}" aria-haspopup="dialog"` : ''} draggable="false">`
     : '';
   const roleBadge = access.role === 'owner'
     ? '<span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span>'
