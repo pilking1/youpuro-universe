@@ -7,7 +7,7 @@
   const form = document.getElementById("video-visor-form");
   const fileInput = document.getElementById("video-visor-file");
   const titleInput = document.getElementById("video-visor-title");
-  const total = document.getElementById("video-visor-total");
+  const total = document.getElementById("video-visor-total");\n  const videoTab = document.getElementById("video-tab");\n  const savedTab = document.getElementById("saved-tab");\n  let savedOnly = false;
   const VISITOR_KEY = "yu-video-visor-visitor";
   const verifiedNames = new Set(["youpuro","weilis","pexvell","pyrapuro"]);
   let visitorId = "";
@@ -84,7 +84,7 @@
   async function load() {
     setStatus("Cargando vídeos…");
     try {
-      const data = await api("/api/video-visor?visitor=" + encodeURIComponent(visitorId));
+      const data = await api("/api/video-visor?visitor=" + encodeURIComponent(visitorId) + (savedOnly ? "&saved=1" : ""));
       feed.replaceChildren(...data.posts.map(makeCard));
       totalStars = data.totalStars || 0; total.textContent = totalStars ? totalStars + " estrellas" : "";
       publisher.hidden = !data.canPublish;
