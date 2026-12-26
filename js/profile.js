@@ -372,7 +372,7 @@
     dialog.setAttribute("aria-labelledby", "yu-embed-dialog-title");
     const panel = node("div", "yu-embed-dialog-panel");
     const head = node("div", "yu-embed-dialog-head");
-    const title = node("h2", "", "Embed this post");
+    const title = node("h2", "", "Incrustar este post");
     title.id = "yu-embed-dialog-title";
     const close = button("×", () => dialog.close(), "yu-embed-dialog-close");
     close.setAttribute("aria-label", "Cerrar");
@@ -383,21 +383,21 @@
     preview.setAttribute("loading", "lazy");
     preview.setAttribute("scrolling", "no");
     previewWrap.append(preview);
-    const themeLabel = node("p", "yu-embed-label", "Theme");
+    const themeLabel = node("p", "yu-embed-label", "Tema");
     const themeRow = node("div", "yu-embed-theme-row");
-    const themeLight = button("Light", () => setEmbedTheme("light"));
-    const themeDark = button("Dark", () => setEmbedTheme("dark"));
+    const themeLight = button("Claro", () => setEmbedTheme("light"));
+    const themeDark = button("Oscuro", () => setEmbedTheme("dark"));
     themeLight.dataset.embedTheme = "light"; themeDark.dataset.embedTheme = "dark";
     themeRow.append(themeLight, themeDark);
-    const langLabel = node("p", "yu-embed-label", "Language");
+    const langLabel = node("p", "yu-embed-label", "Idioma");
     const langSelect = node("select", "yu-embed-lang");
-    langSelect.setAttribute("aria-label", "Language");
-    [["es", "Español"], ["en", "English"], ["auto", "Automatic"]].forEach(([value, label]) => {
+    langSelect.setAttribute("aria-label", "Idioma");
+    [["es", "Español"], ["en", "Inglés"], ["auto", "Automático"]].forEach(([value, label]) => {
       const opt = node("option", "", label); opt.value = value; langSelect.append(opt);
     });
     langSelect.value = "es";
     langSelect.addEventListener("change", () => { embedState.lang = langSelect.value; refreshEmbed(); });
-    const codeLabel = node("p", "yu-embed-label", "Code");
+    const codeLabel = node("p", "yu-embed-label", "Código");
     const codeBox = node("textarea", "yu-embed-code");
     codeBox.readOnly = true;
     codeBox.setAttribute("aria-label", "Código para incrustar el post");
@@ -407,7 +407,7 @@
       catch { codeBox.select(); say("Código listo para copiar."); }
     }, "yu-embed-copy");
     copyRow.append(copyBtn);
-    const note = node("p", "yu-embed-note", "By embedding YouPuro Universe content in your website or app, you agree to the YouPuro Universe Developer Agreement and Developer Policy.");
+    const note = node("p", "yu-embed-note", "Al incrustar contenido de YouPuro Universe en tu sitio web o aplicación, aceptas el Acuerdo de Desarrollador y la Política de Desarrollador de YouPuro Universe.");
     panel.append(head, previewWrap, themeLabel, themeRow, langLabel, langSelect, codeLabel, codeBox, copyRow, note);
     dialog.append(panel);
     dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
@@ -459,7 +459,7 @@
     const menu = node("div", "profile-post-menu");
     menu.hidden = true;
     menu.setAttribute("role", "menu");
-    const item = button("Embed this post", () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); openEmbed(post); }, "profile-post-menu-item");
+    const item = button("Incrustar este post", () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); openEmbed(post); }, "profile-post-menu-item");
     item.setAttribute("role", "menuitem");
     menu.append(item);
     wrap.append(toggle, menu);
@@ -484,12 +484,14 @@
     time.dateTime = date.toISOString();
     who.append(node("strong", "", "@" + profile.username));
     header.append(photo(profile.avatarUrl), who);
-    header.append(postMenu(post));
     if (owner) header.append(button("Eliminar", el => act(el, async () => {
       if (!confirm("¿Eliminar esta publicación?")) return;
       await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
       posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
     }), "profile-remove"));
+    // Botón ≡ en la esquina superior derecha del post, fuera del encabezado:
+    // así no queda pegado al nombre ni al botón Eliminar.
+    article.append(postMenu(post));
     const footer = node("footer"), box = node("div", "profile-comments");
     time.className = "profile-post-date";
     box.hidden = true;
