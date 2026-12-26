@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090812"><meta name="robots" content="noindex,nofollow">
+<title>Weilis AI · YouPuro Universe</title>
+<link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/logo-brand.css"><link rel="stylesheet" href="/css/weilis-ai.css">
+</head>
+<body>
+<header class="admin-top"><a class="topbar-brand admin-brand" href="/" aria-label="YouPuro Universe — volver al inicio"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a><a href="/admin/personajes/" class="back-link">Personajes ↗</a></header>
+<main class="admin-shell">
+<section class="admin-intro"><p class="eyebrow">INTELIGENCIA ARTIFICIAL · PERSONAJE OFICIAL</p><h1>Weilis AI</h1><p>Biblioteca de aprendizaje, generación de borradores y revisión editorial.</p><div id="weilis-ai-identity" class="identity">Verificando cuenta propietaria…</div></section>
+<section class="ai-panel">
+<div class="ai-panel-head"><div><h2>Estado de la IA</h2><p>La IA está desactivada de forma predeterminada.</p></div><span id="ai-status" class="ai-state">DESACTIVADA</span></div>
+<p id="ai-binding-note" class="ai-note">La generación requiere configurar el binding AI de Workers AI en Cloudflare Pages.</p>
+<button id="ai-toggle" type="button" disabled>Activar IA</button>
+<div class="ai-panel-head"><div><h3>Publicación autónoma</h3><p>Weilis podrá publicar en su propio perfil, como máximo una vez cada 24 horas.</p></div><span id="autonomy-status" class="ai-state">DESACTIVADA</span></div>
+<button id="ai-autonomy-toggle" type="button" disabled>Permitir publicaciones automáticas</button>
+<div class="ai-usage"><strong>Uso diario</strong><span id="ai-usage">0 de 10 generaciones · UTC</span></div>
+</section>
+<section class="ai-panel">
+<h2>Biblioteca de aprendizaje</h2><p>Agrega publicaciones y ejemplos para enseñar su voz, personalidad y forma de conversar.</p>
+<form id="ai-example-form">
+<label for="ai-category">Categoría</label>
+<select id="ai-category"><option value="personalidad">Personalidad</option><option value="vida">Vida cotidiana</option><option value="musica">Música</option><option value="humor">Humor</option><option value="opiniones">Opiniones</option><option value="conversaciones">Conversaciones</option><option value="general">General</option></select>
+<label for="ai-example">Publicación o ejemplo</label>
+<textarea id="ai-example" rows="5" maxlength="4000" placeholder="Pega aquí una publicación o conversación de referencia…" required></textarea>
+<button type="submit">Guardar ejemplo</button>
+</form>
+<div id="ai-examples" class="ai-list"><div class="loading">Cargando biblioteca…</div></div>
+</section>
+<section class="ai-panel">
+<div class="ai-panel-head"><div><h2>Borradores de Weilis</h2><p>Los borradores manuales se pueden revisar aquí. La autonomía, si la activas, publica directamente en el perfil de Weilis.</p></div><button id="ai-generate" type="button" disabled>Generar borrador</button></div>
+<div id="ai-drafts" class="ai-list"><div class="loading">Cargando borradores…</div></div>
+</section>
+<div id="ai-message" role="status" aria-live="polite"></div>
+</main>
+<script src="/js/logo-aura.js" defer></script><script src="/js/weilis-ai.js" defer></script>
+</body></html>

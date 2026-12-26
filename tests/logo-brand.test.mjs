@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const excluded = new Set(["google6ca701eaddc022dd.html"]);
-const noBrandPages = new Set(["parati/index.html"]);
+const noBrandPages = new Set(["parati/index.html", "video-visor/index.html"]);
 function htmlFiles(dir = root) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -22,7 +22,7 @@ test("las páginas incluyen la marca oficial, excepto las vistas diseñadas sin 
     const html = readFileSync(path, "utf8");
     const relative = path.slice(root.length + 1);
     if (noBrandPages.has(relative)) {
-      assert.doesNotMatch(html, /https:\/\/ik\.imagekit\.io\/4xirynotr\/Logo\/3lb77f\.png/, relative + ": esta vista debe permanecer sin logo");
+      assert.doesNotMatch(html, /<img\b[^>]*src=["']https:\/\/ik\.imagekit\.io\/4xirynotr\/Logo\/3lb77f\.png/i, relative + ": esta vista debe permanecer sin logo visible");
       assert.doesNotMatch(html, /\/js\/logo-aura\.js/, relative + ": esta vista no usa el efecto de logo");
       continue;
     }
