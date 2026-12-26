@@ -408,13 +408,17 @@
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
-        const badge = node("img", "yu-verified-badge");
         const isWeilis = profile.username.toLowerCase() === "weilis";
+        const badge = node("img", "yu-verified-badge");
         badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
         badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
-        badge.setAttribute("aria-label", badge.alt);
+        badge.tabIndex = 0;
+        badge.dataset.verifiedInfo = profile.username.toLowerCase();
+        badge.setAttribute("role", "button");
+        badge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
+        badge.setAttribute("aria-haspopup", "dialog");
         $("username").append(badge);
       }
       if (profile.role === "owner") {
@@ -495,6 +499,62 @@
     posts.push(...data.posts.filter(post => !posts.some(item => item.id === post.id)));
     cursor = data.nextCursor; renderPosts();
   }));
+  // Ficha informativa de las dos insignias oficiales actuales.
+  const verifiedInfo = {
+    youpuro: {
+      title: "Cuenta oficial de YouPuro",
+      label: "Identidad oficial de la plataforma",
+      description: "Esta es la cuenta oficial de YouPuro Universe. Representa a la plataforma y está administrada por su propietario (OWNER)."
+    },
+    weilis: {
+      title: "Weilis",
+      label: "Personaje oficial verificado",
+      description: "Weilis es un personaje oficial de YouPuro Universe y cantante originaria de Guenepó City."
+    }
+  };
+  let verifiedDialog;
+  function showVerifiedInfo(key) {
+    const info = verifiedInfo[key];
+    if (!info) return;
+    if (!verifiedDialog) {
+      verifiedDialog = node("dialog", "yu-verified-dialog");
+      verifiedDialog.setAttribute("aria-labelledby", "yu-verified-dialog-title");
+      const panel = node("div", "yu-verified-dialog-panel");
+      const eyebrow = node("p", "yu-verified-dialog-label");
+      const title = node("h2");
+      title.id = "yu-verified-dialog-title";
+      const description = node("p", "yu-verified-dialog-description");
+      const footer = node("div", "yu-verified-dialog-footer");
+      const source = node("a", "", "Blog oficial de YouPuro ↗");
+      source.href = "https://youpuro.blogspot.com/";
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      const close = button("Cerrar", () => verifiedDialog.close(), "yu-verified-dialog-close");
+      footer.append(source, close);
+      panel.append(eyebrow, title, description, footer);
+      verifiedDialog.append(panel);
+      verifiedDialog.addEventListener("click", event => {
+        if (event.target === verifiedDialog) verifiedDialog.close();
+      });
+      verifiedDialog.addEventListener("cancel", () => {});
+      document.body.append(verifiedDialog);
+    }
+    verifiedDialog.querySelector(".yu-verified-dialog-label").textContent = info.label;
+    verifiedDialog.querySelector("h2").textContent = info.title;
+    verifiedDialog.querySelector(".yu-verified-dialog-description").textContent = info.description;
+    if (!verifiedDialog.open) verifiedDialog.showModal();
+  }
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-verified-info]");
+    if (trigger) showVerifiedInfo(trigger.dataset.verifiedInfo);
+  });
+  document.addEventListener("keydown", event => {
+    const trigger = event.target.closest?.("[data-verified-info]");
+    if (trigger && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      showVerifiedInfo(trigger.dataset.verifiedInfo);
+    }
+  });
   document.addEventListener("contextmenu", event => {
     if (event.target.closest(".yu-verified-badge")) event.preventDefault();
   }, true);
