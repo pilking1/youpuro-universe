@@ -18,6 +18,7 @@ const STATIC_PATHS = [
   '/galeria/',
   '/favoritos/',
   '/texto-visor/',
+  '/video-visor/',
   '/visor/',
   '/parati/',
   '/perfil/'
