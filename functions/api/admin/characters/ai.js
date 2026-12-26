@@ -6,6 +6,7 @@ const MAX_DAILY_GENERATIONS = 10;
 const MAX_EXAMPLE_CHARS = 4000;
 const MAX_PROMPT_CHARS = 6500;
 const MAX_DRAFT_CHARS = 1200;
+const MAX_PROFILE_POSTS = 500;
 const CATEGORIES = new Set([
   "personalidad", "vida", "musica", "humor", "opiniones", "conversaciones", "general"
 ]);
@@ -219,10 +220,29 @@ export async function onRequestPost(context) {
       const results = await auth.db.batch([
         auth.db.prepare(`
           INSERT INTO yu_profile_posts (id, user_id, body, created_at)
-          SELECT ?, character_user_id, body, ?
-          FROM yu_character_ai_drafts
-          WHERE id = ? AND character_user_id = ? AND status = 'pending'
-        `).bind(postId, now, draft.id, character.id),
+          SELECT ?, d.character_user_id, d.body, ?
+          FROM yu_character_ai_drafts d
+          JOIN yu_accounts character_account ON character_account.id = d.character_user_id
+          JOIN yu_accounts owner_account
+            ON owner_account.id = character_account.managed_by
+           AND owner_account.username = 'YouPuro' COLLATE NOCASE
+          JOIN yu_account_roles owner_role
+            ON owner_role.user_id = owner_account.id AND owner_role.role = 'owner'
+          WHERE d.id = ? AND d.character_user_id = ? AND d.status = 'pending'
+            AND NOT EXISTS (
+              SELECT 1 FROM yu_account_bans b
+              WHERE b.user_id = character_account.id
+                AND b.revoked_at IS NULL
+                AND (b.expires_at IS NULL OR b.expires_at > ?)
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM yu_account_bans b
+              WHERE b.user_id = owner_account.id
+                AND b.revoked_at IS NULL
+                AND (b.expires_at IS NULL OR b.expires_at > ?)
+            )
+            AND (SELECT COUNT(*) FROM yu_profile_posts p WHERE p.user_id = d.character_user_id) < ?
+        `).bind(postId, now, draft.id, character.id, now, now, MAX_PROFILE_POSTS),
         auth.db.prepare(`
           UPDATE yu_character_ai_drafts
           SET status = 'published', reviewed_at = ?, reviewed_by = ?, published_post_id = ?

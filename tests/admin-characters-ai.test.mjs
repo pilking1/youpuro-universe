@@ -8,16 +8,33 @@ const TOKEN = "a".repeat(64);
 const NOW = Math.floor(Date.now() / 1000);
 
 function d1(sqlite) {
-  const make = (sql, args = []) => ({
-    bind: (...values) => make(sql, values),
-    first: async () => sqlite.prepare(sql).get(...args) ?? null,
-    all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-    run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } })
-  });
-  return { prepare: sql => make(sql) };
+  const make = (sql, args = []) => {
+    const run = () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } });
+    return {
+      bind: (...values) => make(sql, values),
+      first: async () => sqlite.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+      run: async () => run(),
+      runSync: run
+    };
+  };
+  return {
+    prepare: sql => make(sql),
+    batch: async statements => {
+      sqlite.exec("BEGIN");
+      try {
+        const results = statements.map(statement => statement.runSync());
+        sqlite.exec("COMMIT");
+        return results;
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
+    }
+  };
 }
 
-async function setup(aiResult) {
+async function setup(aiResult = null) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(`
     PRAGMA foreign_keys = ON;
@@ -66,7 +83,7 @@ async function setup(aiResult) {
   return { sqlite, env, calls };
 }
 
-async function invoke(env) {
+async function invoke(env, body = { action: "generate_draft" }) {
   const request = new Request("https://example.test/api/admin/characters/ai", {
     method: "POST",
     headers: {
@@ -74,13 +91,28 @@ async function invoke(env) {
       Cookie: `yu_session=${TOKEN}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ action: "generate_draft" })
+    body: JSON.stringify(body)
   });
   return onRequestPost({ request, env });
 }
 
 async function payload(response) {
   return response.json();
+}
+
+function addDraft(sqlite, id = "draft-1", status = "pending") {
+  sqlite.prepare("INSERT INTO yu_character_ai_drafts (id, character_user_id, body, status, created_at) VALUES (?, 'weilis', ?, ?, ?)")
+    .run(id, "Borrador manual de Weilis", status, NOW);
+}
+
+function addPosts(sqlite, count) {
+  const insert = sqlite.prepare("INSERT INTO yu_profile_posts (id, user_id, body, created_at) VALUES (?, 'weilis', ?, ?)");
+  for (let index = 0; index < count; index++) insert.run(`post-${index}`, `Publicación anterior ${index}`, NOW - 100000 - index);
+}
+
+function ban(sqlite, userId) {
+  sqlite.prepare("INSERT INTO yu_account_bans (user_id, reason, created_at, expires_at, revoked_at) VALUES (?, 'test', ?, NULL, NULL)")
+    .run(userId, NOW);
 }
 
 test("generate_draft lee choices[0].message.content y configura Gemma sin razonamiento", async () => {
@@ -123,4 +155,78 @@ test("generate_draft rechaza una respuesta truncada por el límite", async () =>
   assert.equal(response.status, 502);
   assert.equal(body.code, "ai_empty_response");
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_character_ai_drafts").get().n, 0);
+});
+
+test("review_draft publica un borrador válido", async () => {
+  const { sqlite, env } = await setup();
+  addDraft(sqlite);
+  const response = await invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" });
+  const body = await payload(response);
+  assert.equal(response.status, 201);
+  assert.equal(body.status, "published");
+  assert.equal(sqlite.prepare("SELECT status FROM yu_character_ai_drafts WHERE id = 'draft-1'").get().status, "published");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 1);
+});
+
+for (const [name, userId, expectedStatus] of [
+  ["Weilis suspendida", "weilis", 409],
+  ["Weilis baneada", "weilis", 409],
+  ["YouPuro suspendido", "owner", 403],
+  ["YouPuro baneado", "owner", 403]
+]) {
+  test(`review_draft rechaza publicación si ${name}`, async () => {
+    const { sqlite, env } = await setup();
+    addDraft(sqlite);
+    ban(sqlite, userId);
+    const response = await invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" });
+    assert.equal(response.status, expectedStatus);
+    assert.equal(sqlite.prepare("SELECT status FROM yu_character_ai_drafts WHERE id = 'draft-1'").get().status, "pending");
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 0);
+  });
+}
+
+test("review_draft rechaza un perfil con 500 publicaciones", async () => {
+  const { sqlite, env } = await setup();
+  addDraft(sqlite);
+  addPosts(sqlite, 500);
+  const response = await invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" });
+  assert.equal(response.status, 409);
+  assert.equal(sqlite.prepare("SELECT status FROM yu_character_ai_drafts WHERE id = 'draft-1'").get().status, "pending");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 500);
+});
+
+test("review_draft acepta un perfil con 499 publicaciones y llega a 500", async () => {
+  const { sqlite, env } = await setup();
+  addDraft(sqlite);
+  addPosts(sqlite, 499);
+  const response = await invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" });
+  assert.equal(response.status, 201);
+  assert.equal(sqlite.prepare("SELECT status FROM yu_character_ai_drafts WHERE id = 'draft-1'").get().status, "published");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 500);
+});
+
+test("review_draft concurrente no supera las 500 publicaciones", async () => {
+  const { sqlite, env } = await setup();
+  addDraft(sqlite);
+  addPosts(sqlite, 499);
+  const responses = await Promise.all([
+    invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" }),
+    invoke(env, { action: "review_draft", id: "draft-1", decision: "publish" })
+  ]);
+  const statuses = responses.map(response => response.status).sort((a, b) => a - b);
+  assert.equal(statuses[0], 201);
+  assert.ok([404, 409].includes(statuses[1]));
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 500);
+});
+
+test("review_draft con decisión reject nunca marca el borrador como publicado", async () => {
+  const { sqlite, env } = await setup();
+  addDraft(sqlite);
+  const response = await invoke(env, { action: "review_draft", id: "draft-1", decision: "reject" });
+  assert.equal(response.status, 200);
+  assert.equal((await payload(response)).status, "rejected");
+  const draft = sqlite.prepare("SELECT status, published_post_id FROM yu_character_ai_drafts WHERE id = 'draft-1'").get();
+  assert.equal(draft.status, "rejected");
+  assert.equal(draft.published_post_id, null);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM yu_profile_posts").get().n, 0);
 });

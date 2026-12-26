@@ -24,13 +24,11 @@ Esta etapa añade una biblioteca de ejemplos, generación manual de borradores y
 6. Probar la biblioteca, la generación manual, la cuota diaria, la pausa de autonomía y la publicación programada antes de activar la autonomía.
 
 **No configurar bindings, aplicar migraciones ni desplegar el Worker en producción en esta etapa.** Cualquier paso a producción requiere aprobación explícita posterior.
-La generación usa el modelo `@cf/google/gemma-4-26b-a4b-it`, disponible en Workers AI Free según el catálogo vigente. No hay llamada a Workers AI si la función está desactivada o falta el binding.
+La generación usa el modelo `@cf/google/gemma-4-26b-a4b-it`. La disponibilidad, los límites, el consumo y los costes deben comprobarse en la documentación oficial vigente de Cloudflare antes de realizar pruebas reales. No hay llamada a Workers AI si la función está desactivada o falta el binding.
 
 ## Cuota y facturación
 
-Workers AI incluye 10.000 Neurons diarios sin cargo, con reinicio a las 00:00 UTC. En Workers Free, al superar la cuota, las solicitudes posteriores fallan hasta el reinicio. En Workers Paid, el consumo que exceda la cuota gratuita se factura según la tarifa vigente.
-
-El límite de 10 generaciones diarias de esta aplicación es una protección adicional y conservadora, no un medidor exacto de Neurons. Para mantener el coste de Workers AI en cero, la cuenta debe permanecer en Workers Free. Revisa siempre la página de uso y facturación de Cloudflare; no habilites un plan de pago para esta función.
+El límite de 10 generaciones diarias de esta aplicación es una protección adicional y conservadora, no un medidor exacto de Neurons ni una garantía de cuota o coste. Antes de cualquier prueba real, revisa la documentación oficial vigente de Cloudflare, el consumo de Workers AI y la configuración de facturación de la cuenta. No actives facturación ni un plan de pago para esta función.
 
 **No pruebes el binding desde desarrollo local:** Cloudflare indica que las llamadas de Workers AI durante el desarrollo local ejecutan inferencias remotas y consumen cuota.
 
