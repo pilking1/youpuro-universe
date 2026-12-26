@@ -142,11 +142,11 @@
   font:800 27px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;
 }
 /* Posts de perfil: tarjetas modernas levitantes (solo diseño, sin tocar contenido). */
-.yu-public-profile .profile-posts{--yu-post-shadow:0 1px 2px #0003,0 4px 8px #0002,0 12px 24px #0005,0 24px 48px -12px #0008,0 0 0 1px #ffffff08 inset,0 1px 0 #ffffff14 inset,0 0 24px #8b5cf61f}
+.yu-public-profile .profile-posts{--yu-post-shadow:0 1px 3px #0002,0 6px 16px #0003,0 18px 36px -8px #0006,0 32px 64px -16px #0009,0 0 0 1px #ffffff09 inset,0 1px 0 #ffffff17 inset,0 0 28px #8b5cf614}
 .yu-public-profile .profile-post{
   position:relative;margin-bottom:22px;padding:0;overflow:hidden;isolation:isolate;
-  border:1px solid #ffffff14;border-left:3px solid #a879ff;border-radius:20px;
-  background:linear-gradient(145deg,#171321,#0e0e14 58%,#0b0d12);
+  border:1px solid #ffffff14;border-radius:22px;
+  background:radial-gradient(120% 90% at 15% 0%,#ffffff10,transparent 52%),linear-gradient(150deg,#191423,#0e0e15 58%,#0b0d12);
   box-shadow:var(--yu-post-shadow);
   transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease;
 }
@@ -157,18 +157,42 @@
 .yu-public-profile .profile-post:hover{
   transform:translateY(-4px);
   border-color:#ffffff24;
-  box-shadow:0 2px 4px #0004,0 8px 16px #0003,0 20px 40px #0006,0 36px 64px -16px #000a,0 0 0 1px #ffffff0d inset,0 1px 0 #ffffff1a inset,0 0 32px #8b5cf633;
+  box-shadow:0 2px 4px #0003,0 10px 20px #0003,0 24px 48px -8px #0007,0 44px 80px -20px #000b,0 0 0 1px #ffffff0d inset,0 1px 0 #ffffff1d inset,0 0 36px #8b5cf626;
 }
 .yu-public-profile .profile-post:focus-within{
   border-color:#a879ff66;
-  box-shadow:0 2px 4px #0004,0 8px 16px #0003,0 20px 40px #0006,0 36px 64px -16px #000a,0 0 0 1px #ffffff0d inset,0 0 0 2px #8b5cf655,0 0 32px #8b5cf633;
+  box-shadow:0 2px 4px #0003,0 10px 20px #0003,0 24px 48px -8px #0007,0 44px 80px -20px #000b,0 0 0 1px #ffffff0d inset,0 0 0 2px #8b5cf655,0 0 36px #8b5cf626;
 }
 @media(prefers-reduced-motion:reduce){
   .yu-public-profile .profile-post{transition:none}
   .yu-public-profile .profile-post:hover{transform:none}
 }
-.yu-public-profile .profile-post header{border-bottom:1px solid #ffffff12}
-.yu-public-profile .profile-post footer,.yu-public-profile .profile-posts .profile-form{border-color:#ffffff16}
+/* Encabezado limpio: sin línea divisoria, avatar redondo y nombre destacado. */
+.yu-public-profile .profile-post header{border-bottom:0;padding:16px 18px 4px;gap:12px}
+.yu-public-profile .profile-post header img{width:44px;height:44px;border-radius:50%;border:2px solid #8b5cf655;box-shadow:0 4px 12px #0006}
+.yu-public-profile .profile-post header strong{font-size:15px;font-weight:800;color:#f5f1ff}
+/* Texto del post con más aire y mejor lectura. */
+.yu-public-profile .profile-post>p{padding:12px 18px 4px;font-size:15.5px;line-height:1.65;color:#e9e4f5}
+/* Pie moderno: acciones en píldoras suaves y fecha discreta a la derecha. */
+.yu-public-profile .profile-post footer{border-top:0;padding:12px 18px 16px;gap:8px;flex-wrap:wrap}
+.yu-public-profile .profile-post footer button,
+.yu-public-profile .profile-post footer a{
+  min-height:34px;padding:7px 13px;border-radius:999px;border:1px solid #ffffff14;
+  background:#ffffff08;color:#d9d2ea;font:700 13px/1 "DM Sans",sans-serif;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.yu-public-profile .profile-post footer button:hover,
+.yu-public-profile .profile-post footer a:hover{border-color:#8b5cf688;background:#8b5cf61f;color:#fff}
+.yu-public-profile .profile-post .profile-remove{border-color:#ff9b9b33;background:#ff9b9b0d;color:#ffb3b3}
+.yu-public-profile .profile-post .profile-star{border-color:#8b5cf644;background:#8b5cf612}
+.yu-public-profile .profile-post .profile-star[aria-pressed="true"]{border-color:#b45cff88;background:#8b5cf633}
+.yu-public-profile .profile-post-date{
+  margin-left:auto;color:#9a8fb3;font-size:12px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+}
+@media(max-width:520px){
+  .yu-public-profile .profile-post-date{margin-left:0;width:100%;text-align:right}
+}
+.yu-public-profile .profile-posts .profile-form{border-color:#ffffff16}
 .yu-public-profile .profile-empty{padding:30px 18px;border:1px dashed #8b5cf655;border-radius:16px;background:#100d18;color:#bdb1cf}
 .yu-public-profile .profile-avatar-menu{left:26px;top:calc(154px + 72px);border-color:#9b6bff88}
 .yu-public-profile .profile-avatar-manager{margin:18px 26px 0}

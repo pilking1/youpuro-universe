@@ -346,7 +346,7 @@
     const date = new Date(Number(post.created_at) * 1000);
     const time = node("time", "", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date));
     time.dateTime = date.toISOString();
-    who.append(node("strong", "", "@" + profile.username), time);
+    who.append(node("strong", "", "@" + profile.username));
     header.append(photo(profile.avatarUrl), who);
     if (owner) header.append(button("Eliminar", el => act(el, async () => {
       if (!confirm("¿Eliminar esta publicación?")) return;
@@ -354,6 +354,7 @@
       posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
     }), "profile-remove"));
     const footer = node("footer"), box = node("div", "profile-comments");
+    time.className = "profile-post-date";
     box.hidden = true;
     article.append(header, node("p", "", post.body), footer, box);
     if (canSocial) {
@@ -428,6 +429,7 @@
       const url = `${location.origin}/perfil/${encodeURIComponent(profile.username)}?post=${encodeURIComponent(post.id)}`;
       try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); }
     }));
+    footer.append(time);
     return article;
   }
   function renderPosts() {
