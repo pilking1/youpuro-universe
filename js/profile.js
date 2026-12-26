@@ -94,11 +94,13 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      if (["youpuro", "weilis"].includes(account.username.toLowerCase())) {
-        const isWeilis = account.username.toLowerCase() === "weilis";
+      if (["youpuro", "weilis", "pexvell"].includes(account.username.toLowerCase())) {
+        const key = account.username.toLowerCase();
+        const isWeilis = key === "weilis";
+        const isPexvell = key === "pexvell";
         const badge = node("img", "account-search-verified");
-        badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
-        badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.src = isPexvell ? "/assets/icons/verificacion-pexvell.svg" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.alt = isPexvell || isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
         name.append(" ", badge);
@@ -408,17 +410,22 @@
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
-        const isWeilis = profile.username.toLowerCase() === "weilis";
+        const key = profile.username.toLowerCase();
+        const isWeilis = key === "weilis";
+        const isPexvell = key === "pexvell";
+        const infoAvailable = key === "youpuro" || isWeilis;
         const badge = node("img", "yu-verified-badge");
-        badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
-        badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.src = isPexvell ? "/assets/icons/verificacion-pexvell.svg" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.alt = isPexvell ? "Personaje oficial verificado" : isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
-        badge.tabIndex = 0;
-        badge.dataset.verifiedInfo = profile.username.toLowerCase();
-        badge.setAttribute("role", "button");
-        badge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
-        badge.setAttribute("aria-haspopup", "dialog");
+        if (infoAvailable) {
+          badge.tabIndex = 0;
+          badge.dataset.verifiedInfo = key;
+          badge.setAttribute("role", "button");
+          badge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
+          badge.setAttribute("aria-haspopup", "dialog");
+        }
         $("username").append(badge);
       }
       if (profile.role === "owner") {
