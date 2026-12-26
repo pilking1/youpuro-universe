@@ -1,0 +1,6 @@
+-- Subconjunto del esquema de youpuro-universe-staging (leído el 2026-12-26).
+CREATE TABLE yu_accounts (id TEXT PRIMARY KEY, username TEXT NOT NULL COLLATE NOCASE UNIQUE, password_hash TEXT NOT NULL, recovery_hash TEXT NOT NULL, created_at INTEGER NOT NULL, username_normalized TEXT NOT NULL DEFAULT '', managed_by TEXT REFERENCES yu_accounts(id));
+CREATE TABLE reserved_names (name TEXT NOT NULL, normalized TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('personaje','cargo','marca','producto')), created_at INTEGER NOT NULL);
+CREATE TABLE yu_account_roles (user_id TEXT PRIMARY KEY REFERENCES yu_accounts(id) ON DELETE CASCADE, role TEXT NOT NULL CHECK (role IN ('owner','admin','moderator')), granted_by TEXT REFERENCES yu_accounts(id), created_at INTEGER NOT NULL);
+CREATE TABLE yu_account_bans (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES yu_accounts(id) ON DELETE CASCADE, actor_id TEXT NOT NULL REFERENCES yu_accounts(id), reason TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER, revoked_at INTEGER, revoked_by TEXT REFERENCES yu_accounts(id));
+CREATE TABLE yu_profile_posts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES yu_accounts(id) ON DELETE CASCADE, body TEXT NOT NULL, created_at INTEGER NOT NULL);

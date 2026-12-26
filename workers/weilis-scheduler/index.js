@@ -2,6 +2,37 @@ const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_OUTPUT = 220;
 const MAX_POST_CHARS = 1200;
 const LEASE_SECONDS = 15 * 60;
+const MAX_PROFILE_POSTS = 500;
+const DAY_SECONDS = 86400;
+
+// Weilis sin suspensión y administrada por una cuenta YouPuro owner también sin suspensión.
+// Parámetros: characterId, managerId, now, now.
+const ELIGIBLE_ACCOUNT = `
+  EXISTS (
+    SELECT 1 FROM yu_accounts a
+    JOIN yu_accounts o ON o.id = a.managed_by AND o.username = 'YouPuro' COLLATE NOCASE
+    JOIN yu_account_roles r ON r.user_id = o.id AND r.role = 'owner'
+    WHERE a.id = ? AND o.id = ?
+      AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id = a.id
+        AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))
+      AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id = o.id
+        AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))
+  )`;
+
+async function blockReason(db, character, now) {
+  const row = await db.prepare(`SELECT
+      ${ELIGIBLE_ACCOUNT} AS eligible,
+      EXISTS (SELECT 1 FROM yu_character_ai_settings
+        WHERE character_user_id = ? AND ai_enabled = 1 AND autonomous_enabled = 1) AS enabled,
+      (SELECT COUNT(*) FROM yu_profile_posts WHERE user_id = ?) AS posts,
+      (SELECT MAX(created_at) FROM yu_profile_posts WHERE user_id = ?) AS latest
+  `).bind(character.id, character.managed_by, now, now, character.id, character.id, character.id).first();
+  if (!row.eligible) return "account_suspended_or_manager_invalid";
+  if (!row.enabled) return "autonomy_disabled";
+  if (row.posts >= MAX_PROFILE_POSTS) return "profile_post_limit";
+  if (row.latest !== null && now - Number(row.latest) < DAY_SECONDS) return "less_than_24_hours_since_last_post";
+  return null;
+}
 
 function cleanDraft(value) {
   if (typeof value !== "string") return null;
@@ -15,7 +46,7 @@ function normalized(value) {
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-async function publishForWeilis(env, scheduledAt) {
+export async function publishForWeilis(env, scheduledAt) {
   const db = env.PARATI_DB;
   if (!db || !env.AI || typeof env.AI.run !== "function") throw new Error("scheduler_bindings_missing");
   const now = Math.floor(scheduledAt / 1000);
@@ -46,6 +77,9 @@ async function publishForWeilis(env, scheduledAt) {
   if (!lock.meta?.changes) return { skipped: "scheduler_already_running" };
 
   try {
+    const blocked = await blockReason(db, character, now);
+    if (blocked) return { skipped: blocked };
+
     const lastPost = await db.prepare(
       "SELECT id, body, created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1"
     ).bind(character.id).first();
@@ -83,10 +117,14 @@ async function publishForWeilis(env, scheduledAt) {
       String(lastPost?.body || "ninguna").slice(0, 500);
     const result = await env.AI.run(MODEL, {
       messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-      max_tokens: MAX_OUTPUT,
+      max_completion_tokens: MAX_OUTPUT,
+      // Sin razonamiento: con el límite de salida actual dejaría la respuesta vacía.
+      chat_template_kwargs: { enable_thinking: false },
       temperature: 0.8
     });
-    const body = cleanDraft(result?.response || result?.result || "");
+    const choice = result?.choices?.[0];
+    // Una respuesta cortada por el límite no se publica.
+    const body = choice?.finish_reason === "length" ? null : cleanDraft(choice?.message?.content);
     if (!body) return { skipped: "empty_or_invalid_ai_response" };
 
     const recent = await db.prepare(
@@ -97,30 +135,34 @@ async function publishForWeilis(env, scheduledAt) {
       return { skipped: "duplicate_post" };
     }
 
-    // Revalidar la pausa y la ventana de 24 h justo antes de publicar.
-    const currentSettings = await db.prepare(
-      "SELECT ai_enabled, autonomous_enabled FROM yu_character_ai_settings WHERE character_user_id = ? LIMIT 1"
-    ).bind(character.id).first();
-    if (!Number(currentSettings?.ai_enabled) || !Number(currentSettings?.autonomous_enabled)) {
-      return { skipped: "autonomy_disabled_during_generation" };
-    }
-    const latestPost = await db.prepare(
-      "SELECT created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1"
-    ).bind(character.id).first();
-    if (latestPost && now - Number(latestPost.created_at) < 86400) {
-      return { skipped: "new_post_created_during_generation" };
-    }
-
+    // Todas las condiciones se evalúan dentro de la misma sentencia que publica.
+    const publishedAt = Math.max(now, Math.floor(Date.now() / 1000));
     const postId = crypto.randomUUID();
     const draftId = crypto.randomUUID();
-    await db.batch([
-      db.prepare("INSERT INTO yu_profile_posts (id, user_id, body, created_at) VALUES (?, ?, ?, ?)")
-        .bind(postId, character.id, body, now),
+    const [inserted] = await db.batch([
+      db.prepare(`INSERT INTO yu_profile_posts (id, user_id, body, created_at)
+        SELECT ?, ?, ?, ?
+        WHERE ${ELIGIBLE_ACCOUNT}
+          AND EXISTS (SELECT 1 FROM yu_character_ai_settings
+            WHERE character_user_id = ? AND ai_enabled = 1 AND autonomous_enabled = 1)
+          AND NOT EXISTS (SELECT 1 FROM yu_profile_posts WHERE user_id = ? AND created_at > ?)
+          AND (SELECT COUNT(*) FROM yu_profile_posts WHERE user_id = ?) < ?`)
+        .bind(postId, character.id, body, publishedAt,
+          character.id, character.managed_by, publishedAt, publishedAt,
+          character.id,
+          character.id, publishedAt - DAY_SECONDS,
+          character.id, MAX_PROFILE_POSTS),
       db.prepare(`INSERT INTO yu_character_ai_drafts
         (id, character_user_id, body, status, created_at, reviewed_at, reviewed_by, published_post_id)
-        VALUES (?, ?, ?, 'published', ?, ?, ?, ?)`)
-        .bind(draftId, character.id, body, now, now, character.managed_by, postId)
+        SELECT ?, ?, ?, 'published', ?, ?, ?, ?
+        WHERE EXISTS (SELECT 1 FROM yu_profile_posts WHERE id = ?)`)
+        .bind(draftId, character.id, body, publishedAt, publishedAt, character.managed_by, postId, postId)
     ]);
+    if (!inserted.meta?.changes) {
+      const reason = await blockReason(db, character, publishedAt);
+      if (reason === "autonomy_disabled") return { skipped: "autonomy_disabled_during_generation" };
+      return { skipped: reason || "publish_conditions_changed" };
+    }
     return { published: true, postId, draftId };
   } finally {
     await db.prepare("UPDATE yu_character_ai_scheduler_lock SET lease_until = 0, updated_at = ? WHERE character_user_id = ?")
