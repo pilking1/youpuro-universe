@@ -75,7 +75,7 @@ async function loadState(db, characterId) {
   ]);
   return {
     settings: settings || { ai_enabled: 0, autonomous_enabled: 0, daily_generation_limit: MAX_DAILY_GENERATIONS },
-    usage: { day, used: Number(usage?.generation_count || 0), limit: MAX_DAILY_GENERATIONS },
+    usage: { day, used: Number(usage?.generation_count || 0), limit: Number(settings?.daily_generation_limit || MAX_DAILY_GENERATIONS) },
     examples: examples.results || [],
     drafts: drafts.results || []
   };
@@ -131,9 +131,19 @@ export async function onRequestPost(context) {
     if (body.action === "set_enabled") {
       if (typeof body.enabled !== "boolean") return fail(400, "invalid_setting", "Configuración no válida.");
       if (body.enabled && (!context.env?.AI || typeof context.env.AI.run !== "function")) return fail(503, "ai_binding_missing", "Primero configura el binding AI de Workers AI en Cloudflare Pages.");
-      await auth.db.prepare("UPDATE yu_character_ai_settings SET ai_enabled = ?, updated_at = ?, updated_by = ? WHERE character_user_id = ?")
+      await auth.db.prepare("UPDATE yu_character_ai_settings SET ai_enabled = ?, autonomous_enabled = CASE WHEN ? = 0 THEN 0 ELSE autonomous_enabled END, updated_at = ?, updated_by = ? WHERE character_user_id = ?")
+        .bind(body.enabled ? 1 : 0, body.enabled ? 1 : 0, now, auth.user.id, character.id).run();
+      return json({ ok: true, aiEnabled: body.enabled, autonomousEnabled: body.enabled ? undefined : false });
+    }
+
+    if (body.action === "set_autonomous") {
+      if (typeof body.enabled !== "boolean") return fail(400, "invalid_setting", "Configuración no válida.");
+      const settings = await auth.db.prepare("SELECT ai_enabled FROM yu_character_ai_settings WHERE character_user_id = ? LIMIT 1")
+        .bind(character.id).first();
+      if (body.enabled && !Number(settings?.ai_enabled)) return fail(409, "ai_disabled", "Activa primero la IA antes de permitir publicaciones autónomas.");
+      await auth.db.prepare("UPDATE yu_character_ai_settings SET autonomous_enabled = ?, updated_at = ?, updated_by = ? WHERE character_user_id = ?")
         .bind(body.enabled ? 1 : 0, now, auth.user.id, character.id).run();
-      return json({ ok: true, aiEnabled: body.enabled });
+      return json({ ok: true, autonomousEnabled: body.enabled });
     }
 
     if (body.action === "generate_draft") {
