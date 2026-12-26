@@ -54,7 +54,7 @@ export async function onRequestGet({ request, env }) {
             AND (b.expires_at IS NULL OR b.expires_at > ?)
         )
       ORDER BY p.created_at DESC LIMIT 80
-    `).bind(Math.floor(Date.now() / 1000)).all();
+    `).bind(savedOnly, actorHash || '', Math.floor(Date.now() / 1000)).all();
     const posts = [];
     for (const post of rows.results || []) {
       const [stars, saved] = await Promise.all([
