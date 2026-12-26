@@ -81,6 +81,24 @@ async function recordDeletion(db, postId, objectKey, status, attempts, lastError
   return id;
 }
 
+// Reserva atómica anti-concurrencia: marca la fila como 'processing' con una
+// fecha de expiración SOLO si otra solicitud no la tiene ya reservada. Devuelve
+// true cuando esta solicitud es la dueña del intento. Así, dos peticiones del
+// feed (o un feed y una retirada) nunca ejecutan el DELETE físico a la vez
+// sobre el mismo registro. Si el proceso muere a mitad, la reserva caduca a
+// los 120 s y la fila vuelve a ser procesable como 'pending'.
+// Exportado solo para pruebas de concurrencia; el uso interno es claimDeletion.
+export async function claimDeletionForTest(db, rowId) { return claimDeletion(db, rowId); }
+
+async function claimDeletion(db, rowId) {
+  const now = Math.floor(Date.now() / 1000);
+  const result = await db.prepare(`UPDATE yu_video_visor_deletions
+    SET status = 'processing', updated_at = ?, next_retry_at = ?
+    WHERE id = ? AND (status = 'pending' OR (status = 'processing' AND next_retry_at <= ?))`)
+    .bind(now, now + 120, rowId, now).run();
+  return !!result.meta?.changes;
+}
+
 async function attemptPhysicalDelete(env, db, row) {
   // row: { id, post_id, object_key, attempts }
   const now = Math.floor(Date.now() / 1000);
@@ -105,7 +123,7 @@ export async function processPendingVideoDeletions(env, db, limit = 5) {
   if (!db || !videoB2Config(env)) return 0;
   let rows;
   try {
-    rows = await db.prepare("SELECT id, post_id, object_key, attempts FROM yu_video_visor_deletions WHERE status = 'pending' AND next_retry_at <= ? ORDER BY next_retry_at ASC LIMIT ?")
+    rows = await db.prepare("SELECT id, post_id, object_key, attempts FROM yu_video_visor_deletions WHERE (status = 'pending' OR status = 'processing') AND next_retry_at <= ? ORDER BY next_retry_at ASC LIMIT ?")
       .bind(Math.floor(Date.now() / 1000), limit).all();
   } catch (error) {
     if (missingDeleteRegistry(error) || missingVideoStorage(error)) return 0;
@@ -113,6 +131,8 @@ export async function processPendingVideoDeletions(env, db, limit = 5) {
   }
   let processed = 0;
   for (const row of rows.results || []) {
+    // Solo quien reserva la fila ejecuta el borrado; el resto la salta.
+    if (!(await claimDeletion(db, row.id))) continue;
     await attemptPhysicalDelete(env, db, row);
     processed++;
   }
@@ -320,9 +340,13 @@ export async function onRequestDelete({ request, env }) {
       deletion = 'queued';
       try {
         const deletionId = await recordDeletion(db, id, post.b2ObjectKey, 'pending', 0, '');
-        const outcome = await attemptPhysicalDelete(env, db,
-          { id: deletionId, post_id: id, object_key: post.b2ObjectKey, attempts: 0 });
-        deletion = outcome === 'completed' ? 'completed' : 'queued';
+        // Reserva antes del primer intento: si otra solicitud ya está
+        // procesando esta misma fila, no se duplica el DELETE físico.
+        if (await claimDeletion(db, deletionId)) {
+          const outcome = await attemptPhysicalDelete(env, db,
+            { id: deletionId, post_id: id, object_key: post.b2ObjectKey, attempts: 0 });
+          deletion = outcome === 'completed' ? 'completed' : 'queued';
+        } else deletion = 'queued';
       } catch (error) {
         if (missingDeleteRegistry(error)) {
           // Registro aún no activado (falta la migración 0017): el vídeo ya

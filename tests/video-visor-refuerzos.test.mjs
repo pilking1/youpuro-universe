@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createSession } from '../functions/api/_account.js';
-import { onRequestGet, onRequestPost, onRequestDelete, processPendingVideoDeletions } from '../functions/api/video-visor.js';
+import { onRequestGet, onRequestPost, onRequestDelete, processPendingVideoDeletions, claimDeletionForTest } from '../functions/api/video-visor.js';
 import { parseVideoDurationSeconds } from '../functions/api/_b2-video.js';
 
 globalThis.crypto ??= webcrypto;
@@ -201,4 +201,36 @@ test('retirar un vídeo antiguo de ImageKit no toca B2', async () => {
   assert.equal((await done.json()).deletion, 'not_applicable');
   const rows = sqlite.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_deletions WHERE post_id = 'old-imagekit-post'").get();
   assert.equal(rows.n, 0);
+});
+
+test('concurrencia: dos procesados simultáneos no ejecutan dos veces el mismo borrado', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const id = crypto.randomUUID();
+  sqlite.prepare("INSERT INTO yu_video_visor_deletions (id, post_id, object_key, status, attempts, last_error, created_at, updated_at, next_retry_at) VALUES (?, 'b2-post-2', 'videos/verified-id/9999aaaabbbbcccc.mp4', 'pending', 1, 'test', ?, ?, ?)")
+    .run(id, now, now, 0);
+  // Dos reservas "simultáneas": la primera gana, la segunda no toca la fila.
+  const first = await claimDeletionForTest(db, id);
+  const second = await claimDeletionForTest(db, id);
+  assert.equal(first, true);
+  assert.equal(second, false);
+  const row = sqlite.prepare("SELECT status, next_retry_at FROM yu_video_visor_deletions WHERE id = ?").get(id);
+  assert.equal(row.status, 'processing');
+  assert.ok(row.next_retry_at > now, 'la reserva tiene expiración futura');
+  // Una reserva caducada vuelve a ser reclamable (proceso que murió a mitad).
+  sqlite.prepare("UPDATE yu_video_visor_deletions SET next_retry_at = 0 WHERE id = ?").run(id);
+  assert.equal(await claimDeletionForTest(db, id), true);
+  sqlite.prepare("DELETE FROM yu_video_visor_deletions WHERE id = ?").run(id);
+});
+
+test('una fila reservada por otro proceso no se reprocesa en el feed', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const id = crypto.randomUUID();
+  sqlite.prepare("INSERT INTO yu_video_visor_deletions (id, post_id, object_key, status, attempts, last_error, created_at, updated_at, next_retry_at) VALUES (?, 'b2-post-2', 'videos/verified-id/9999aaaabbbbcccc.mp4', 'processing', 1, '', ?, ?, ?)")
+    .run(id, now, now, now + 3600); // reservada y vigente: no debe tocarse
+  const processed = await processPendingVideoDeletions(env, db, 5);
+  assert.equal(processed, 0);
+  const row = sqlite.prepare("SELECT status, attempts FROM yu_video_visor_deletions WHERE id = ?").get(id);
+  assert.equal(row.status, 'processing');
+  assert.equal(row.attempts, 1);
+  sqlite.prepare("DELETE FROM yu_video_visor_deletions WHERE id = ?").run(id);
 });
