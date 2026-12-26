@@ -88,6 +88,7 @@
     setStatus("Cargando vídeos…");
     try {
       const data = await api("/api/video-visor?visitor=" + encodeURIComponent(visitorId) + (savedOnly ? "&saved=1" : ""));
+      if (data.storageReady === false) { publisher.hidden = true; feed.replaceChildren(); empty.hidden = true; setStatus("Vídeo Visor está preparado; falta activar su tabla en la base de datos."); return; }
       feed.replaceChildren(...data.posts.map(makeCard));
       totalStars = data.totalStars || 0; total.textContent = totalStars ? totalStars + " estrellas" : "";
       publisher.hidden = !data.canPublish;
