@@ -1,6 +1,6 @@
 # Weilis AI — configuración inicial
 
-Esta primera etapa añade una biblioteca de ejemplos, generación de borradores con Workers AI y aprobación manual desde el Centro de Personajes.
+Esta etapa añade una biblioteca de ejemplos, generación manual de borradores y publicación autónoma opcional de Weilis mediante un Worker con Cron Trigger.
 
 ## Seguridad y comportamiento
 
@@ -43,6 +43,7 @@ Después de aplicar la migración y configurar el binding:
 3. Agregar ejemplos de publicaciones y conversaciones.
 4. Activar la IA.
 5. Generar un borrador y revisarlo.
-6. Publicarlo manualmente solo si es correcto.
+6. Activar la publicación autónoma solo cuando hayas comprobado su comportamiento en staging. Puedes desactivarla en cualquier momento.
 
 La publicación autónoma y el aprendizaje automático de conversaciones de usuarios no forman parte de esta primera etapa.
+\n\n## Worker de publicación automática (staging)\n\nEl Worker `workers/weilis-scheduler` usa Cron Trigger cada hora, comprueba la configuración en D1 y publica solo si la IA y la autonomía están activas y han pasado 24 horas desde la última publicación de Weilis. Usa un lease D1 para evitar ejecuciones simultáneas, un límite diario configurable de hasta 10 generaciones y evita duplicados exactos recientes. Su configuración incluida apunta únicamente a la base de datos staging. El Worker no ofrece endpoint público de publicación.\n
