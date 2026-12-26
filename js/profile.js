@@ -94,10 +94,10 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      if (["youpuro", "weilis", "pexvell"].includes(account.username.toLowerCase())) {
+      if (["youpuro", "weilis", "pexvell", "pyrapuro"].includes(account.username.toLowerCase())) {
         const key = account.username.toLowerCase();
         const isWeilis = key === "weilis";
-        const isPexvell = key === "pexvell";
+        const isPexvell = key === "pexvell" || key === "pyrapuro";
         const badge = node("img", "account-search-verified");
         badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
         badge.alt = isPexvell || isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
@@ -205,7 +205,7 @@
         link.href = "/perfil/" + encodeURIComponent(account.username);
         link.setAttribute("aria-label", "Ver perfil de " + account.username + ", personaje oficial verificado");
         const badge = node("img", "profile-relevant-verification");
-        badge.src = key === "pexvell"
+        badge.src = key === "pexvell" || key === "pyrapuro"
           ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png"
           : key === "weilis"
             ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
@@ -469,8 +469,8 @@
       if (profile.verified) {
         const key = profile.username.toLowerCase();
         const isWeilis = key === "weilis";
-        const isPexvell = key === "pexvell";
-        const infoAvailable = key === "youpuro" || isWeilis || isPexvell;
+        const isPexvell = key === "pexvell" || key === "pyrapuro";
+        const infoAvailable = key === "youpuro" || isWeilis || key === "pexvell";
         const badge = node("img", "yu-verified-badge");
         badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
         badge.alt = isPexvell ? "Personaje oficial verificado" : isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
