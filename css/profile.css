@@ -214,3 +214,19 @@
   background:#8b5cf6;color:#fff;font:700 13px "DM Sans",sans-serif;
 }
 @media(max-width:520px){.yu-verified-dialog-panel{padding:21px}}
+
+
+/* Descubrimiento aleatorio de personajes relacionados. */
+.profile-relevant{margin:22px 0 26px;padding:17px;border:1px solid #8b5cf655;border-radius:18px;background:linear-gradient(145deg,#171020,#0d1013)}
+.profile-relevant[hidden]{display:none!important}
+.profile-relevant h2{margin:0 0 5px;font:800 25px/1.1 "Barlow Condensed",sans-serif}
+.profile-relevant-hint{margin:0 0 13px;color:#bdb1cf;font-size:13px;line-height:1.5}
+.profile-relevant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profile-relevant-person{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #8b5cf644;border-radius:13px;background:#ffffff08;color:#f5f1ff;text-decoration:none}
+.profile-relevant-person:hover,.profile-relevant-person:focus-visible{border-color:#39ff88;background:#39ff8810}
+.profile-relevant-person .account-search-avatar{width:42px;height:42px;flex:none}
+.profile-relevant-identity{display:grid;gap:4px;min-width:0}
+.profile-relevant-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.profile-relevant-identity small{color:#cbd1dc;font-size:9px;font-weight:900;letter-spacing:.12em}
+.profile-relevant-arrow{margin-left:auto;color:#39ff88}
+@media(max-width:520px){.profile-relevant{padding:14px}.profile-relevant-grid{grid-template-columns:1fr}.profile-relevant-person{padding:9px}.profile-relevant-identity strong{font-size:14px}}
