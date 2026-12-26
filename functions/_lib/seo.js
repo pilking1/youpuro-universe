@@ -83,6 +83,10 @@ export function robotsForPath(pathname) {
       pathname === '/manifest.json') {
     return null;
   }
+  // El post incrustable es un marco para sitios externos, no una página indexable.
+  if (pathname.startsWith('/embed/')) {
+    return NOINDEX;
+  }
   if (pathname.startsWith('/admin') || pathname === '/cuenta-suspendida.html' || pathname === '/404.html') {
     return NOINDEX;
   }
