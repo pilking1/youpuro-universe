@@ -239,6 +239,10 @@
   };
   const applyProfileColor = color => {
     const values = PROFILE_PALETTE[color] || PROFILE_PALETTE.violet;
+    const root = document.querySelector(".yu-public-profile");
+    root?.style.setProperty("--profile-dark", values[0]);
+    root?.style.setProperty("--profile-accent", values[1]);
+    root?.style.setProperty("--profile-glow", values[2]);
     $("card")?.style.setProperty("--profile-dark", values[0]);
     $("card")?.style.setProperty("--profile-accent", values[1]);
     $("card")?.style.setProperty("--profile-glow", values[2]);
