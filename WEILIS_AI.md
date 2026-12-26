@@ -24,7 +24,7 @@ Esta etapa añade una biblioteca de ejemplos, generación manual de borradores y
 6. Probar la biblioteca, la generación manual, la cuota diaria, la pausa de autonomía y la publicación programada antes de activar la autonomía.
 
 **No configurar bindings, aplicar migraciones ni desplegar el Worker en producción en esta etapa.** Cualquier paso a producción requiere aprobación explícita posterior.
-El endpoint usa el modelo `@cf/meta/llama-3.2-3b-instruct`. No hay llamada a Workers AI si la función está desactivada o falta el binding.
+La generación usa el modelo `@cf/google/gemma-4-26b-a4b-it`, disponible en Workers AI Free según el catálogo vigente. No hay llamada a Workers AI si la función está desactivada o falta el binding.
 
 ## Cuota y facturación
 
