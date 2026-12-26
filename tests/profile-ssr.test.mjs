@@ -99,7 +99,7 @@ test('la cuenta oficial muestra insignias gráficas, no texto plano', async () =
   const html = await res.text();
   assert.equal(res.status, 200);
   // Insignia verde de verificación como componente gráfico independiente.
-  assert.match(html, /<img class="yu-verified-badge" src="\/assets\/icons\/verificacion-oficial\.svg" alt="Cuenta oficial verificada"[^>]*draggable="false">/);
+  assert.match(html, /<img class="yu-verified-badge" src="https:\/\/ik\.imagekit\.io\/80uel7cu5\/1798273027541\.png" alt="Cuenta oficial verificada"[^>]*draggable="false">/);
   // OWNER como chip dorado independiente, dependiente del rol real (u1 es owner).
   assert.match(html, /<span class="yu-owner-badge"[^>]*>OWNER<\/span>/);
   // Nada de texto plano descriptivo junto al nombre.

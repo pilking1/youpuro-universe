@@ -148,7 +148,7 @@ async function renderProfile(context) {
     ? 'https://ik.imagekit.io/80uel7cu5/1798231171860.png'
     : usernameKey === 'weilis'
       ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
-      : '/assets/icons/verificacion-oficial.svg';
+      : 'https://ik.imagekit.io/80uel7cu5/1798273027541.png';
   const verifiedBadgeLabel = usernameKey === 'youpuro' ? 'Cuenta oficial verificada' : 'Personaje oficial verificado';
   const hasVerifiedInfo = ['youpuro', 'weilis', 'pexvell'].includes(usernameKey);
   const verifiedBadge = verified

@@ -99,7 +99,7 @@
         const isWeilis = key === "weilis";
         const isPexvell = key === "pexvell";
         const badge = node("img", "account-search-verified");
-        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798231171860.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798231171860.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
         badge.alt = isPexvell || isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
@@ -415,7 +415,7 @@
         const isPexvell = key === "pexvell";
         const infoAvailable = key === "youpuro" || isWeilis || isPexvell;
         const badge = node("img", "yu-verified-badge");
-        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798231171860.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
+        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798231171860.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
         badge.alt = isPexvell ? "Personaje oficial verificado" : isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
         badge.title = badge.alt;
         badge.draggable = false;
