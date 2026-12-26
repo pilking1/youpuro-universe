@@ -11,8 +11,9 @@ function render(){
  $("#ai-status").textContent=enabled?"ACTIVADA":"DESACTIVADA";
  $("#ai-status").classList.toggle("enabled",enabled);
  $("#ai-toggle").textContent=enabled?"Desactivar IA":"Activar IA";
- $("#ai-toggle").disabled=false;
- $("#ai-generate").disabled=!enabled;
+ $("#ai-toggle").disabled=!state.aiAvailable;
+ $("#ai-generate").disabled=!enabled||!state.aiAvailable;
+ $("#ai-binding-note").textContent=state.aiAvailable?"Workers AI está conectado. La IA solo generará borradores y respetará el límite diario de 10 generaciones.":"Falta configurar el binding AI de Workers AI en Cloudflare Pages. La IA seguirá desactivada hasta conectarlo.";
  $("#ai-usage").textContent=state.usage.used+" de "+state.usage.limit+" generaciones · "+state.usage.day+" UTC";
  $("#ai-examples").innerHTML=state.examples.length?state.examples.map(x=>'<article class="ai-item"><div class="ai-meta">'+esc(x.category)+' · '+new Date(x.created_at*1000).toLocaleString()+'</div><p>'+esc(x.body)+'</p><div class="ai-actions"><button class="danger" data-delete-example="'+esc(x.id)+'" type="button">Eliminar ejemplo</button></div></article>').join(""):'<div class="ai-empty">Todavía no hay ejemplos. Agrega publicaciones para comenzar a enseñar a Weilis.</div>';
  $("#ai-drafts").innerHTML=state.drafts.length?state.drafts.map(x=>'<article class="ai-item"><div class="ai-meta">'+esc(x.status)+' · '+new Date(x.created_at*1000).toLocaleString()+'</div><p>'+esc(x.body)+'</p>'+(x.status==="pending"?'<div class="ai-actions"><button data-publish="'+esc(x.id)+'" type="button">Publicar en Weilis</button><button class="danger" data-reject="'+esc(x.id)+'" type="button">Rechazar</button></div>':'')+'</article>').join(""):'<div class="ai-empty">Todavía no hay borradores.</div>';
