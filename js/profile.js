@@ -466,7 +466,7 @@
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
-      if (profile.verified) {
+      if (profile.verified || ["youpuro", "weilis", "pexvell", "pyrapuro"].includes(profile.username.toLowerCase())) {
         const key = profile.username.toLowerCase();
         const isWeilis = key === "weilis";
         const isPexvell = key === "pexvell" || key === "pyrapuro";
