@@ -88,7 +88,7 @@ export async function onRequestGet(context) {
     const character = await weilis(auth.db, auth.user.id);
     if (!character) return fail(404, "weilis_account_missing", "Primero debes crear la cuenta oficial de Weilis desde el Centro de Personajes.");
     await ensureSettings(auth.db, character.id, auth.user.id, Math.floor(Date.now() / 1000));
-    return json({ ok: true, character: { username: character.username }, ...(await loadState(auth.db, character.id)) });
+    return json({ ok: true, aiAvailable: !!context.env?.AI && typeof context.env.AI.run === "function", character: { username: character.username }, ...(await loadState(auth.db, character.id)) });
   } catch {
     return fail(500, "weilis_ai_load_failed", "No se pudo cargar el centro de aprendizaje de Weilis.");
   }
@@ -130,6 +130,7 @@ export async function onRequestPost(context) {
 
     if (body.action === "set_enabled") {
       if (typeof body.enabled !== "boolean") return fail(400, "invalid_setting", "Configuración no válida.");
+      if (body.enabled && (!context.env?.AI || typeof context.env.AI.run !== "function")) return fail(503, "ai_binding_missing", "Primero configura el binding AI de Workers AI en Cloudflare Pages.");
       await auth.db.prepare("UPDATE yu_character_ai_settings SET ai_enabled = ?, updated_at = ?, updated_by = ? WHERE character_user_id = ?")
         .bind(body.enabled ? 1 : 0, now, auth.user.id, character.id).run();
       return json({ ok: true, aiEnabled: body.enabled });
