@@ -180,3 +180,14 @@ Antes de activar cuentas en producción:
 7. Verificar que la cuenta owner está protegida y que la versión pública funciona antes de anunciar la activación.
 
 La validación automatizada con una D1 temporal no sustituye la copia de seguridad ni la prevalidación de los datos reales de producción.
+
+## Vídeo Visor
+
+- Ruta pública: `/video-visor/`; es una experiencia independiente de Visor y Texto Visor.
+- Solo las cuentas verificadas incluidas en la lista de autorización del servidor (`YouPuro`, `Weilis`, `PexVell` y `Pyrapuro`) pueden solicitar credenciales de subida y publicar. La restricción se comprueba en Pages Functions, no solo en la interfaz.
+- Los vídeos se suben directamente a ImageKit mediante una firma temporal generada en el servidor. La clave privada nunca se envía al navegador.
+- Configurar también la variable de entorno `IMAGEKIT_PUBLIC_KEY` en Cloudflare Pages; `IMAGEKIT_PRIVATE_KEY` ya debe estar configurada. No guardar claves en el repositorio.
+- La carpeta de publicación es `/YouPuro Universe/Videos`. El servidor verifica el identificador del archivo con la API de ImageKit y exige que sea un vídeo de esa carpeta y que no supere 50 MB.
+- La interfaz limita los archivos a MP4, WebM o MOV, 50 MB y 90 segundos. El límite de duración se valida en el navegador; el tamaño y tipo se vuelven a comprobar en el servidor.
+- Aplicar `migrations/0015_video_visor.sql` una sola vez a la D1 de destino después de hacer respaldo y verificar el binding `PARATI_DB`. No ejecutar la migración sobre una base distinta ni repetirla manualmente si ya figura aplicada.
+- La lista de cuentas verificadas está definida en `functions/api/video-visor.js` y `functions/api/video-visor-upload.js`; al conceder una nueva verificación hay que actualizar ambas listas y sus pruebas.
