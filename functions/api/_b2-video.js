@@ -109,8 +109,11 @@ export async function presignVideoUrl(env, method, key, { expiresSeconds = 600, 
   const path = `/${awsEncode(cfg.bucket)}/${encodeKey(key)}`;
   const url = new URL(cfg.endpoint + path);
 
+  // Nota de compatibilidad con B2: en URLs prefirmadas solo se firma "host".
+  // Firmar también "content-type" hace que B2 devuelva SignatureDoesNotMatch
+  // (verificado contra el endpoint real). El cliente sigue enviando el
+  // Content-Type en la subida, pero no forma parte de la firma prefirmada.
   const signedHeadersList = ['host'];
-  if (method === 'PUT' && contentType) signedHeadersList.push('content-type');
 
   url.searchParams.set('X-Amz-Algorithm', 'AWS4-HMAC-SHA256');
   url.searchParams.set('X-Amz-Credential', `${cfg.keyId}/${scope}`);
@@ -124,7 +127,7 @@ export async function presignVideoUrl(env, method, key, { expiresSeconds = 600, 
     .map(([k, v]) => `${awsEncode(k)}=${awsEncode(v)}`)
     .join('&');
   const canonicalHeaders = signedHeadersList
-    .map(name => `${name}:${name === 'host' ? url.host : contentType.trim()}\n`)
+    .map(name => `${name}:${url.host}\n`)
     .join('');
   const signedHeaders = signedHeadersList.join(';');
   const payloadHash = 'UNSIGNED-PAYLOAD';
