@@ -413,7 +413,7 @@
         const key = profile.username.toLowerCase();
         const isWeilis = key === "weilis";
         const isPexvell = key === "pexvell";
-        const infoAvailable = key === "youpuro" || isWeilis;
+        const infoAvailable = key === "youpuro" || isWeilis || isPexvell;
         const badge = node("img", "yu-verified-badge");
         badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798231171860.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
         badge.alt = isPexvell ? "Personaje oficial verificado" : isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
