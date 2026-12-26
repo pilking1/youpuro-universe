@@ -67,6 +67,7 @@
   <link rel="shortcut icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png" type="image/png">
   <link rel="apple-touch-icon" href="https://i.postimg.cc/fRbFMHWx/file-000000000508821288d316ace8fa2965.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/visor-selector.css">
   <link rel="stylesheet" href="/css/account.css">
   <title>YouPuro Universe | El universo YouPuro</title>
   <link rel="stylesheet" href="/css/logo-brand.css">
@@ -101,7 +102,7 @@
           <a href="/?character=eztelion-7#explorar">Eztélion-7</a>
         </div>
       </details>
-      <a href="#galerias">Galería 3D</a>
+      <a href="#visor-experiencias">Experiencias del Visor</a>
       <a href="/galeria/#explorar">Biblioteca</a>
       <details class="nav-dropdown nav-universe-dropdown">
         <summary>Explorar universo <span aria-hidden="true">⌄</span></summary>
@@ -155,14 +156,35 @@
       </div>
       <a class="parati-entry-button" href="/visor/">Visor <span aria-hidden="true">↗</span></a>
     </section>
-    <section class="section gallery-hub" id="galerias">
-      <aside class="gallery-hub-panel gallery-hub-3d" aria-label="Galería tridimensional">
-        <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA INTERACTIVA</p><h2>Galería 3D</h2></div><span class="count" id="home-3d-count">Explora los fondos</span></div>
-        <div class="home-3d-stage" id="home-3d-stage" aria-live="polite"><p class="home-3d-empty">Cargando colección…</p></div>
-        <div class="home-3d-controls"><button type="button" data-home-3d-prev aria-label="Imagen anterior">‹</button><span id="home-3d-position">01 / 01</span><button type="button" data-home-3d-next aria-label="Imagen siguiente">›</button></div>
-        <p class="home-3d-hint">Usa las flechas para explorar. Selecciona una imagen para verla.</p>
-      </aside>
-      <a class="gallery-more-link gallery-more-link-middle" href="/galeria/">Ver más… <span aria-hidden="true">↗</span></a>
+    <section class="section home-visor-cards" id="visor-experiencias" aria-label="Experiencias del Visor">
+      <div class="visor-selector-hero home-visor-cards-heading">
+        <p class="visor-selector-kicker">✦ ELIGE TU EXPERIENCIA</p>
+        <h2>Visor</h2>
+        <p>Descubre imágenes, vídeos verticales y palabras inesperadas del universo YouPuro.</p>
+      </div>
+      <div class="visor-selector-options">
+        <a class="visor-option visor-option--images" href="/parati/">
+          <span class="visor-option-index">01 / IMÁGENES</span>
+          <span class="visor-option-symbol" aria-hidden="true">✦</span>
+          <strong>Visor de fondo de pantalla</strong>
+          <span>Desliza, descubre imágenes y dales estrella con un doble toque.</span>
+          <b>ENTRAR AL VISOR ↗</b>
+        </a>
+        <a class="visor-option visor-option--text" href="/texto-visor/">
+          <span class="visor-option-index">02 / PALABRAS</span>
+          <span class="visor-option-symbol" aria-hidden="true">Aa</span>
+          <strong>Texto Visor</strong>
+          <span>Lee publicaciones recomendadas al azar y marca tus textos favoritos.</span>
+          <b>ENTRAR A TEXTO VISOR ↗</b>
+        </a>
+        <a class="visor-option visor-option--video" href="/video-visor/">
+          <span class="visor-option-index">03 / VÍDEOS</span>
+          <span class="visor-option-symbol" aria-hidden="true">▶</span>
+          <strong>Vídeo Visor</strong>
+          <span>Vídeos verticales publicados por las cuentas verificadas de YouPuro.</span>
+          <b>ENTRAR A VÍDEO VISOR ↗</b>
+        </a>
+      </div>
     </section>
     
     <section class="section home-library-fallback" id="explorar">
@@ -195,7 +217,7 @@
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/js/catalog.js" defer></script><script src="/js/app.js" defer></script><script src="/js/home-gallery3d.js" defer></script>
+  <script src="/js/catalog.js" defer></script><script src="/js/app.js" defer></script>
 <script src="/js/logo-aura.js" defer></script>
 <script src="/js/account.js" defer></script>
 </body>
