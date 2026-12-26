@@ -117,21 +117,24 @@
     try {
       const duration = await readDuration(file);
       if (!Number.isFinite(duration) || duration > 90) throw new Error("El vídeo no puede superar los 90 segundos.");
+      const extByType = {"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
+      const extension = extByType[file.type];
+      if (!extension) throw new Error("Elige un MP4, WebM o MOV de hasta 50 MB.");
       setStatus("Preparando subida segura…");
-      const auth = await api("/api/video-visor-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-      const upload = new FormData();
-      upload.append("file",file,file.name);
-      upload.append("fileName",file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100));
-      upload.append("folder",auth.folder);
-      upload.append("useUniqueFileName","true");
-      upload.append("token",auth.token); upload.append("expire",String(auth.expire));
-      upload.append("signature",auth.signature); upload.append("publicKey",auth.publicKey);
-      setStatus("Subiendo vídeo a ImageKit…");
-      const response = await fetch("https://upload.imagekit.io/api/v1/files",{method:"POST",body:upload});
-      const uploaded = await response.json().catch(() => ({}));
-      if (!response.ok || !uploaded.fileId) throw new Error(uploaded.message || "ImageKit no pudo recibir el vídeo.");
+      const auth = await api("/api/video-visor-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({extension,sizeBytes:file.size})});
+      if (!auth.uploadUrl || !auth.objectKey) throw new Error("No se pudo autorizar la subida.");
+      setStatus("Subiendo vídeo…");
+      await new Promise((resolve,reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", auth.uploadUrl);
+        xhr.setRequestHeader("Content-Type", auth.contentType || file.type);
+        xhr.upload.onprogress = event => { if (event.lengthComputable && event.total) setStatus("Subiendo vídeo… " + Math.round(event.loaded * 100 / event.total) + "%"); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error("El almacenamiento no pudo recibir el vídeo."));
+        xhr.onerror = () => reject(new Error("No se pudo subir el vídeo. Comprueba tu conexión."));
+        xhr.send(file);
+      });
       setStatus("Publicando vídeo…");
-      await api("/api/video-visor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"publish",fileId:uploaded.fileId,title:titleInput.value})});
+      await api("/api/video-visor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"publish",objectKey:auth.objectKey,title:titleInput.value})});
       form.reset(); setStatus("Vídeo publicado correctamente."); await load();
     } catch (error) { setStatus(error.message || "No se pudo publicar el vídeo.",true); }
     finally { submit.disabled = false; }

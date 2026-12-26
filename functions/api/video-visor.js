@@ -1,11 +1,16 @@
 import { json, fail, getSessionUser, checkOrigin, readJson, accountActorHash, hashHex, consumeRateLimit, avatarImageUrl } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
+import {
+  VIDEO_MAX_BYTES, VIDEO_TYPES, isValidVideoKey, videoExtension,
+  videoB2Config, presignVideoUrl, b2VideoRequest
+} from './_b2-video.js';
 
 const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
 const validVisitor = value => typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value);
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
 const MAX_TITLE = 90;
 const missingVideoStorage = error => /no such table: (main\.)?yu_video_visor_(posts|reactions)\b/i.test(String(error?.message || error));
+const missingB2Columns = error => /no such column: (p\.)?(storage|b2_object_key)\b/i.test(String(error?.message || error));
 
 async function session(request, db) {
   const user = await getSessionUser(request, db);
@@ -34,6 +39,20 @@ async function imageKitFile(env, fileId) {
   return file;
 }
 
+// Verifica en B2 que el objeto existe, tiene un tamaño entre 1 byte y 50 MB
+// y un Content-Type de vídeo admitido coherente con su extensión.
+async function b2VideoFile(env, objectKey) {
+  if (!isValidVideoKey(objectKey)) return null;
+  const head = await b2VideoRequest(env, 'HEAD', objectKey);
+  if (!head.ok) return null;
+  const size = Number(head.headers.get('content-length'));
+  if (!Number.isFinite(size) || size < 1 || size > VIDEO_MAX_BYTES) return null;
+  const ext = videoExtension(objectKey);
+  const contentType = (head.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!ext || VIDEO_TYPES[ext] !== contentType) return null;
+  return { size, contentType };
+}
+
 export async function onRequestGet({ request, env }) {
   const db = env?.PARATI_DB;
   if (!db) return fail(503, 'video_storage_pending', 'Vídeo Visor aún no está configurado.');
@@ -45,9 +64,9 @@ export async function onRequestGet({ request, env }) {
     const visitor = url.searchParams.get('visitor');
     const actorHash = await actor(request, db, visitor);
     const savedOnly = url.searchParams.get('saved') === '1' ? 1 : 0;
-    const rows = await db.prepare(`
+    const selectFeed = withB2 => db.prepare(`
       SELECT p.id, p.video_url AS videoUrl, p.title, p.created_at AS createdAt,
-             a.username, a.id AS userId, a.avatar_url AS avatarUrl
+             a.username, a.id AS userId, a.avatar_url AS avatarUrl${withB2 ? ", p.storage AS storage, p.b2_object_key AS b2ObjectKey" : ""}
       FROM yu_video_visor_posts p JOIN yu_accounts a ON a.id = p.user_id
       WHERE p.status = 'published'
         AND (? = 0 OR EXISTS (SELECT 1 FROM yu_video_visor_reactions r WHERE r.post_id = p.id AND r.visitor_hash = ? AND r.reaction = 'save'))
@@ -58,6 +77,14 @@ export async function onRequestGet({ request, env }) {
         )
       ORDER BY p.created_at DESC LIMIT 80
     `).bind(savedOnly, actorHash || '', Math.floor(Date.now() / 1000)).all();
+    let rows;
+    try {
+      rows = await selectFeed(true);
+    } catch (error) {
+      // Base aún sin la migración 0016: se sirven solo los vídeos de ImageKit.
+      if (!missingB2Columns(error)) throw error;
+      rows = await selectFeed(false);
+    }
     const posts = [];
     for (const post of rows.results || []) {
       const [stars, saved] = await Promise.all([
@@ -65,7 +92,17 @@ export async function onRequestGet({ request, env }) {
         actorHash ? db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'save'").bind(post.id, actorHash).first() : null
       ]);
       const starred = actorHash ? await db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'star'").bind(post.id, actorHash).first() : null;
-      posts.push({ id: post.id, videoUrl: post.videoUrl, title: post.title, createdAt: post.createdAt,
+      // Vídeo B2 privado: URL prefirmada de lectura (1 hora) con Range.
+      // Vídeo antiguo de ImageKit: se conserva su URL existente.
+      let videoUrl = post.videoUrl;
+      if (post.storage === 'b2' && post.b2ObjectKey && isValidVideoKey(post.b2ObjectKey)) {
+        try {
+          videoUrl = await presignVideoUrl(env, 'GET', post.b2ObjectKey, { expiresSeconds: 3600 });
+        } catch {
+          continue;
+        }
+      }
+      posts.push({ id: post.id, videoUrl, title: post.title, createdAt: post.createdAt,
         username: post.username, avatarUrl: avatarImageUrl(post.userId, post.avatarUrl),
         stars: Number(stars?.n) || 0, starred: !!starred, saved: !!saved });
     }
@@ -79,7 +116,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const db = env?.PARATI_DB;
-  if (!db || !env.IMAGEKIT_PRIVATE_KEY) return fail(503, 'video_storage_pending', 'Vídeo Visor aún no está configurado.');
+  if (!db) return fail(503, 'video_storage_pending', 'Vídeo Visor aún no está configurado.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   try {
     const body = await readJson(request);
@@ -89,17 +126,39 @@ export async function onRequestPost({ request, env }) {
       if (current.response) return current.response;
       if (!VERIFIED_CREATORS.has(current.user.username.toLowerCase()))
         return fail(403, 'verified_only', 'Solo las cuentas verificadas pueden publicar vídeos.');
-      if (typeof body.fileId !== 'string' || body.fileId.length > 128)
-        return fail(400, 'invalid_video', 'Vídeo no válido.');
       const title = typeof body.title === 'string' ? body.title.trim() : '';
       if (title.length > MAX_TITLE || /[\u0000-\u001f\u007f]/.test(title))
         return fail(400, 'invalid_title', 'El título admite hasta 90 caracteres.');
       if (await consumeRateLimit(db, 'video-publish:' + current.user.id, 5, 3600))
         return fail(429, 'rate_limited', 'Has publicado demasiados vídeos. Inténtalo más tarde.');
-      const file = await imageKitFile(env, body.fileId);
-      if (!file) return fail(400, 'invalid_video', 'El archivo no es un vídeo válido de la carpeta de Vídeo Visor.');
       const id = crypto.randomUUID();
       const now = Math.floor(Date.now() / 1000);
+      // Publicación nueva en B2 privado: el cliente indica la clave del objeto
+      // ya subido y el servidor la verifica con HEAD antes de registrarla.
+      // La clave debe pertenecer al propio usuario (videos/<userId>/...).
+      if (typeof body.objectKey === 'string' && body.objectKey) {
+        if (!videoB2Config(env)) return fail(503, 'video_storage_pending', 'El almacenamiento de vídeos B2 aún no está configurado.');
+        if (!isValidVideoKey(body.objectKey) || !body.objectKey.startsWith(`videos/${current.user.id}/`))
+          return fail(400, 'invalid_video', 'El archivo no es un vídeo válido de la carpeta de Vídeo Visor.');
+        const file = await b2VideoFile(env, body.objectKey);
+        if (!file) return fail(400, 'invalid_video', 'El archivo no es un vídeo válido de la carpeta de Vídeo Visor.');
+        try {
+          await db.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at, storage, b2_object_key) VALUES (?, ?, ?, ?, ?, ?, 'b2', ?)")
+            .bind(id, current.user.id, 'b2:' + body.objectKey, '', title, now, body.objectKey).run();
+        } catch (error) {
+          if (!missingB2Columns(error)) throw error;
+          return fail(503, 'video_storage_pending', 'La base de datos de Vídeo Visor aún no está actualizada para B2.');
+        }
+        let videoUrl = '';
+        try { videoUrl = await presignVideoUrl(env, 'GET', body.objectKey, { expiresSeconds: 3600 }); } catch { videoUrl = ''; }
+        return json({ ok: true, post: { id, videoUrl, title, createdAt: now, username: current.user.username, stars: 0, starred: false, saved: false } }, 201);
+      }
+      // Compatibilidad: publicación de un vídeo antiguo de ImageKit.
+      if (!env.IMAGEKIT_PRIVATE_KEY) return fail(503, 'video_storage_pending', 'Vídeo Visor aún no está configurado.');
+      if (typeof body.fileId !== 'string' || body.fileId.length > 128)
+        return fail(400, 'invalid_video', 'Vídeo no válido.');
+      const file = await imageKitFile(env, body.fileId);
+      if (!file) return fail(400, 'invalid_video', 'El archivo no es un vídeo válido de la carpeta de Vídeo Visor.');
       await db.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(id, current.user.id, file.fileId, file.url, title, now).run();
       return json({ ok: true, post: { id, videoUrl: file.url, title, createdAt: now, username: current.user.username, stars: 0, starred: false, saved: false } }, 201);
