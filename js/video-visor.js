@@ -1,0 +1,136 @@
+(() => {
+  "use strict";
+  const feed = document.getElementById("video-visor-feed");
+  const status = document.getElementById("video-visor-status");
+  const empty = document.getElementById("video-visor-empty");
+  const publisher = document.getElementById("video-visor-publisher");
+  const form = document.getElementById("video-visor-form");
+  const fileInput = document.getElementById("video-visor-file");
+  const titleInput = document.getElementById("video-visor-title");
+  const total = document.getElementById("video-visor-total");
+  const VISITOR_KEY = "yu-video-visor-visitor";
+  const verifiedNames = new Set(["youpuro","weilis","pexvell","pyrapuro"]);
+  let visitorId = "";
+  try {
+    visitorId = localStorage.getItem(VISITOR_KEY) || crypto.randomUUID();
+    localStorage.setItem(VISITOR_KEY, visitorId);
+  } catch { visitorId = crypto.randomUUID(); }
+  let totalStars = 0, observer;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const defaultAvatar = "/assets/icons/avatar-default.svg";
+  async function api(path, options = {}) {
+    const response = await fetch(path, { credentials:"same-origin", cache:"no-store", ...options });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) throw new Error(data.error || "No se pudo completar la solicitud.");
+    return data;
+  }
+  function setStatus(message, error = false) { status.textContent = message; status.style.color = error ? "#ff8b9e" : ""; }
+  function makeCard(post) {
+    const article = document.createElement("article"); article.className = "video-visor-card"; article.dataset.id = post.id;
+    const video = document.createElement("video");
+    video.src = post.videoUrl; video.playsInline = true; video.loop = true; video.muted = true; video.preload = "metadata";
+    video.setAttribute("playsinline",""); video.setAttribute("webkit-playsinline","");
+    const sound = document.createElement("button"); sound.className = "video-visor-sound"; sound.type = "button"; sound.textContent = "🔇"; sound.setAttribute("aria-label","Activar sonido");
+    sound.addEventListener("click", () => { video.muted = !video.muted; sound.textContent = video.muted ? "🔇" : "🔊"; sound.setAttribute("aria-label",video.muted ? "Activar sonido" : "Silenciar"); });
+    const overlay = document.createElement("div"); overlay.className = "video-visor-overlay";
+    const author = document.createElement("div"); author.className = "video-visor-author";
+    const avatar = document.createElement("img"); avatar.src = post.avatarUrl || defaultAvatar; avatar.alt = "";
+    const name = document.createElement("span"); name.textContent = "@" + post.username + (verifiedNames.has(String(post.username).toLowerCase()) ? "  ✓" : "");
+    author.append(avatar,name);
+    const title = document.createElement("p"); title.className = "video-visor-title"; title.textContent = post.title || "";
+    overlay.append(author,title);
+    const actions = document.createElement("div"); actions.className = "video-visor-actions";
+    const star = document.createElement("button"); star.type = "button"; star.textContent = post.starred ? "★" : "☆"; star.setAttribute("aria-pressed",String(!!post.starred)); star.setAttribute("aria-label","Dar o quitar estrella");
+    const starCount = document.createElement("small"); starCount.textContent = String(post.stars || 0);
+    const save = document.createElement("button"); save.type = "button"; save.textContent = post.saved ? "♥" : "♡"; save.setAttribute("aria-pressed",String(!!post.saved)); save.setAttribute("aria-label","Guardar en favoritos");
+    const saveLabel = document.createElement("small"); saveLabel.textContent = "Guardar";
+    star.addEventListener("click", () => react(post, "star", !star.matches('[aria-pressed="true"]'), star, starCount));
+    save.addEventListener("click", () => react(post, "save", !save.matches('[aria-pressed="true"]'), save, saveLabel));
+    actions.append(star,starCount,save,saveLabel);
+    article.append(video,sound,overlay,actions);
+    let lastTap = 0, lastX = 0, lastY = 0;
+    article.addEventListener("pointerup", event => {
+      if (event.target.closest("button") || event.isPrimary === false || event.button > 0) return;
+      const now = Date.now();
+      if (now - lastTap < 330 && Math.hypot(event.clientX-lastX,event.clientY-lastY) < 64) {
+        if (!star.matches('[aria-pressed="true"]')) react(post,"star",true,star,starCount);
+        lastTap = 0;
+      } else { lastTap = now; lastX = event.clientX; lastY = event.clientY; }
+    });
+    return article;
+  }
+  async function react(post, reaction, active, button, countNode) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const data = await api("/api/video-visor", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"react",post:post.id,reaction,active,visitorId})});
+      button.setAttribute("aria-pressed",String(reaction === "star" ? data.item.starred : data.item.saved));
+      button.textContent = reaction === "star" ? (data.item.starred ? "★" : "☆") : (data.item.saved ? "♥" : "♡");
+      if (reaction === "star") countNode.textContent = String(data.item.stars);
+      totalStars = data.totalStars; total.textContent = totalStars ? totalStars + " estrellas" : "";
+    } catch (error) { setStatus(error.message,true); }
+    finally { button.disabled = false; }
+  }
+  function observeVideos() {
+    observer?.disconnect();
+    observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      const video = entry.target.querySelector("video");
+      if (!video) return;
+      if (entry.isIntersecting && entry.intersectionRatio >= .65) video.play().catch(() => {});
+      else video.pause();
+    }), {threshold:[0,.25,.65,1]});
+    feed.querySelectorAll(".video-visor-card").forEach(card => observer.observe(card));
+  }
+  async function load() {
+    setStatus("Cargando vídeos…");
+    try {
+      const data = await api("/api/video-visor?visitor=" + encodeURIComponent(visitorId));
+      feed.replaceChildren(...data.posts.map(makeCard));
+      totalStars = data.totalStars || 0; total.textContent = totalStars ? totalStars + " estrellas" : "";
+      publisher.hidden = !data.canPublish;
+      empty.hidden = data.posts.length > 0;
+      setStatus(data.posts.length ? "" : "Todavía no hay publicaciones.");
+      observeVideos();
+    } catch (error) { setStatus(error.message,true); }
+  }
+  function readDuration(file) {
+    return new Promise((resolve,reject) => {
+      const url = URL.createObjectURL(file), video = document.createElement("video");
+      video.preload = "metadata";
+      video.onloadedmetadata = () => { const duration = video.duration; URL.revokeObjectURL(url); resolve(duration); };
+      video.onerror = () => { URL.revokeObjectURL(url); reject(new Error("No se pudo leer el vídeo.")); };
+      video.src = url;
+    });
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (!["video/mp4","video/webm","video/quicktime"].includes(file.type) || file.size < 1 || file.size > 50*1024*1024) {
+      setStatus("Elige un MP4, WebM o MOV de hasta 50 MB.",true); return;
+    }
+    const submit = form.querySelector("button[type=submit]"); submit.disabled = true;
+    try {
+      const duration = await readDuration(file);
+      if (!Number.isFinite(duration) || duration > 90) throw new Error("El vídeo no puede superar los 90 segundos.");
+      setStatus("Preparando subida segura…");
+      const auth = await api("/api/video-visor-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+      const upload = new FormData();
+      upload.append("file",file,file.name);
+      upload.append("fileName",file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100));
+      upload.append("folder",auth.folder);
+      upload.append("useUniqueFileName","true");
+      upload.append("token",auth.token); upload.append("expire",String(auth.expire));
+      upload.append("signature",auth.signature); upload.append("publicKey",auth.publicKey);
+      setStatus("Subiendo vídeo a ImageKit…");
+      const response = await fetch("https://upload.imagekit.io/api/v1/files",{method:"POST",body:upload});
+      const uploaded = await response.json().catch(() => ({}));
+      if (!response.ok || !uploaded.fileId) throw new Error(uploaded.message || "ImageKit no pudo recibir el vídeo.");
+      setStatus("Publicando vídeo…");
+      await api("/api/video-visor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"publish",fileId:uploaded.fileId,title:titleInput.value})});
+      form.reset(); setStatus("Vídeo publicado correctamente."); await load();
+    } catch (error) { setStatus(error.message || "No se pudo publicar el vídeo.",true); }
+    finally { submit.disabled = false; }
+  });
+  load();
+})();
