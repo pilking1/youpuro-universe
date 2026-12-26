@@ -1622,3 +1622,23 @@ body > footer { flex-shrink:0; }
 @media (prefers-reduced-motion: reduce) {
   .home-hero-primary, .home-hero-secondary { transition: none; }
 }
+
+/* Transición compacta entre hero y experiencias, con entrada al hacer scroll. */
+.home-visor-cards { padding-top: clamp(24px, 3.5vw, 42px); }
+.home-visor-cards-heading { padding-bottom: clamp(20px, 3vw, 32px); }
+.home-visor-cards .visor-option {
+  opacity: 0;
+  transform: translateY(28px) scale(.97);
+  transition: opacity .7s ease var(--card-delay, 0ms), transform .7s cubic-bezier(.2,.8,.2,1) var(--card-delay, 0ms), border-color .3s, box-shadow .3s;
+}
+.home-visor-cards .visor-option.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+.home-visor-cards .visor-option:hover { transform: translateY(-7px) scale(1.012); }
+@media (max-width: 620px) {
+  .home-hero { min-height: 465px; padding-bottom: 48px; }
+  .home-hero-art { top: 57%; }
+  .home-visor-cards { padding-top: 18px; }
+  .home-visor-cards-heading { padding-bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-visor-cards .visor-option { opacity: 1; transform: none; transition: none; }
+}
