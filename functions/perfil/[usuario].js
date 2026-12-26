@@ -196,7 +196,7 @@ async function renderProfile(context) {
   // (formularios, botones de acción) ya vienen en el HTML inicial, ocultos,
   // para que profile.js pueda hidratar sin crear nodos ni fallar: sin
   // #bio/#post y sin los controles de avatar lanzaba TypeError al cargar.
-  const body = `    <section class="profile-card" data-card style="--profile-dark:${palette[0]};--profile-accent:${palette[1]}">
+  const body = `    <section class="profile-card" data-card style="--profile-dark:${palette[0]};--profile-accent:${palette[1]};--profile-glow:${palette[1]}55">
       <div class="profile-banner"></div>
       <div class="profile-identity">
         <div class="profile-avatar-wrap">

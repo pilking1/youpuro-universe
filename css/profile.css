@@ -167,9 +167,10 @@
   .yu-public-profile .profile-post{transition:none}
   .yu-public-profile .profile-post:hover{transform:none}
 }
-/* Encabezado limpio: sin línea divisoria, avatar redondo y nombre destacado. */
+/* Encabezado limpio: sin línea divisoria, avatar cuadrado con borde del color del perfil. */
+.yu-public-profile{--profile-accent:#8b5cf6;--profile-glow:#39ff8855}
 .yu-public-profile .profile-post header{border-bottom:0;padding:16px 18px 4px;gap:12px}
-.yu-public-profile .profile-post header img{width:44px;height:44px;border-radius:50%;border:2px solid #8b5cf655;box-shadow:0 4px 12px #0006}
+.yu-public-profile .profile-post header img{width:44px;height:44px;border-radius:10px;border:2px solid var(--profile-accent,#8b5cf6);box-shadow:0 4px 12px #0006,0 0 12px var(--profile-glow,#8b5cf633);object-fit:cover}
 .yu-public-profile .profile-post header strong{font-size:15px;font-weight:800;color:#f5f1ff}
 /* Texto del post con más aire y mejor lectura. */
 .yu-public-profile .profile-post>p{padding:12px 18px 4px;font-size:15.5px;line-height:1.65;color:#e9e4f5}
