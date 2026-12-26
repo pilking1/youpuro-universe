@@ -1,0 +1,204 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { webcrypto } from 'node:crypto';
+import { createSession } from '../functions/api/_account.js';
+import { onRequestGet, onRequestPost, onRequestDelete, processPendingVideoDeletions } from '../functions/api/video-visor.js';
+import { parseVideoDurationSeconds } from '../functions/api/_b2-video.js';
+
+globalThis.crypto ??= webcrypto;
+const ORIGIN = 'https://youpuro-video-refuerzos-test.example';
+let sqlite, db, env, ownerToken, adminToken, verifiedToken, normalToken, originalFetch;
+let b2Behavior; // 'ok' | 'fail-delete' | 'long' | 'unreadable'
+
+class Statement {
+  constructor(database, sql) { this.database = database; this.sql = sql; this.params = []; }
+  bind(...params) { this.params = params; return this; }
+  first() { return this.database.prepare(this.sql).get(...this.params) ?? null; }
+  all() { return { results: this.database.prepare(this.sql).all(...this.params) }; }
+  run() { const result = this.database.prepare(this.sql).run(...this.params); return { meta: { changes: Number(result.changes) } }; }
+}
+class D1 { constructor(database) { this.database = database; } prepare(sql) { return new Statement(this.database, sql); } }
+
+function request(path, method = 'GET', body, token = verifiedToken) {
+  return new Request(ORIGIN + path, {
+    method,
+    headers: { Origin: ORIGIN, ...(token ? { Cookie: 'yu_session=' + token } : {}), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+}
+const context = req => ({ request: req, env });
+
+// Muestra MP4 mínima con mvhd v0 en una posición conocida.
+function mp4Sample(timescale, duration) {
+  const bytes = new Uint8Array(64);
+  bytes.set([0, 0, 0, 24], 0); bytes.set([0x6d, 0x76, 0x68, 0x64], 4); // 'mvhd'
+  bytes[8] = 0;
+  bytes.set([(timescale >>> 24) & 255, (timescale >>> 16) & 255, (timescale >>> 8) & 255, timescale & 255], 20);
+  bytes.set([(duration >>> 24) & 255, (duration >>> 16) & 255, (duration >>> 8) & 255, duration & 255], 24);
+  return bytes;
+}
+
+before(async () => {
+  sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(`
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE yu_accounts (id TEXT PRIMARY KEY, username TEXT NOT NULL, avatar_url TEXT);
+    CREATE TABLE yu_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES yu_accounts(id), expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+    CREATE TABLE yu_account_roles (user_id TEXT PRIMARY KEY, role TEXT NOT NULL);
+    CREATE TABLE yu_account_bans (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, reason TEXT, created_at INTEGER NOT NULL, expires_at INTEGER, revoked_at INTEGER);
+    CREATE TABLE yu_auth_limits (limit_key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, window_start INTEGER NOT NULL);
+  `);
+  sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('owner-id', 'YouPuro', null);
+  sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('admin-id', 'AdminTest', null);
+  sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('verified-id', 'PexVell', null);
+  sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('normal-id', 'ManuTest', null);
+  sqlite.prepare('INSERT INTO yu_account_roles VALUES (?, ?)').run('owner-id', 'owner');
+  sqlite.prepare('INSERT INTO yu_account_roles VALUES (?, ?)').run('admin-id', 'admin');
+  sqlite.exec(readFileSync(new URL('../migrations/0015_video_visor.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0016_video_visor_b2.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0017_video_visor_b2_deletions.sql', import.meta.url), 'utf8'));
+  // Publicación antigua de ImageKit (debe seguir sirviéndose sin cambios).
+  sqlite.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .run('old-imagekit-post', 'verified-id', 'ik-old-1', 'https://ik.imagekit.io/test/old.mp4', 'Antiguo', 1000);
+  // Publicación B2 ya registrada (para moderación/borrado).
+  sqlite.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at, storage, b2_object_key) VALUES (?, ?, ?, ?, ?, ?, 'b2', ?)")
+    .run('b2-post-1', 'verified-id', 'b2:videos/verified-id/0123456789abcdef.mp4', '', 'B2 propio', 2000, 'videos/verified-id/0123456789abcdef.mp4');
+  db = new D1(sqlite);
+  env = {
+    PARATI_DB: db,
+    B2_VIDEO_KEY_ID: '005testkeyid00000000001',
+    B2_VIDEO_APPLICATION_KEY: 'test-application-key',
+    B2_VIDEO_BUCKET: 'youpuro-videos',
+    B2_VIDEO_ENDPOINT: 'https://s3.us-east-005.backblazeb2.com',
+    B2_VIDEO_REGION: 'us-east-005',
+    IMAGEKIT_PRIVATE_KEY: 'test-private',
+    IMAGEKIT_PUBLIC_KEY: 'public_test'
+  };
+  ownerToken = await createSession(db, 'owner-id');
+  adminToken = await createSession(db, 'admin-id');
+  verifiedToken = await createSession(db, 'verified-id');
+  normalToken = await createSession(db, 'normal-id');
+  b2Behavior = 'ok';
+  originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    const method = init.method || 'GET';
+    if (String(url).includes('.backblazeb2.com')) {
+      if (method === 'HEAD') {
+        return new Response(null, { status: 200, headers: { 'content-length': '2048', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' } });
+      }
+      if (method === 'DELETE') {
+        if (b2Behavior === 'fail-delete') return new Response('boom', { status: 500 });
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'GET') {
+        if (b2Behavior === 'unreadable') return new Response(new Uint8Array(64), { status: 206 });
+        if (b2Behavior === 'long') return new Response(mp4Sample(1000, 120000), { status: 206 }); // 120 s
+        return new Response(mp4Sample(1000, 5000), { status: 206 }); // 5 s
+      }
+      return new Response(null, { status: 200 });
+    }
+    throw new Error('fetch no esperado en test: ' + url);
+  };
+});
+
+after(() => { globalThis.fetch = originalFetch; sqlite?.close(); });
+
+test('el parser lee la duración mvhd de un MP4 sin aceptar datos del cliente', () => {
+  assert.equal(parseVideoDurationSeconds(mp4Sample(1000, 5000), 'mp4'), 5);
+  assert.equal(parseVideoDurationSeconds(mp4Sample(90000, 8100000), 'mov'), 90);
+  assert.equal(parseVideoDurationSeconds(mp4Sample(1000, 120000), 'mp4'), 120);
+  assert.equal(parseVideoDurationSeconds(new Uint8Array(64), 'mp4'), null);
+  assert.equal(parseVideoDurationSeconds(new Uint8Array(4), 'mp4'), null);
+});
+
+test('publicar un vídeo de más de 90 s se rechaza en servidor aunque el cliente lo intente', async () => {
+  b2Behavior = 'long';
+  const response = await onRequestPost(context(request('/api/video-visor', 'POST',
+    { action: 'publish', objectKey: 'videos/verified-id/aaaa1111bbbb2222.mp4', title: 'Largo' })));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, 'video_too_long');
+  b2Behavior = 'ok';
+});
+
+test('si la duración no se puede comprobar, no se publica', async () => {
+  b2Behavior = 'unreadable';
+  const response = await onRequestPost(context(request('/api/video-visor', 'POST',
+    { action: 'publish', objectKey: 'videos/verified-id/cccc3333dddd4444.mp4', title: 'Ilegible' })));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, 'invalid_video_duration');
+  b2Behavior = 'ok';
+});
+
+test('un vídeo B2 válido sí se publica con la duración comprobada', async () => {
+  const response = await onRequestPost(context(request('/api/video-visor', 'POST',
+    { action: 'publish', objectKey: 'videos/verified-id/eeee5555ffff6666.mp4', title: 'Válido' })));
+  assert.equal(response.status, 201);
+});
+
+test('el feed indica canModerate solo a owner/admin y conserva los vídeos antiguos', async () => {
+  const asOwner = await (await onRequestGet(context(request('/api/video-visor', 'GET', undefined, ownerToken)))).json();
+  assert.equal(asOwner.canModerate, true);
+  const asNormal = await (await onRequestGet(context(request('/api/video-visor', 'GET', undefined, normalToken)))).json();
+  assert.equal(asNormal.canModerate, false);
+  const asAnon = await (await onRequestGet(context(request('/api/video-visor', 'GET', undefined, null)))).json();
+  assert.equal(asAnon.canModerate, false);
+  const old = asAnon.posts.find(p => p.id === 'old-imagekit-post');
+  assert.ok(old);
+  assert.equal(old.videoUrl, 'https://ik.imagekit.io/test/old.mp4');
+});
+
+test('renovar la URL de un post devuelve una URL fresca solo si está publicado', async () => {
+  const ok = await onRequestGet(context(request('/api/video-visor?post=b2-post-1', 'GET', undefined, null)));
+  assert.equal(ok.status, 200);
+  const data = await ok.json();
+  assert.equal(data.postId, 'b2-post-1');
+  assert.ok(data.videoUrl.includes('X-Amz-Signature'));
+  const missing = await onRequestGet(context(request('/api/video-visor?post=no-existe', 'GET', undefined, null)));
+  assert.equal(missing.status, 404);
+});
+
+test('solo owner/admin pueden retirar; el borrado físico de B2 queda registrado y completado', async () => {
+  const denied = await onRequestDelete(context(request('/api/video-visor?id=b2-post-1', 'DELETE', undefined, verifiedToken)));
+  assert.equal(denied.status, 403);
+
+  const done = await onRequestDelete(context(request('/api/video-visor?id=b2-post-1', 'DELETE', undefined, adminToken)));
+  assert.equal(done.status, 200);
+  assert.equal((await done.json()).deletion, 'completed');
+
+  const row = sqlite.prepare("SELECT status, attempts, object_key FROM yu_video_visor_deletions WHERE post_id = 'b2-post-1'").get();
+  assert.equal(row.status, 'completed');
+  assert.equal(row.object_key, 'videos/verified-id/0123456789abcdef.mp4');
+  const post = sqlite.prepare("SELECT status FROM yu_video_visor_posts WHERE id = 'b2-post-1'").get();
+  assert.equal(post.status, 'hidden');
+});
+
+test('si el DELETE físico falla, queda pending con reintento programado y luego se completa', async () => {
+  sqlite.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at, storage, b2_object_key) VALUES (?, ?, ?, ?, ?, ?, 'b2', ?)")
+    .run('b2-post-2', 'verified-id', 'b2:videos/verified-id/9999aaaabbbbcccc.mp4', '', 'B2 fallo', 3000, 'videos/verified-id/9999aaaabbbbcccc.mp4');
+  b2Behavior = 'fail-delete';
+  const done = await onRequestDelete(context(request('/api/video-visor?id=b2-post-2', 'DELETE', undefined, ownerToken)));
+  assert.equal(done.status, 200);
+  assert.equal((await done.json()).deletion, 'queued');
+  let row = sqlite.prepare("SELECT status, attempts, next_retry_at FROM yu_video_visor_deletions WHERE post_id = 'b2-post-2'").get();
+  assert.equal(row.status, 'pending');
+  assert.ok(row.attempts >= 1);
+  assert.ok(row.next_retry_at > Math.floor(Date.now() / 1000) - 5);
+
+  // Cuando B2 vuelve a responder, el reintento oportunista lo completa.
+  b2Behavior = 'ok';
+  sqlite.prepare("UPDATE yu_video_visor_deletions SET next_retry_at = 0 WHERE post_id = 'b2-post-2'").run();
+  const processed = await processPendingVideoDeletions(env, db, 5);
+  assert.ok(processed >= 1);
+  row = sqlite.prepare("SELECT status FROM yu_video_visor_deletions WHERE post_id = 'b2-post-2'").get();
+  assert.equal(row.status, 'completed');
+});
+
+test('retirar un vídeo antiguo de ImageKit no toca B2', async () => {
+  const done = await onRequestDelete(context(request('/api/video-visor?id=old-imagekit-post', 'DELETE', undefined, ownerToken)));
+  assert.equal(done.status, 200);
+  assert.equal((await done.json()).deletion, 'not_applicable');
+  const rows = sqlite.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_deletions WHERE post_id = 'old-imagekit-post'").get();
+  assert.equal(rows.n, 0);
+});

@@ -67,6 +67,12 @@ before(async () => {
   bannedToken = await createSession(db, 'banned-id');
   originalFetch = globalThis.fetch;
   fetchCalls = [];
+  // Muestra MP4 mínima con mvhd v0: timescale 1000, duración 5000 -> 5 s.
+  const mp4Sample = new Uint8Array(64);
+  mp4Sample.set([0, 0, 0, 24], 0); mp4Sample.set([0x6d, 0x76, 0x68, 0x64], 4); // 'mvhd'
+  mp4Sample[8] = 0; // version 0
+  mp4Sample.set([0, 0, 3, 0xe8], 20); // timescale = 1000
+  mp4Sample.set([0, 0, 0x13, 0x88], 24); // duration = 5000
   globalThis.fetch = async (url, init = {}) => {
     fetchCalls.push({ url: String(url), method: init.method || 'GET' });
     if (String(url).includes('.backblazeb2.com')) {
@@ -75,6 +81,9 @@ before(async () => {
           status: 200,
           headers: { 'content-length': '2048', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' }
         });
+      }
+      if ((init.method || 'GET') === 'GET') {
+        return new Response(mp4Sample, { status: 206, headers: { 'content-range': 'bytes 0-63/2048' } });
       }
       return new Response(null, { status: 200 });
     }
