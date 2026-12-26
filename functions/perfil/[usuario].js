@@ -149,7 +149,7 @@ async function renderProfile(context) {
     : '/assets/icons/verificacion-oficial.svg';
   const verifiedBadgeLabel = usernameKey === 'weilis' ? 'Personaje oficial verificado' : 'Cuenta oficial verificada';
   const verifiedBadge = verified
-    ? `<img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="${verifiedBadgeLabel}" title="${verifiedBadgeLabel}" draggable="false">`
+    ? `<button class="yu-verified-trigger" type="button" data-verified-info="${usernameKey}" aria-label="Más información sobre la verificación de ${esc(account.username)}" aria-haspopup="dialog"><img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="" title="${verifiedBadgeLabel}" draggable="false"></button>`
     : '';
   const roleBadge = access.role === 'owner'
     ? '<span class="yu-owner-badge" aria-label="Propietario de YouPuro Universe" title="Propietario de YouPuro Universe">OWNER</span>'
