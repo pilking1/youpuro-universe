@@ -150,7 +150,7 @@ async function renderProfile(context) {
       ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
       : '/assets/icons/verificacion-oficial.svg';
   const verifiedBadgeLabel = usernameKey === 'youpuro' ? 'Cuenta oficial verificada' : 'Personaje oficial verificado';
-  const hasVerifiedInfo = usernameKey === 'youpuro' || usernameKey === 'weilis';
+  const hasVerifiedInfo = ['youpuro', 'weilis', 'pexvell'].includes(usernameKey);
   const verifiedBadge = verified
     ? `<img class="yu-verified-badge" src="${verifiedBadgeUrl}" alt="${verifiedBadgeLabel}" title="${verifiedBadgeLabel}"${hasVerifiedInfo ? ` role="button" tabindex="0" data-verified-info="${usernameKey}" aria-label="Más información sobre la verificación de ${esc(account.username)}" aria-haspopup="dialog"` : ''} draggable="false">`
     : '';
