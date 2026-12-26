@@ -517,6 +517,11 @@
       title: "Weilis",
       label: "Personaje oficial verificado",
       description: "Weilis es un personaje oficial de YouPuro Universe y cantante originaria de Guenepó City."
+    },
+    pexvell: {
+      title: "PexVell",
+      label: "Personaje oficial verificado",
+      description: "PexVell es un personaje oficial de YouPuro Universe. Gamer experto y DJ, combina los videojuegos y la música en transmisiones en directo a través de Youflexing TV."
     }
   };
   let verifiedDialog;
@@ -532,9 +537,9 @@
       title.id = "yu-verified-dialog-title";
       const description = node("p", "yu-verified-dialog-description");
       const footer = node("div", "yu-verified-dialog-footer");
-      if (key === "weilis") {
-        const source = node("a", "", "Conoce a la Señorita Weilis ↗");
-        source.href = "https://youpuro.blogspot.com/2026/11/la-senorita-weilis.html";
+      if (key === "weilis" || key === "pexvell") {
+        const source = node("a", "", key === "weilis" ? "Conoce a la Señorita Weilis ↗" : "Conoce a PexVell ↗");
+        source.href = key === "weilis" ? "https://youpuro.blogspot.com/2026/11/la-senorita-weilis.html" : "https://youpuro.blogspot.com/2026/11/pexvell.html";
         source.target = "_blank";
         source.rel = "noopener noreferrer";
         footer.append(source);
