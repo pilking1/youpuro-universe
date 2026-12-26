@@ -16,13 +16,20 @@ import { validateUsername, avatarImageUrl } from '../api/_account.js';
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, htmlResponse, seoHead, NOINDEX } from '../_lib/seo.js';
 
-const PROFILE_COLORS = new Set(['violet', 'green', 'cyan', 'gold', 'pink']);
+const PROFILE_COLORS = new Set(['violet', 'green', 'cyan', 'gold', 'pink', 'blue', 'red', 'orange', 'teal', 'lime', 'magenta', 'ice']);
 const PROFILE_PALETTE = {
   violet: ['#4c1d95', '#8b5cf6'],
   green: ['#164e25', '#39ff88'],
   cyan: ['#164e63', '#22d3ee'],
   gold: ['#654b12', '#f5b942'],
-  pink: ['#651b4d', '#ec4899']
+  pink: ['#651b4d', '#ec4899'],
+  blue: ['#1e3a5f', '#38bdf8'],
+  red: ['#5f1e1e', '#f87171'],
+  orange: ['#5f3410', '#fb923c'],
+  teal: ['#0f4c4c', '#2dd4bf'],
+  lime: ['#3a4d0f', '#a3e635'],
+  magenta: ['#5f1e5a', '#e879f9'],
+  ice: ['#2b3a4a', '#a5c8dd'],
 };
 
 function pageShell({ title, description, canonical, body, image, jsonLd }) {

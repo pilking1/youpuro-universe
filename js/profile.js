@@ -231,11 +231,18 @@
   };
   const photo = url => Object.assign(node("img"), { src: url || "/assets/icons/avatar-default.svg", alt: "", width: 44, height: 44 });
   const PROFILE_PALETTE = {
-    violet: ["#4c1d95", "#8b5cf6", "#39ff8855"],
-    green: ["#164e25", "#39ff88", "#baffcf66"],
-    cyan: ["#164e63", "#22d3ee", "#67e8f966"],
-    gold: ["#654b12", "#f5b942", "#ffe08a66"],
-    pink: ["#651b4d", "#ec4899", "#f9a8d466"]
+    violet: ["#4c1d95", "#8b5cf6", "#8b5cf655"],
+    green: ["#164e25", "#39ff88", "#39ff8855"],
+    cyan: ["#164e63", "#22d3ee", "#22d3ee55"],
+    gold: ["#654b12", "#f5b942", "#f5b94255"],
+    pink: ["#651b4d", "#ec4899", "#ec489955"],
+    blue: ["#1e3a5f", "#38bdf8", "#38bdf855"],
+    red: ["#5f1e1e", "#f87171", "#f8717155"],
+    orange: ["#5f3410", "#fb923c", "#fb923c55"],
+    teal: ["#0f4c4c", "#2dd4bf", "#2dd4bf55"],
+    lime: ["#3a4d0f", "#a3e635", "#a3e63555"],
+    magenta: ["#5f1e5a", "#e879f9", "#e879f955"],
+    ice: ["#2b3a4a", "#a5c8dd", "#a5c8dd55"],
   };
   const applyProfileColor = color => {
     const values = PROFILE_PALETTE[color] || PROFILE_PALETTE.violet;
