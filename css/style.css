@@ -1519,3 +1519,15 @@ body > footer { flex-shrink:0; }
 
 
 /* Distintivo dorado del propietario en los resultados de búsqueda. */
+
+
+/* Reorganización de galerías: la portada muestra solo el acceso a la Galería 3D. */
+.gallery-hub { grid-template-columns: minmax(0, 1fr); }
+.gallery-hub-3d { width: 100%; }
+.gallery-more-link-middle { width: fit-content; min-width: min(220px, 100%); justify-self: center; }
+.gallery-page-3d { max-width: 1600px; margin: 0 auto; padding-top: 30px; padding-bottom: 24px; }
+.gallery-page-3d .gallery-hub-panel { min-height: 0; }
+@media (max-width: 700px) {
+  .gallery-page-3d { padding-top: 18px; }
+  .gallery-page-3d .gallery-hub-panel { padding: 15px 12px; }
+}
