@@ -188,21 +188,29 @@
       const data = await api("/api/account/search?list=1");
       if (profileRun !== run) return;
       const currentName = profile.username.toLowerCase();
-      const people = (Array.isArray(data.accounts) ? data.accounts : [])
-        .filter(account => account.isCharacter && account.username && account.username.toLowerCase() !== currentName);
+      const accounts = (Array.isArray(data.accounts) ? data.accounts : [])
+        .filter(account => account.username && account.username.toLowerCase() !== currentName);
+      // YouPuro (cuenta oficial, no personaje) siempre entra en la fila cuando
+      // se visita otro perfil; los lugares restantes se eligen al azar entre
+      // los personajes. En el propio perfil de YouPuro se muestran 3 personajes.
+      const youpuro = accounts.find(account => account.username.toLowerCase() === "youpuro") || null;
+      const characters = accounts.filter(account => account.isCharacter && account.username.toLowerCase() !== "youpuro");
       // Fisher–Yates: cada visita muestra una selección aleatoria, sin repetir perfiles.
-      for (let i = people.length - 1; i > 0; i--) {
+      for (let i = characters.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [people[i], people[j]] = [people[j], people[i]];
+        [characters[i], characters[j]] = [characters[j], characters[i]];
       }
-      const selected = people.slice(0, 3);
+      const selected = youpuro ? [youpuro, ...characters].slice(0, 3) : characters.slice(0, 3);
       if (!selected.length) return;
       const grid = section.querySelector("[data-relevant-grid]");
       grid.replaceChildren(...selected.map(account => {
         const key = account.username.toLowerCase();
+        const isYoupuro = key === "youpuro";
         const link = node("a", "profile-relevant-person");
         link.href = "/perfil/" + encodeURIComponent(account.username);
-        link.setAttribute("aria-label", "Ver perfil de " + account.username + ", personaje oficial verificado");
+        link.setAttribute("aria-label", isYoupuro
+          ? "Ver perfil de " + account.username + ", cuenta oficial verificada"
+          : "Ver perfil de " + account.username + ", personaje oficial verificado");
         const badge = node("img", "profile-relevant-verification");
         badge.src = key === "pexvell" || key === "pyrapuro"
           ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png"
@@ -210,13 +218,13 @@
             ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
             : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
         badge.alt = "Insignia de verificación";
-        badge.title = "Personaje oficial verificado";
+        badge.title = isYoupuro ? "Cuenta oficial verificada" : "Personaje oficial verificado";
         badge.draggable = false;
         const avatar = explorePhoto(account);
         avatar.classList.add("profile-relevant-avatar");
         avatar.alt = "Avatar de " + account.username;
         const identity = node("span", "profile-relevant-identity");
-        identity.append(node("strong", "", account.username), node("small", "", "PERSONAJE"));
+        identity.append(node("strong", "", account.username), node("small", "", isYoupuro ? "CUENTA OFICIAL" : "PERSONAJE"));
         link.append(badge, avatar, identity, node("span", "profile-relevant-arrow", "↗"));
         return link;
       }));
