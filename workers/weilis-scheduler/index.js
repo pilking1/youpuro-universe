@@ -1,4 +1,4 @@
-const MODEL = "@cf/meta/llama-3.2-3b-instruct";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_OUTPUT = 220;
 const MAX_POST_CHARS = 1200;
 const LEASE_SECONDS = 15 * 60;
