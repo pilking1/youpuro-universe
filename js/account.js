@@ -65,7 +65,7 @@
     } else {
       content = '<p class="yu-account-subtitle">Administra tu perfil desde este menú.</p><button class="yu-account-primary yu-account-profile-link" type="button" data-open-public-profile>Ver mi perfil público ↗</button><nav class="yu-account-quick-menu" aria-label="Opciones de cuenta"><button class="yu-account-secondary" type="button" data-home>Inicio ↗</button><button class="yu-account-secondary" type="button" data-focus-avatar>Cambiar foto de perfil</button><button class="yu-account-secondary" type="button" data-profile-color>Color del perfil</button><button class="yu-account-secondary" type="button" data-username-edit>Cambiar nombre de usuario</button></nav><div class="yu-account-profile-card"><div class="yu-account-avatar-frame">' + avatarImage(user?.avatarUrl, "yu-account-avatar", "Foto de perfil de @" + (user?.username || "")) + '</div><div class="yu-account-avatar-fields"><div class="yu-account-user">@' + esc(user?.username || "") + '</div><label class="yu-account-file-label" for="yu-avatar-input">Elegir fotografía</label><input id="yu-avatar-input" class="yu-account-file-input" data-avatar-input type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG o WebP. Máximo 5 MB.</small></div></div><p class="yu-account-avatar-status" data-avatar-status role="status" aria-live="polite"></p><button class="yu-account-primary" type="button" data-avatar-save disabled>Guardar fotografía</button>' +
         (user?.avatarUrl ? '<button class="yu-account-secondary" type="button" data-avatar-remove>Quitar fotografía</button>' : '') +
-        '<div class="yu-account-color-picker" data-color-picker hidden><label for="yu-profile-color">Color del perfil<select id="yu-profile-color" data-color-input><option value="violet">Violeta</option><option value="green">Verde</option><option value="cyan">Cian</option><option value="gold">Dorado</option><option value="pink">Rosa</option></select></label><button class="yu-account-primary" type="button" data-color-save>Guardar color</button></div><form class="yu-account-username-form" data-username-form hidden><label for="yu-new-username">Nuevo nombre de usuario<input id="yu-new-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="off" required><small>3–24 caracteres: letras, números, punto, guion o guion bajo.</small></label><button class="yu-account-primary" type="submit">Guardar nombre</button></form>' +
+        '<div class="yu-account-color-picker" data-color-picker hidden><label for="yu-profile-color">Color del perfil<select id="yu-profile-color" data-color-input><option value="violet">Violeta</option><option value="green">Verde</option><option value="cyan">Cian</option><option value="gold">Dorado</option><option value="pink">Rosa</option><option value="blue">Azul</option><option value="red">Rojo</option><option value="orange">Naranja</option><option value="teal">Verde azulado</option><option value="lime">Lima</option><option value="magenta">Magenta</option><option value="ice">Hielo</option></select></label><div class="yu-account-color-preview" data-color-preview aria-hidden="true"></div><button class="yu-account-primary" type="button" data-color-save>Guardar color</button></div><form class="yu-account-username-form" data-username-form hidden><label for="yu-new-username">Nuevo nombre de usuario<input id="yu-new-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="off" required><small>3–24 caracteres: letras, números, punto, guion o guion bajo.</small></label><button class="yu-account-primary" type="submit">Guardar nombre</button></form>' +
         (["owner","admin","moderator"].includes(accessRole) ? '<button class="yu-account-secondary" data-admin>Administración ↗</button>' : '') +
         '<button class="yu-account-secondary" data-close>Volver a YouPuro</button><button class="yu-account-link yu-account-logout" data-logout>Cerrar sesión</button>';
     }
@@ -84,8 +84,13 @@
     dialog.querySelector("[data-profile-color]")?.addEventListener("click", () => {
       const picker = dialog.querySelector("[data-color-picker]");
       picker.hidden = !picker.hidden;
-      if (!picker.hidden) picker.querySelector("[data-color-input]").value = readPreferences().profileColor || "violet";
+      if (!picker.hidden) {
+        const input = picker.querySelector("[data-color-input]");
+        input.value = readPreferences().profileColor || "violet";
+        paintColorPreview(input.value);
+      }
     });
+    dialog.querySelector("[data-color-input]")?.addEventListener("change", event => paintColorPreview(event.target.value));
     dialog.querySelector("[data-color-save]")?.addEventListener("click", saveProfileColor);
     dialog.querySelector("[data-username-edit]")?.addEventListener("click", () => {
       if (user?.username.toLowerCase() === "youpuro" || accessRole === "owner") { render("profile", "El nombre oficial YouPuro no se puede cambiar."); return; }
@@ -114,6 +119,16 @@
     dialog.querySelector("[data-logout]")?.addEventListener("click", logout);
     dialog.querySelector("[data-admin]")?.addEventListener("click", () => { location.href = "/admin/"; });
     dialog.querySelector("[data-open-public-profile]")?.addEventListener("click", () => { closeDialog(); location.assign(user?.username ? "/perfil/" + encodeURIComponent(user.username) : "/perfil/"); });
+  }
+const PROFILE_COLOR_PREVIEW = {
+    violet: "#8b5cf6", green: "#39ff88", cyan: "#22d3ee", gold: "#f5b942", pink: "#ec4899",
+    blue: "#38bdf8", red: "#f87171", orange: "#fb923c", teal: "#2dd4bf", lime: "#a3e635",
+    magenta: "#e879f9", ice: "#a5c8dd"
+  };
+  function paintColorPreview(color) {
+    const preview = dialog.querySelector("[data-color-preview]");
+    if (!preview) return;
+    preview.style.background = PROFILE_COLOR_PREVIEW[color] || PROFILE_COLOR_PREVIEW.violet;
   }
   async function saveProfileColor() {
     const input = dialog.querySelector("[data-color-input]");

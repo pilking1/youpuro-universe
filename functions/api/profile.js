@@ -8,7 +8,7 @@ import { getAccountAccess } from './_permissions.js';
 const MAX_BIO = 240;
 const MAX_POST = 1200;
 const MAX_POSTS = 30;
-const PROFILE_COLORS = new Set(['violet', 'green', 'cyan', 'gold', 'pink']);
+const PROFILE_COLORS = new Set(['violet', 'green', 'cyan', 'gold', 'pink', 'blue', 'red', 'orange', 'teal', 'lime', 'magenta', 'ice']);
 
 // El código puede publicarse antes que la migración 0010 (esta función nunca la aplica).
 const isMissingProfileTable = error =>
