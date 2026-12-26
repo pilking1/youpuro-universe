@@ -1547,3 +1547,6 @@ body > footer { flex-shrink:0; }
   .home-visor-cards { padding-top: 22px; }
   .home-visor-cards-heading { padding-bottom: 22px; }
 }
+
+.home-visor-more { width: min(260px, 100%); margin: 26px auto 0; }
+.home-visor-more-note { margin: 10px 0 0; color: #9d92ab; font-size: 12px; text-align: center; }
