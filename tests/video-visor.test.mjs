@@ -1,6 +1,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createSession } from '../functions/api/_account.js';
 import { onRequestGet, onRequestPost } from '../functions/api/video-visor.js';
@@ -38,6 +39,7 @@ before(async () => {
   `);
   sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('verified-id','PexVell',null);
   sqlite.prepare('INSERT INTO yu_accounts VALUES (?, ?, ?)').run('normal-id','ManuTest',null);
+  sqlite.exec(readFileSync(new URL('../migrations/0015_video_visor.sql', import.meta.url), 'utf8'));
   db = new D1(sqlite); env = { PARATI_DB: db, IMAGEKIT_PRIVATE_KEY: 'test-private', IMAGEKIT_PUBLIC_KEY: 'public_test' };
   verifiedToken = await createSession(db,'verified-id');
   normalToken = await createSession(db,'normal-id');
