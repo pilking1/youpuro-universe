@@ -19,7 +19,7 @@ test("el Worker de prueba apunta exclusivamente a D1 staging y usa Cron Trigger"
 
 test("la publicación automática respeta la pausa y el intervalo de 24 horas", () => {
   const source = readFileSync(new URL("../workers/weilis-scheduler/index.js", import.meta.url), "utf8");
-  assert.match(source, /autonomous_enabled/);
+  assert.match(source, /@cf\\/google\\/gemma-4-26b-a4b-it/);\n  assert.doesNotMatch(source, /@cf\\/meta\\/llama-3\\.2-3b-instruct/);\n  assert.match(source, /autonomous_enabled/);
   assert.match(source, /now - Number\(lastPost\.created_at\) < 86400/);
   assert.match(source, /autonomy_disabled_during_generation/);
   assert.match(source, /INSERT INTO yu_profile_posts/);
