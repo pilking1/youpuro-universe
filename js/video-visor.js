@@ -7,7 +7,10 @@
   const form = document.getElementById("video-visor-form");
   const fileInput = document.getElementById("video-visor-file");
   const titleInput = document.getElementById("video-visor-title");
-  const total = document.getElementById("video-visor-total");\n  const videoTab = document.getElementById("video-tab");\n  const savedTab = document.getElementById("saved-tab");\n  let savedOnly = false;
+  const total = document.getElementById("video-visor-total");
+  const videoTab = document.getElementById("video-tab");
+  const savedTab = document.getElementById("saved-tab");
+  let savedOnly = false;
   const VISITOR_KEY = "yu-video-visor-visitor";
   const verifiedNames = new Set(["youpuro","weilis","pexvell","pyrapuro"]);
   let visitorId = "";
@@ -132,5 +135,7 @@
     } catch (error) { setStatus(error.message || "No se pudo publicar el vídeo.",true); }
     finally { submit.disabled = false; }
   });
+  videoTab.addEventListener("click", () => { savedOnly = false; load(); });
+  savedTab.addEventListener("click", () => { savedOnly = true; load(); });
   load();
 })();
