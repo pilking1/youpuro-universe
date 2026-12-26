@@ -1,5 +1,5 @@
 -- Memoria editorial y borradores de Weilis AI.
--- La IA permanece desactivada por defecto y nunca publica sin aprobación de YouPuro.
+-- La IA y la publicación autónoma permanecen desactivadas por defecto.
 
 CREATE TABLE yu_character_ai_settings (
   character_user_id TEXT PRIMARY KEY REFERENCES yu_accounts(id) ON DELETE CASCADE,
@@ -45,3 +45,10 @@ CREATE TABLE yu_character_ai_drafts (
 
 CREATE INDEX idx_character_ai_drafts_character
   ON yu_character_ai_drafts(character_user_id, status, created_at DESC);
+
+-- Lease atómico para impedir dos publicaciones simultáneas del cron.
+CREATE TABLE yu_character_ai_scheduler_lock (
+  character_user_id TEXT PRIMARY KEY REFERENCES yu_accounts(id) ON DELETE CASCADE,
+  lease_until INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
