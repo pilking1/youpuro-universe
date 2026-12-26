@@ -138,7 +138,7 @@ export async function onRequestPost(context) {
 
     if (body.action === "set_autonomous") {
       if (typeof body.enabled !== "boolean") return fail(400, "invalid_setting", "Configuración no válida.");
-      const settings = await auth.db.prepare("SELECT ai_enabled FROM yu_character_ai_settings WHERE character_user_id = ? LIMIT 1")
+      const settings = await auth.db.prepare("SELECT ai_enabled, daily_generation_limit FROM yu_character_ai_settings WHERE character_user_id = ? LIMIT 1")
         .bind(character.id).first();
       if (body.enabled && !Number(settings?.ai_enabled)) return fail(409, "ai_disabled", "Activa primero la IA antes de permitir publicaciones autónomas.");
       await auth.db.prepare("UPDATE yu_character_ai_settings SET autonomous_enabled = ?, updated_at = ?, updated_by = ? WHERE character_user_id = ?")
@@ -161,8 +161,8 @@ export async function onRequestPost(context) {
           generation_count = generation_count + 1,
           updated_at = excluded.updated_at
         WHERE generation_count < ?
-      `).bind(character.id, day, now, MAX_DAILY_GENERATIONS).run();
-      if (!reserved.meta?.changes) return fail(429, "daily_ai_limit", "Weilis alcanzó su límite de 10 generaciones de hoy. Se renovará a las 00:00 UTC.");
+      `).bind(character.id, day, now, Math.max(1, Math.min(MAX_DAILY_GENERATIONS, Number(settings.daily_generation_limit) || MAX_DAILY_GENERATIONS))).run();
+      if (!reserved.meta?.changes) return fail(429, "daily_ai_limit", "Weilis alcanzó su límite diario de generaciones. Se renovará a las 00:00 UTC.");
 
       const examplesResult = await auth.db.prepare(
         "SELECT category, body FROM yu_character_ai_examples WHERE character_user_id = ? ORDER BY created_at DESC LIMIT 12"
