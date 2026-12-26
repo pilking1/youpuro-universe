@@ -1,0 +1,14 @@
+name = "youpuro-weilis-scheduler-staging"
+main = "index.js"
+compatibility_date = "2026-12-26"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "PARATI_DB"
+database_name = "youpuro-universe-staging"
+database_id = "7f98b672-591b-4a82-b05b-e7a33412c9a6"
