@@ -177,11 +177,10 @@
     if (!section) {
       section = node("section", "profile-relevant");
       section.dataset.relevantPeople = "";
-      const heading = node("h2", "", "Más personas relevantes");
-      const hint = node("p", "profile-relevant-hint", "Descubre otros personajes de YouPuro Universe.");
+      const heading = node("h2", "", "Perfiles relevantes");
       const grid = node("div", "profile-relevant-grid");
       grid.dataset.relevantGrid = "";
-      section.append(heading, hint, grid);
+      section.append(heading, grid);
       postsSection.before(section);
     }
     section.hidden = true;
