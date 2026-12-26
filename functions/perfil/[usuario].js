@@ -143,8 +143,8 @@ async function renderProfile(context) {
   const avatarSrc = avatarUrl ? new URL(avatarUrl, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const bio = String(profile?.bio || '').trim();
   const usernameKey = account.username.toLowerCase();
-  const verified = ['youpuro', 'weilis', 'pexvell'].includes(usernameKey);
-  const verifiedBadgeUrl = usernameKey === 'pexvell'
+  const verified = ['youpuro', 'weilis', 'pexvell', 'pyrapuro'].includes(usernameKey);
+  const verifiedBadgeUrl = usernameKey === 'pexvell' || usernameKey === 'pyrapuro'
     ? 'https://ik.imagekit.io/80uel7cu5/1798273035369.png'
     : usernameKey === 'weilis'
       ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
