@@ -174,3 +174,123 @@ export function newVideoKey(userId) {
   const safeUser = String(userId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'user';
   return { prefix: `videos/${safeUser}/`, random };
 }
+
+
+// ---------------------------------------------------------------------------
+// Duración fiable en servidor (nunca se acepta la duración declarada por el
+// cliente). Método: se lee el objeto ya subido a B2 y se analizan sus
+// metadatos de contenedor.
+//
+// - MP4/MOV: se busca la caja `mvhd` en el moov (versiones 0 y 1) y se
+//   calcula duration/timescale. Si no aparece en la muestra inicial, se
+//   pide una segunda muestra con Range desde el final (el moov de muchos
+//   archivos va al final) antes de rechazar.
+// - WebM: se busca el elemento Duration (ID 0x4489, float 64/32 bits) dentro
+//   del cluster de Info (ID 0x1549A966); la duración en ms es
+//   Duration * TimestampScale (defecto 1.000.000 ns = 1 ms).
+//
+// Devuelve la duración en segundos, o null si no se puede determinar con
+// certeza. Quien llama debe RECHAZAR cuando devuelve null: sin duración
+// comprobada no hay publicación.
+// ---------------------------------------------------------------------------
+
+const VIDEO_SAMPLE_BYTES = 2 * 1024 * 1024;
+
+function u32be(bytes, offset) {
+  return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+}
+
+function readMvhdDuration(bytes) {
+  // Busca la firma 'mvhd' y lee timescale+duration según la versión.
+  for (let i = 0; i + 4 < bytes.length; i++) {
+    if (bytes[i] === 0x6d && bytes[i + 1] === 0x76 && bytes[i + 2] === 0x68 && bytes[i + 3] === 0x64) {
+      const version = bytes[i + 4];
+      let timescale, duration;
+      if (version === 1) {
+        // version(1) flags(3) creation(8) modification(8) timescale(4) duration(8)
+        timescale = u32be(bytes, i + 4 + 1 + 3 + 8 + 8);
+        const hi = u32be(bytes, i + 4 + 1 + 3 + 8 + 8 + 4);
+        const lo = u32be(bytes, i + 4 + 1 + 3 + 8 + 8 + 8);
+        duration = hi * 4294967296 + lo;
+      } else {
+        // version(1) flags(3) creation(4) modification(4) timescale(4) duration(4)
+        timescale = u32be(bytes, i + 4 + 1 + 3 + 4 + 4);
+        duration = u32be(bytes, i + 4 + 1 + 3 + 4 + 4 + 4);
+      }
+      if (timescale > 0 && Number.isFinite(duration)) return duration / timescale;
+      return null;
+    }
+  }
+  return null;
+}
+
+function readWebmDuration(bytes) {
+  // TimestampScale (ID 0x2AD7B1), defecto 1.000.000 (ns por unidad = 1 ms).
+  let scale = 1000000;
+  for (let i = 0; i + 4 <= bytes.length; i++) {
+    if (bytes[i] === 0x2a && bytes[i + 1] === 0xd7 && bytes[i + 2] === 0xb1) {
+      const sizeByte = bytes[i + 3];
+      const size = sizeByte & 0x7f;
+      if (size >= 1 && size <= 8 && i + 4 + size <= bytes.length) {
+        let value = 0;
+        for (let j = 0; j < size; j++) value = value * 256 + bytes[i + 4 + j];
+        if (value > 0) scale = value;
+      }
+      break;
+    }
+  }
+  // Duration (ID 0x4489): float de 64 bits (size 8) o 32 bits (size 4).
+  for (let i = 0; i + 3 <= bytes.length; i++) {
+    if (bytes[i] === 0x44 && bytes[i + 1] === 0x89) {
+      const sizeByte = bytes[i + 2];
+      const size = sizeByte & 0x7f;
+      const view = new DataView(bytes.buffer, bytes.byteOffset + i + 3, Math.min(size, bytes.length - (i + 3)));
+      let units = null;
+      if (size === 8 && view.byteLength >= 8) units = view.getFloat64(0, false);
+      else if (size === 4 && view.byteLength >= 4) units = view.getFloat32(0, false);
+      if (units !== null && Number.isFinite(units) && units >= 0) {
+        return (units * scale) / 1e9;
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+export function parseVideoDurationSeconds(bytes, ext) {
+  if (!bytes || bytes.length < 8) return null;
+  if (ext === 'webm') return readWebmDuration(bytes);
+  return readMvhdDuration(bytes);
+}
+
+// Lee muestras firmadas del objeto en B2 (inicio y, si hace falta, final)
+// y devuelve la duración comprobada en segundos, o null si no se puede
+// determinar. Nunca devuelve un valor declarado por el cliente.
+export async function readVerifiedVideoDuration(env, objectKey) {
+  const ext = videoExtension(objectKey);
+  if (!ext) return null;
+  const cfg = videoB2Config(env);
+  if (!cfg) return null;
+
+  async function signedGet(range) {
+    const url = await presignVideoUrl(env, 'GET', objectKey, { expiresSeconds: 300 });
+    const response = await fetch(url, { headers: { Range: range }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok && response.status !== 206) return null;
+    const buffer = await response.arrayBuffer();
+    return new Uint8Array(buffer);
+  }
+
+  const headSample = await signedGet(`bytes=0-${VIDEO_SAMPLE_BYTES - 1}`);
+  if (!headSample) return null;
+  const fromHead = parseVideoDurationSeconds(headSample, ext);
+  if (fromHead !== null) return fromHead;
+
+  // El moov (MP4/MOV) o la Info (WebM) pueden estar al final del archivo:
+  // se pide la última muestra antes de darlo por ilegible.
+  const head = await b2VideoRequest(env, 'HEAD', objectKey);
+  const total = Number(head.headers.get('content-length'));
+  if (!Number.isFinite(total) || total <= VIDEO_SAMPLE_BYTES) return null;
+  const tailSample = await signedGet(`bytes=${total - VIDEO_SAMPLE_BYTES}-${total - 1}`);
+  if (!tailSample) return null;
+  return parseVideoDurationSeconds(tailSample, ext);
+}
