@@ -525,8 +525,8 @@
       title.id = "yu-verified-dialog-title";
       const description = node("p", "yu-verified-dialog-description");
       const footer = node("div", "yu-verified-dialog-footer");
-      const source = node("a", "", "Blog oficial de YouPuro ↗");
-      source.href = "https://youpuro.blogspot.com/";
+      const source = node("a", "", "Conoce a la Señorita Weilis ↗");
+      source.href = "https://youpuro.blogspot.com/2026/11/la-senorita-weilis.html";
       source.target = "_blank";
       source.rel = "noopener noreferrer";
       const close = button("Cerrar", () => verifiedDialog.close(), "yu-verified-dialog-close");
