@@ -1,4 +1,4 @@
-import { json, fail, getSessionUser, checkOrigin } from './_account.js';
+import { json, fail, getSessionUser, checkOrigin, consumeRateLimit } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
 
 const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
@@ -22,8 +22,10 @@ export async function onRequestPost({ request, env }) {
     return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de ImageKit.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   try {
-    const { response } = await creator(request, env);
+    const { response, user } = await creator(request, env);
     if (response) return response;
+    if (await consumeRateLimit(env.PARATI_DB, 'video-upload-auth:' + user.id, 10, 3600))
+      return fail(429, 'rate_limited', 'Has solicitado demasiadas subidas. Inténtalo más tarde.');
     const tokenBytes = crypto.getRandomValues(new Uint8Array(16));
     const token = toHex(tokenBytes);
     const expire = Math.floor(Date.now() / 1000) + 30 * 60;
