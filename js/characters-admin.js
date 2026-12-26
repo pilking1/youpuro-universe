@@ -10,7 +10,7 @@ function render(items){
  select.innerHTML='<option value="">Selecciona un personaje…</option>'+available.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join("");
  select.disabled=!available.length;
  $("#character-form button").disabled=!available.length;
- list.innerHTML=items.map(x=>'<article class="user-card"><div class="user-head"><div class="user-info"><img class="user-avatar" src="'+esc(x.avatarUrl||"/assets/icons/avatar-default.svg")+'" alt=""><div><div class="username">'+esc(x.name)+'</div><div class="user-meta">'+(x.exists?'Cuenta creada: @'+esc(x.username):'Todavía no tiene cuenta')+'</div></div></div><span class="role character-label">PERSONAJE</span></div><div class="character-card-actions">'+(x.exists?'<a href="'+esc(x.profileUrl)+'">Abrir perfil ↗</a>':'<span class="user-meta">Disponible para crear</span>')+'</div></article>').join("");
+ list.innerHTML=items.map(x=>'<article class="user-card"><div class="user-head"><div class="user-info"><img class="user-avatar" src="'+esc(x.avatarUrl||"/assets/icons/avatar-default.svg")+'" alt=""><div><div class="username">'+esc(x.name)+'</div><div class="user-meta">'+(x.exists?'Cuenta creada: @'+esc(x.username):'Todavía no tiene cuenta')+'</div></div></div><span class="role character-label">PERSONAJE</span></div><div class="character-card-actions">'+(x.exists?'<a href="'+esc(x.profileUrl)+'">Abrir perfil ↗</a>'+(x.name.toLowerCase()==="weilis"?' · <a href="/admin/personajes/weilis/">Centro de aprendizaje AI ↗</a>':''):'<span class="user-meta">Disponible para crear</span>')+'</div></article>').join("");
  if(!items.length)list.innerHTML='<div class="empty">No hay personajes reservados.</div>';
 }
 async function load(){
