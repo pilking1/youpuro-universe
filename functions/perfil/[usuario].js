@@ -145,7 +145,7 @@ async function renderProfile(context) {
   const usernameKey = account.username.toLowerCase();
   const verified = ['youpuro', 'weilis', 'pexvell'].includes(usernameKey);
   const verifiedBadgeUrl = usernameKey === 'pexvell'
-    ? '/assets/icons/verificacion-pexvell.svg'
+    ? 'https://ik.imagekit.io/80uel7cu5/1798231171860.png'
     : usernameKey === 'weilis'
       ? 'https://ik.imagekit.io/80uel7cu5/1798231635008.png'
       : '/assets/icons/verificacion-oficial.svg';
