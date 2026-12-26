@@ -168,7 +168,7 @@
 }
 /* Encabezado limpio: sin línea divisoria, avatar cuadrado con borde del color del perfil. */
 .yu-public-profile{--profile-accent:#8b5cf6;--profile-glow:#39ff8855}
-.yu-public-profile .profile-post header{border-bottom:0;padding:16px 18px 4px;gap:12px}
+.yu-public-profile .profile-post header{border-bottom:0;padding:16px 58px 4px 18px;gap:12px}
 .yu-public-profile .profile-post header img{width:44px;height:44px;border-radius:10px;border:2px solid var(--profile-accent,#8b5cf6);box-shadow:0 4px 12px #0006,0 0 12px var(--profile-glow,#8b5cf633);object-fit:cover}
 .yu-public-profile .profile-post header strong{font-size:15px;font-weight:800;color:#f5f1ff}
 /* Texto del post con más aire y mejor lectura. */
@@ -283,12 +283,11 @@
 .profile-relevant-arrow{position:absolute;bottom:7px;right:9px;color:#39ff88;font-size:14px}
 @media(max-width:520px){.profile-relevant{padding:12px}.profile-relevant h2{font-size:20px;margin-bottom:10px}.profile-relevant-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-relevant-person{min-height:108px;padding:12px 4px 9px}.profile-relevant-avatar{width:46px;height:46px;border-radius:11px}.profile-relevant-identity strong{font-size:12px}.profile-relevant-verification{width:22px;height:22px}}
 
-/* Menú ≡ de cada post y ventana "Embed this post" (como el embed de X). */
-.yu-public-profile .profile-post-menu-wrap{position:relative;flex:none;margin-left:auto}
-.yu-public-profile .profile-post header .profile-post-menu-wrap{margin-left:auto}
-.yu-public-profile .profile-post-menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;min-width:38px;min-height:38px;padding:0;border-radius:999px;border:1px solid #ffffff14;background:#ffffff08;color:#d9d2ea;font-size:19px;line-height:1;cursor:pointer}
+/* Menú ≡ en la esquina superior derecha de cada post y ventana «Incrustar este post». */
+.yu-public-profile .profile-post-menu-wrap{position:absolute;z-index:31;top:10px;right:10px;flex:none}
+.yu-public-profile .profile-post-menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;min-width:38px;min-height:38px;padding:0;border-radius:999px;border:1px solid #ffffff14;background:#ffffff08;color:#d9d2ea;font-size:19px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
 .yu-public-profile .profile-post-menu-toggle:hover,.yu-public-profile .profile-post-menu-toggle:focus-visible{border-color:#8b5cf688;background:#8b5cf61f;color:#fff}
-.yu-public-profile .profile-post-menu{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:max-content;min-width:210px;max-width:78vw;padding:6px;border:1px solid #9b6bff88;border-radius:14px;background:#14101f;box-shadow:0 18px 44px #000c,0 0 22px #8b5cf633}
+.yu-public-profile .profile-post-menu{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:max-content;min-width:216px;max-width:78vw;padding:6px;border:1px solid #9b6bff88;border-radius:14px;background:#14101f;box-shadow:0 18px 44px #000c,0 0 22px #8b5cf633}
 .profile-post-menu[hidden]{display:none!important}
 .yu-public-profile .profile-post-menu-item{display:flex;width:100%;min-height:42px;align-items:center;gap:8px;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#f5f1ff;font:700 14px "DM Sans",sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .yu-public-profile .profile-post-menu-item:hover,.yu-public-profile .profile-post-menu-item:focus-visible{background:#8b5cf633;color:#fff}
@@ -311,4 +310,4 @@
 .yu-public-profile .yu-embed-copy,.yu-embed-copy{min-height:42px;padding:0 18px;border:1px solid #a77aff88;border-radius:999px;background:#8b5cf6;color:#fff;font:700 14px "DM Sans",sans-serif;cursor:pointer;appearance:none;-webkit-appearance:none}
 .yu-embed-note{margin:4px 0 0;color:#8f84a8;font-size:12px;line-height:1.55}
 .yu-embed-note u{text-decoration:underline}
-@media(max-width:520px){.yu-embed-dialog-panel{padding:16px 14px 12px}.yu-public-profile .profile-post-menu-toggle{width:36px;min-width:36px;min-height:36px}.yu-public-profile .profile-post-menu{min-width:190px}}
+@media(max-width:520px){.yu-embed-dialog-panel{padding:16px 14px 12px}.yu-public-profile .profile-post-menu-toggle{width:36px;min-width:36px;min-height:36px}.yu-public-profile .profile-post-menu{min-width:196px}.yu-public-profile .profile-post-menu-wrap{top:8px;right:8px}}
