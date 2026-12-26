@@ -7,8 +7,8 @@ Esta etapa añade una biblioteca de ejemplos, generación manual de borradores y
 - La IA está desactivada por defecto.
 - Solo la cuenta propietaria `YouPuro` puede administrar esta función.
 - La cuenta de Weilis sigue siendo una cuenta de personaje administrada, sin contraseña ni roles propios.
-- La IA genera borradores; **no publica automáticamente**.
-- Cada borrador debe ser publicado o rechazado manualmente por YouPuro.
+- La generación manual crea borradores que YouPuro puede publicar o rechazar.
+- Si YouPuro activa la autonomía, el Worker publica directamente en el perfil de Weilis, como máximo una vez cada 24 horas.
 - Límite de la aplicación: 10 generaciones por día UTC para Weilis.
 - Cada generación usa como máximo 220 tokens de salida y hasta 12 ejemplos (con un límite de texto para el prompt).
 - Los intentos fallidos también cuentan para el límite diario, por precaución.
@@ -45,5 +45,9 @@ Después de aplicar la migración y configurar el binding:
 5. Generar un borrador y revisarlo.
 6. Activar la publicación autónoma solo cuando hayas comprobado su comportamiento en staging. Puedes desactivarla en cualquier momento.
 
-La publicación autónoma y el aprendizaje automático de conversaciones de usuarios no forman parte de esta primera etapa.
-\n\n## Worker de publicación automática (staging)\n\nEl Worker `workers/weilis-scheduler` usa Cron Trigger cada hora, comprueba la configuración en D1 y publica solo si la IA y la autonomía están activas y han pasado 24 horas desde la última publicación de Weilis. Usa un lease D1 para evitar ejecuciones simultáneas, un límite diario configurable de hasta 10 generaciones y evita duplicados exactos recientes. Su configuración incluida apunta únicamente a la base de datos staging. El Worker no ofrece endpoint público de publicación.\n
+El aprendizaje automático de conversaciones de usuarios no forma parte de esta etapa; los ejemplos que aporta YouPuro se usan como referencias de estilo.
+
+
+## Worker de publicación automática (staging)
+
+El Worker `workers/weilis-scheduler` usa Cron Trigger cada hora, comprueba la configuración en D1 y publica solo si la IA y la autonomía están activas y han pasado 24 horas desde la última publicación de Weilis. Usa un lease D1 para evitar ejecuciones simultáneas, un límite diario configurable de hasta 10 generaciones y evita duplicados exactos recientes. Su configuración incluida apunta únicamente a la base de datos staging. El Worker no ofrece endpoint público de publicación.
