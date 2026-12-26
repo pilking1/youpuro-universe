@@ -409,18 +409,17 @@
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
       if (profile.verified) {
         const isWeilis = profile.username.toLowerCase() === "weilis";
-        const trigger = node("button", "yu-verified-trigger");
-        trigger.type = "button";
-        trigger.dataset.verifiedInfo = profile.username.toLowerCase();
-        trigger.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
-        trigger.setAttribute("aria-haspopup", "dialog");
         const badge = node("img", "yu-verified-badge");
         badge.src = isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "/assets/icons/verificacion-oficial.svg";
-        badge.alt = "";
-        badge.title = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.alt = isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+        badge.title = badge.alt;
         badge.draggable = false;
-        trigger.append(badge);
-        $("username").append(trigger);
+        badge.tabIndex = 0;
+        badge.dataset.verifiedInfo = profile.username.toLowerCase();
+        badge.setAttribute("role", "button");
+        badge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
+        badge.setAttribute("aria-haspopup", "dialog");
+        $("username").append(badge);
       }
       if (profile.role === "owner") {
         const ownerBadge = node("span", "yu-owner-badge", "OWNER");
