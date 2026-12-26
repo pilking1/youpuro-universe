@@ -1550,3 +1550,75 @@ body > footer { flex-shrink:0; }
 
 .home-visor-more { width: min(260px, 100%); margin: 26px auto 0; }
 .home-visor-more-note { margin: 10px 0 0; color: #9d92ab; font-size: 12px; text-align: center; }
+
+/* Portada modernizada: hero editorial y acciones principales. */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: min(560px, 64vh);
+  overflow: hidden;
+  padding: clamp(58px, 8vw, 100px) clamp(22px, 7vw, 100px);
+  background:
+    radial-gradient(circle at 78% 48%, #8c38cf42, transparent 25%),
+    radial-gradient(circle at 86% 84%, #64bd3830, transparent 22%),
+    linear-gradient(115deg, #08090d 8%, #100c19 58%, #090d0e);
+  border-bottom: 1px solid #ffffff12;
+}
+.home-hero::before,
+.home-hero::after { content: ""; position: absolute; pointer-events: none; inset: 0; }
+.home-hero::before { z-index: -2; opacity: .42; background: repeating-linear-gradient(135deg, transparent 0 48px, #ffffff04 49px 50px); }
+.home-hero::after { z-index: -1; background: linear-gradient(90deg, #07080bf5 0%, #07080bcf 41%, transparent 76%), linear-gradient(0deg, #07080b 0%, transparent 25%, #07080b33 100%); }
+.home-hero-copy { position: relative; z-index: 2; width: min(620px, 60%); }
+.home-hero-kicker { margin: 0 0 18px; color: var(--green); font: 800 10px/1.2 "DM Sans", sans-serif; letter-spacing: .22em; }
+.home-hero-kicker span { margin-right: 8px; font-size: 15px; }
+.home-hero h1 { max-width: 640px; margin: 0; color: #fff; font: 900 clamp(52px, 7vw, 96px)/.88 "Barlow Condensed", Impact, sans-serif; letter-spacing: -.035em; text-transform: uppercase; text-shadow: 0 10px 35px #0008; }
+.home-hero h1 span { color: var(--green); text-shadow: 0 0 30px #8cff3548; }
+.home-hero-description { max-width: 480px; margin: 24px 0 28px; color: #c4c2ce; font-size: 15px; line-height: 1.7; }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-hero-primary,
+.home-hero-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 0 18px; border-radius: 10px; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; transition: transform .2s, border-color .2s, background .2s; }
+.home-hero-primary { border: 1px solid #d0a4ff99; background: linear-gradient(105deg, #934bd0, #572a8c); box-shadow: 0 10px 28px #6823a033; }
+.home-hero-secondary { border: 1px solid #ffffff2b; background: #ffffff08; color: #d7cfdf; }
+.home-hero-primary:hover, .home-hero-secondary:hover { transform: translateY(-3px); border-color: var(--green); }
+.home-hero-meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 34px; color: #8e8b99; font: 700 9px "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; }
+.home-hero-meta b { margin-right: 6px; color: #c99aff; }
+.home-hero-art { position: absolute; z-index: 0; right: 4%; top: 50%; width: min(44vw, 510px); height: min(44vw, 510px); transform: translateY(-50%); opacity: .92; }
+.home-hero-orbit { position: absolute; border: 1px solid #b76bff77; border-radius: 50%; box-shadow: 0 0 28px #9f45ff22, inset 0 0 28px #9f45ff18; }
+.home-hero-orbit-a { inset: 10%; transform: rotateX(67deg) rotateZ(-24deg); }
+.home-hero-orbit-b { left: 1%; right: 1%; top: 30%; bottom: 29%; transform: rotate(45deg); border-color: #8cff3577; }
+.home-hero-core { position: absolute; left: 29%; top: 27%; width: 42%; height: 46%; display: flex; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #d3afff99; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #4c2965, #14121d 60%, #08090b); box-shadow: 0 0 55px #923dff66, 0 0 110px #8cff3522, inset 0 0 35px #a34dff44; }
+.home-hero-core strong { color: #fff; font: 900 clamp(52px, 7vw, 90px)/.8 "Barlow Condensed", sans-serif; letter-spacing: -.1em; text-shadow: 0 0 25px #c38cff; }
+.home-hero-core small { margin-top: 12px; color: #c8ff8c; font-size: 8px; letter-spacing: .34em; }
+.home-hero-star { position: absolute; color: var(--green); font-size: 28px; text-shadow: 0 0 18px var(--green); }
+.home-hero-star-a { top: 13%; right: 14%; }
+.home-hero-star-b { bottom: 17%; left: 10%; color: #c68aff; }
+.home-hero-coordinate { position: absolute; right: 4%; bottom: 16%; color: #d4c5e4; font: 700 8px "Courier New", monospace; letter-spacing: .18em; }
+.home-visor-cards { position: relative; }
+.home-visor-cards .visor-selector-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.home-visor-cards .visor-option { min-height: 310px; padding: 22px; border-radius: 18px; }
+.home-visor-cards .visor-option-symbol { width: 66px; height: 66px; margin: 28px 0 18px; }
+.home-visor-cards .visor-option strong { font-size: clamp(20px, 2.4vw, 29px); }
+@media (min-width: 901px) {
+  body.home-page main { grid-template-areas: "hero hero" "visor visor" "explore explore" "favorites seo"; }
+  .home-hero { grid-area: hero; }
+  .home-visor-cards { grid-area: visor; }
+}
+@media (max-width: 800px) {
+  .home-hero-copy { width: 68%; }
+  .home-hero-art { right: -13%; width: 430px; height: 430px; opacity: .52; }
+  .home-visor-cards .visor-selector-options { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .home-hero { min-height: 560px; align-items: flex-start; padding: 60px 22px 70px; }
+  .home-hero-copy { width: 100%; }
+  .home-hero h1 { max-width: 330px; font-size: clamp(50px, 15vw, 76px); }
+  .home-hero-description { max-width: 320px; font-size: 14px; }
+  .home-hero-art { top: 61%; right: -170px; width: 405px; height: 405px; opacity: .38; }
+  .home-hero-meta { gap: 12px; margin-top: 25px; }
+  .home-visor-cards .visor-option { min-height: 270px; padding: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-primary, .home-hero-secondary { transition: none; }
+}
