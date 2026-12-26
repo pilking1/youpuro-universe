@@ -1,4 +1,4 @@
-import { json, fail, getSessionUser, checkOrigin, readJson, accountActorHash, hashHex, consumeRateLimit } from './_account.js';
+import { json, fail, getSessionUser, checkOrigin, readJson, accountActorHash, hashHex, consumeRateLimit, avatarImageUrl } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
 
 const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
@@ -27,7 +27,7 @@ async function imageKitFile(env, fileId) {
   });
   if (!response.ok) return null;
   const file = await response.json();
-  if (file.type !== 'file' || file.fileType !== 'video') return null;
+  if (file.type !== 'file' || file.fileType !== 'video' || !Number.isFinite(Number(file.size)) || Number(file.size) < 1 || Number(file.size) > 50 * 1024 * 1024) return null;
   if (typeof file.url !== 'string' || !/^https:\/\/ik\.imagekit\.io\//i.test(file.url)) return null;
   if (typeof file.filePath !== 'string' || !file.filePath.startsWith('/YouPuro Universe/Videos/')) return null;
   return file;
@@ -63,7 +63,7 @@ export async function onRequestGet({ request, env }) {
       ]);
       const starred = actorHash ? await db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'star'").bind(post.id, actorHash).first() : null;
       posts.push({ id: post.id, videoUrl: post.videoUrl, title: post.title, createdAt: post.createdAt,
-        username: post.username, avatarUrl: post.avatarUrl?.startsWith('b2:') ? '/api/account/avatar-image?id=' + encodeURIComponent(post.userId) : null,
+        username: post.username, avatarUrl: avatarImageUrl(post.userId, post.avatarUrl),
         stars: Number(stars?.n) || 0, starred: !!starred, saved: !!saved });
     }
     const total = await db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
