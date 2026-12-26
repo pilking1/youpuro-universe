@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07040f">
+  <meta name="description" content="Descubre vídeos verticales publicados por las cuentas verificadas de YouPuro Universe.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YouPuro Universe">
+  <meta property="og:title" content="Vídeo Visor · YouPuro Universe">
+  <meta property="og:description" content="Descubre vídeos verticales publicados por las cuentas verificadas de YouPuro Universe.">
+  <meta property="og:url" content="https://youpuro-universe.pages.dev/video-visor/">
+  <meta property="og:image" content="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Vídeo Visor · YouPuro Universe">
+  <meta name="twitter:description" content="Descubre vídeos verticales de YouPuro Universe.">
+  <meta name="twitter:image" content="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png">
+  <link rel="canonical" href="https://youpuro-universe.pages.dev/video-visor/">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/video-visor.css">
+  <link rel="stylesheet" href="/css/logo-brand.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <title>Vídeo Visor · YouPuro Universe</title>
+</head>
+<body class="video-visor-page">
+  <header class="video-visor-top">
+    <a href="/visor/" aria-label="Volver a las experiencias del Visor">← Visor</a>
+    <a class="topbar-brand video-visor-brand" href="/" aria-label="YouPuro Universe — ir a Inicio"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a>
+    <strong>VÍDEO <i>VISOR</i></strong>
+    <nav class="video-visor-tabs" aria-label="Secciones"><button id="video-tab" type="button" aria-pressed="true">Vídeos</button><button id="saved-tab" type="button" aria-pressed="false">Favoritos</button></nav>
+  </header>
+  <main>
+    <section class="video-visor-intro">
+      <p>✦ CONTENIDO DE CUENTAS VERIFICADAS</p>
+      <h1>Vídeo Visor</h1>
+      <span id="video-visor-total"></span>
+    </section>
+    <section id="video-visor-publisher" class="video-visor-publisher" hidden>
+      <form id="video-visor-form">
+        <label for="video-visor-file">Publicar un vídeo</label>
+        <input id="video-visor-file" type="file" accept="video/mp4,video/webm,video/quicktime" required>
+        <input id="video-visor-title" type="text" maxlength="90" placeholder="Título (opcional)" aria-label="Título del vídeo">
+        <button type="submit">Subir y publicar</button>
+        <small>MP4, WebM o MOV · máximo 50 MB y 90 segundos.</small>
+      </form>
+    </section>
+    <p id="video-visor-status" role="status" aria-live="polite">Cargando vídeos…</p>
+    <section id="video-visor-feed" class="video-visor-feed" aria-label="Vídeos publicados"></section>
+    <section id="video-visor-empty" class="video-visor-empty" hidden>
+      <span>✦</span><h2>Aún no hay vídeos</h2>
+      <p>Los vídeos aparecerán aquí cuando una cuenta verificada publique uno.</p>
+    </section>
+  </main>
+  <script src="/js/video-visor.js" defer></script>
+  <script src="/js/logo-aura.js" defer></script>
+  <script src="/js/account.js" defer></script>
+</body>
+</html>

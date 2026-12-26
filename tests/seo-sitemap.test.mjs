@@ -30,7 +30,7 @@ test('el sitemap incluye las páginas públicas y los perfiles', async () => {
   const xml = await res.text();
   assert.equal(res.status, 200);
   assert.match(res.headers.get('Content-Type'), /application\/xml/);
-  for (const path of ['/', '/personajes/', '/galeria/', '/favoritos/', '/texto-visor/', '/visor/', '/parati/', '/perfil/']) {
+  for (const path of ['/', '/personajes/', '/galeria/', '/favoritos/', '/texto-visor/', '/video-visor/', '/visor/', '/parati/', '/perfil/']) {
     assert.ok(xml.includes(`<loc>https://youpuro-universe.pages.dev${path}</loc>`), `falta ${path}`);
   }
   assert.ok(xml.includes('<loc>https://youpuro-universe.pages.dev/perfil/YouPuro</loc>'));
@@ -55,7 +55,7 @@ test('/perfil/ ya no bloquea el descubrimiento de perfiles', () => {
 });
 
 test('texto-visor y visor tienen SEO base indexable', () => {
-  for (const [file, path] of [['../texto-visor/index.html', '/texto-visor/'], ['../visor/index.html', '/visor/']]) {
+  for (const [file, path] of [['../texto-visor/index.html', '/texto-visor/'], ['../video-visor/index.html', '/video-visor/'], ['../visor/index.html', '/visor/']]) {
     const html = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.match(html, /<meta name="robots" content="index, follow/, file);
     assert.match(html, new RegExp(`rel="canonical" href="https://youpuro-universe\\.pages\\.dev${path}"`), file);
