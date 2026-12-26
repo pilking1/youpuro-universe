@@ -170,6 +170,49 @@
     $("bio").hidden = false; $("bio-form").hidden = true; $("edit-bio").hidden = !owner;
   };
   const node = (tag, className = "", text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+  async function loadRelevantPeople(profileRun) {
+    const postsSection = $("posts");
+    if (!postsSection || !profile?.username) return;
+    let section = document.querySelector("[data-relevant-people]");
+    if (!section) {
+      section = node("section", "profile-relevant");
+      section.dataset.relevantPeople = "";
+      const heading = node("h2", "", "Más personas relevantes");
+      const hint = node("p", "profile-relevant-hint", "Descubre otros personajes de YouPuro Universe.");
+      const grid = node("div", "profile-relevant-grid");
+      grid.dataset.relevantGrid = "";
+      section.append(heading, hint, grid);
+      postsSection.before(section);
+    }
+    section.hidden = true;
+    try {
+      const data = await api("/api/account/search?list=1");
+      if (profileRun !== run) return;
+      const currentName = profile.username.toLowerCase();
+      const people = (Array.isArray(data.accounts) ? data.accounts : [])
+        .filter(account => account.isCharacter && account.username && account.username.toLowerCase() !== currentName);
+      // Fisher–Yates: cada visita muestra una selección aleatoria, sin repetir perfiles.
+      for (let i = people.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [people[i], people[j]] = [people[j], people[i]];
+      }
+      const selected = people.slice(0, 3);
+      if (!selected.length) return;
+      const grid = section.querySelector("[data-relevant-grid]");
+      grid.replaceChildren(...selected.map(account => {
+        const link = node("a", "profile-relevant-person");
+        link.href = "/perfil/" + encodeURIComponent(account.username);
+        const avatar = explorePhoto(account);
+        const identity = node("span", "profile-relevant-identity");
+        identity.append(node("strong", "", account.username), node("small", "", "PERSONAJE"));
+        link.append(avatar, identity, node("span", "profile-relevant-arrow", "↗"));
+        return link;
+      }));
+      section.hidden = false;
+    } catch {
+      // Las recomendaciones son complementarias: si la búsqueda falla, el perfil sigue funcionando.
+    }
+  }
   const button = (label, onClick, className = "") => {
     const el = node("button", className, label); el.type = "button"; el.addEventListener("click", () => onClick(el)); return el;
   };
@@ -406,6 +449,7 @@
       if (current !== run) return;
       ({ profile, posts } = data);
       owner = data.viewerIsOwner; canSocial = data.social; signedIn = data.signedIn; cursor = data.nextCursor; total = data.total || 0;
+      loadRelevantPeople(current);
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
