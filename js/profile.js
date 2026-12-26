@@ -351,6 +351,132 @@
     }
   });
   const social = body => api("/api/account/profile-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  // --- Menú ≡ de cada post y código para incrustarlo en otros sitios web ---
+  const EMBED_ORIGIN = location.origin;
+  let embedDialog = null, embedState = { theme: "dark", lang: "es" };
+  const embedUrlFor = (post, theme, lang) => {
+    const q = new URLSearchParams({ u: profile.username, post: post.id, theme: theme === "light" ? "light" : "dark" });
+    if (lang === "en" || lang === "es") q.set("lang", lang);
+    return EMBED_ORIGIN + "/embed/post?" + q.toString();
+  };
+  const embedCodeFor = (post, theme, lang) => {
+    const src = embedUrlFor(post, theme, lang);
+    return '<blockquote class="youpuro-embed-post" data-youpuro-embed>\n'
+      + '  <p lang="' + (lang === "en" ? "en" : "es") + '"><a href="' + EMBED_ORIGIN + "/perfil/" + encodeURIComponent(profile.username) + "?post=" + encodeURIComponent(post.id) + '">Ver publicación de @' + profile.username + ' en YouPuro Universe</a></p>\n'
+      + '</blockquote>\n'
+      + '<iframe class="youpuro-embed-post" src="' + src + '" title="Post de @' + profile.username + ' en YouPuro Universe" loading="lazy" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;max-width:640px;height:280px;border:0;border-radius:18px;overflow:hidden;display:block"></iframe>\n'
+      + '<script async src="' + EMBED_ORIGIN + '/js/youpuro-embed.js"><' + '/script>';
+  };
+  function buildEmbedDialog() {
+    const dialog = node("dialog", "yu-embed-dialog");
+    dialog.setAttribute("aria-labelledby", "yu-embed-dialog-title");
+    const panel = node("div", "yu-embed-dialog-panel");
+    const head = node("div", "yu-embed-dialog-head");
+    const title = node("h2", "", "Embed this post");
+    title.id = "yu-embed-dialog-title";
+    const close = button("×", () => dialog.close(), "yu-embed-dialog-close");
+    close.setAttribute("aria-label", "Cerrar");
+    head.append(title, close);
+    const previewWrap = node("div", "yu-embed-preview-wrap");
+    const preview = node("iframe", "yu-embed-preview");
+    preview.title = "Vista previa del post incrustado";
+    preview.setAttribute("loading", "lazy");
+    preview.setAttribute("scrolling", "no");
+    previewWrap.append(preview);
+    const themeLabel = node("p", "yu-embed-label", "Theme");
+    const themeRow = node("div", "yu-embed-theme-row");
+    const themeLight = button("Light", () => setEmbedTheme("light"));
+    const themeDark = button("Dark", () => setEmbedTheme("dark"));
+    themeLight.dataset.embedTheme = "light"; themeDark.dataset.embedTheme = "dark";
+    themeRow.append(themeLight, themeDark);
+    const langLabel = node("p", "yu-embed-label", "Language");
+    const langSelect = node("select", "yu-embed-lang");
+    langSelect.setAttribute("aria-label", "Language");
+    [["es", "Español"], ["en", "English"], ["auto", "Automatic"]].forEach(([value, label]) => {
+      const opt = node("option", "", label); opt.value = value; langSelect.append(opt);
+    });
+    langSelect.value = "es";
+    langSelect.addEventListener("change", () => { embedState.lang = langSelect.value; refreshEmbed(); });
+    const codeLabel = node("p", "yu-embed-label", "Code");
+    const codeBox = node("textarea", "yu-embed-code");
+    codeBox.readOnly = true;
+    codeBox.setAttribute("aria-label", "Código para incrustar el post");
+    const copyRow = node("div", "yu-embed-copy-row");
+    const copyBtn = button("Copiar código", async () => {
+      try { await navigator.clipboard.writeText(codeBox.value); say("Código copiado."); }
+      catch { codeBox.select(); say("Código listo para copiar."); }
+    }, "yu-embed-copy");
+    copyRow.append(copyBtn);
+    const note = node("p", "yu-embed-note", "By embedding YouPuro Universe content in your website or app, you agree to the YouPuro Universe Developer Agreement and Developer Policy.");
+    panel.append(head, previewWrap, themeLabel, themeRow, langLabel, langSelect, codeLabel, codeBox, copyRow, note);
+    dialog.append(panel);
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    document.body.append(dialog);
+    return { dialog, preview, codeBox, themeLight, themeDark, langSelect };
+  }
+  let embedRefs = null, embedPost = null;
+  function setEmbedTheme(theme) { embedState.theme = theme; refreshEmbed(); }
+  function refreshEmbed() {
+    if (!embedRefs || !embedPost) return;
+    const lang = embedState.lang === "auto" ? (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es" : embedState.lang;
+    embedRefs.preview.src = embedUrlFor(embedPost, embedState.theme, lang);
+    embedRefs.codeBox.value = embedCodeFor(embedPost, embedState.theme, lang);
+    embedRefs.themeLight.classList.toggle("is-active", embedState.theme === "light");
+    embedRefs.themeDark.classList.toggle("is-active", embedState.theme === "dark");
+    embedRefs.themeLight.setAttribute("aria-pressed", String(embedState.theme === "light"));
+    embedRefs.themeDark.setAttribute("aria-pressed", String(embedState.theme === "dark"));
+  }
+  window.addEventListener("message", event => {
+    if (event.origin !== EMBED_ORIGIN) return;
+    const data = event.data;
+    if (!data || data.type !== "youpuro-embed-height") return;
+    const height = Number(data.height);
+    if (!Number.isFinite(height) || height < 80 || height > 8000) return;
+    document.querySelectorAll("iframe.yu-embed-preview").forEach(el => {
+      if (el.contentWindow === event.source) el.style.height = height + "px";
+    });
+  });
+  function openEmbed(post) {
+    if (!embedRefs) { embedRefs = buildEmbedDialog(); embedDialog = embedRefs.dialog; }
+    embedPost = post;
+    embedState = { theme: "dark", lang: "es" };
+    embedRefs.langSelect.value = "es";
+    refreshEmbed();
+    if (!embedDialog.open) embedDialog.showModal();
+  }
+  function postMenu(post) {
+    const wrap = node("div", "profile-post-menu-wrap");
+    const toggle = button("≡", () => {
+      const willOpen = menu.hidden;
+      document.querySelectorAll(".profile-post-menu:not([hidden])").forEach(m => { m.hidden = true; });
+      document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
+      menu.hidden = !willOpen;
+      toggle.setAttribute("aria-expanded", String(willOpen));
+    }, "profile-post-menu-toggle");
+    toggle.setAttribute("aria-label", "Más opciones del post");
+    toggle.setAttribute("aria-haspopup", "menu");
+    toggle.setAttribute("aria-expanded", "false");
+    const menu = node("div", "profile-post-menu");
+    menu.hidden = true;
+    menu.setAttribute("role", "menu");
+    const item = button("Embed this post", () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); openEmbed(post); }, "profile-post-menu-item");
+    item.setAttribute("role", "menuitem");
+    menu.append(item);
+    wrap.append(toggle, menu);
+    return wrap;
+  }
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".profile-post-menu-wrap")) {
+      document.querySelectorAll(".profile-post-menu:not([hidden])").forEach(m => { m.hidden = true; });
+      document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      document.querySelectorAll(".profile-post-menu:not([hidden])").forEach(m => { m.hidden = true; });
+      document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
+    }
+  });
   function card(post) {
     const article = node("article", "profile-post"), header = node("header"), who = node("div");
     const date = new Date(Number(post.created_at) * 1000);
@@ -358,6 +484,7 @@
     time.dateTime = date.toISOString();
     who.append(node("strong", "", "@" + profile.username));
     header.append(photo(profile.avatarUrl), who);
+    header.append(postMenu(post));
     if (owner) header.append(button("Eliminar", el => act(el, async () => {
       if (!confirm("¿Eliminar esta publicación?")) return;
       await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
