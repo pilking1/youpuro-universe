@@ -5,6 +5,7 @@ const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
 const validVisitor = value => typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value);
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
 const MAX_TITLE = 90;
+const missingVideoStorage = error => /no such table: (main\\.)?yu_video_visor_(posts|reactions)\\b/i.test(String(error?.message || error));
 
 async function session(request, db) {
   const user = await getSessionUser(request, db);
@@ -70,7 +71,8 @@ export async function onRequestGet({ request, env }) {
     }
     const total = await db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
     return json({ ok: true, posts, totalStars: Number(total?.n) || 0, canPublish: !!who && VERIFIED_CREATORS.has(who.username.toLowerCase()) });
-  } catch {
+  } catch (error) {
+    if (missingVideoStorage(error)) return json({ ok: true, posts: [], totalStars: 0, canPublish: false, storageReady: false });
     return fail(500, 'video_feed_failed', 'No se pudieron cargar los vídeos.');
   }
 }
@@ -126,7 +128,8 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, item: { stars: Number(stars?.n) || 0, starred: !!starred, saved: !!saved }, totalStars: Number(total?.n) || 0 });
     }
     return fail(400, 'invalid_action', 'Acción no válida.');
-  } catch {
+  } catch (error) {
+    if (missingVideoStorage(error)) return fail(503, 'video_storage_pending', 'La base de datos de Vídeo Visor aún no está activada.');
     return fail(500, 'video_action_failed', 'No se pudo completar la operación.');
   }
 }
@@ -145,7 +148,8 @@ export async function onRequestDelete({ request, env }) {
     const result = await db.prepare("UPDATE yu_video_visor_posts SET status = 'hidden' WHERE id = ?").bind(id).run();
     if (!result.meta?.changes) return fail(404, 'video_not_found', 'No se encontró el vídeo.');
     return json({ ok: true });
-  } catch {
+  } catch (error) {
+    if (missingVideoStorage(error)) return fail(503, 'video_storage_pending', 'La base de datos de Vídeo Visor aún no está activada.');
     return fail(500, 'video_remove_failed', 'No se pudo retirar el vídeo.');
   }
 }
