@@ -525,12 +525,15 @@
       title.id = "yu-verified-dialog-title";
       const description = node("p", "yu-verified-dialog-description");
       const footer = node("div", "yu-verified-dialog-footer");
-      const source = node("a", "", "Conoce a la Señorita Weilis ↗");
-      source.href = "https://youpuro.blogspot.com/2026/11/la-senorita-weilis.html";
-      source.target = "_blank";
-      source.rel = "noopener noreferrer";
+      if (key === "weilis") {
+        const source = node("a", "", "Conoce a la Señorita Weilis ↗");
+        source.href = "https://youpuro.blogspot.com/2026/11/la-senorita-weilis.html";
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        footer.append(source);
+      }
       const close = button("Cerrar", () => verifiedDialog.close(), "yu-verified-dialog-close");
-      footer.append(source, close);
+      footer.append(close);
       panel.append(eyebrow, title, description, footer);
       verifiedDialog.append(panel);
       verifiedDialog.addEventListener("click", event => {
