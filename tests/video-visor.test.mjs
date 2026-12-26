@@ -81,6 +81,6 @@ test('el feed solo devuelve vídeos publicados y no exige sesión para mirar', a
 });
 
 test('una cuenta normal no puede publicar aunque invoque directamente el endpoint', async () => {
-  const response = await onRequestPost(context(request('/api/video-visor-upload','POST',{},normalToken)));
+  const response = await onRequestPost(context(request('/api/video-visor','POST',{action:'publish',fileId:'ik-video-123',title:'No autorizado'},normalToken)));
   assert.equal(response.status,403);
 });
