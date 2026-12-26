@@ -1,6 +1,6 @@
 // YouPuro Universe — Service Worker
 // Red primero; caché como respaldo para una experiencia rápida y tolerante a fallos.
-const CACHE_NAME = "youpuro-universe-v46";
+const CACHE_NAME = "youpuro-universe-v47";
 const NETWORK_TIMEOUT_WITH_CACHE = 4000;
 const NETWORK_TIMEOUT_WITHOUT_CACHE = 10000;
 
@@ -14,6 +14,9 @@ const APP_SHELL = [
   "/js/home-gallery3d.js",
   "/galeria/",
   "/parati/",
+  "/video-visor/",
+  "/css/video-visor.css",
+  "/js/video-visor.js",
   "/css/parati.css",
   "/js/parati.js",
   "/js/views-tracker.js",
@@ -86,6 +89,8 @@ self.addEventListener("fetch", event => {
     /^\/perfil\/[^/]+\/?$/.test(url.pathname) ||
     url.pathname === "/api/parati-stats" ||
     url.pathname === "/api/profile" ||
+    url.pathname === "/api/video-visor" ||
+    url.pathname === "/api/video-visor-upload" ||
     url.pathname.startsWith("/api/auth/") ||
     url.pathname.startsWith("/api/account/") ||
     url.pathname === "/service-worker.js" ||
