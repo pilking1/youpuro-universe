@@ -5,7 +5,7 @@ const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
 const validVisitor = value => typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value);
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
 const MAX_TITLE = 90;
-const missingVideoStorage = error => /no such table: (main\\.)?yu_video_visor_(posts|reactions)\\b/i.test(String(error?.message || error));
+const missingVideoStorage = error => /no such table: (main\.)?yu_video_visor_(posts|reactions)\b/i.test(String(error?.message || error));
 
 async function session(request, db) {
   const user = await getSessionUser(request, db);
