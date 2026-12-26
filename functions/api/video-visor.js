@@ -43,11 +43,13 @@ export async function onRequestGet({ request, env }) {
       return fail(403, 'account_suspended', 'La cuenta está suspendida.');
     const visitor = url.searchParams.get('visitor');
     const actorHash = await actor(request, db, visitor);
+    const savedOnly = url.searchParams.get('saved') === '1' ? 1 : 0;
     const rows = await db.prepare(`
       SELECT p.id, p.video_url AS videoUrl, p.title, p.created_at AS createdAt,
              a.username, a.id AS userId, a.avatar_url AS avatarUrl
       FROM yu_video_visor_posts p JOIN yu_accounts a ON a.id = p.user_id
       WHERE p.status = 'published'
+        AND (? = 0 OR EXISTS (SELECT 1 FROM yu_video_visor_reactions r WHERE r.post_id = p.id AND r.visitor_hash = ? AND r.reaction = 'save'))
         AND NOT EXISTS (
           SELECT 1 FROM yu_account_bans b
           WHERE b.user_id = a.id AND b.revoked_at IS NULL
