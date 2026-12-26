@@ -1,5 +1,8 @@
 import { json, fail, getSessionUser, checkOrigin, consumeRateLimit } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
+import {
+  VIDEO_MAX_BYTES, VIDEO_TYPES, videoB2Config, presignVideoUrl, newVideoKey
+} from './_b2-video.js';
 
 const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
 
@@ -13,33 +16,43 @@ async function creator(request, env) {
   return { user };
 }
 
-function toHex(bytes) {
-  return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-}
-
+// Autoriza la subida directa a Backblaze B2 privado mediante URL prefirmada
+// de corta duración (10 minutos). El navegador nunca recibe credenciales B2.
+// La clave de objeto es aleatoria; la extensión se deriva del tipo declarado
+// y se vuelve a comprobar al publicar (HEAD contra B2).
 export async function onRequestPost({ request, env }) {
-  if (!env?.PARATI_DB || !env.IMAGEKIT_PRIVATE_KEY || !env.IMAGEKIT_PUBLIC_KEY)
-    return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de ImageKit.');
+  if (!env?.PARATI_DB || !videoB2Config(env))
+    return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de almacenamiento de vídeos.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   try {
     const { response, user } = await creator(request, env);
     if (response) return response;
+
+    let body = {};
+    try { body = await request.json(); } catch { body = {}; }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+
+    const ext = typeof body.extension === 'string' ? body.extension.toLowerCase().replace(/^\./, '') : '';
+    const contentType = VIDEO_TYPES[ext];
+    if (!contentType) return fail(400, 'invalid_video_type', 'Elige un MP4, WebM o MOV.');
+    const declaredSize = Number(body.sizeBytes);
+    if (!Number.isFinite(declaredSize) || declaredSize < 1 || declaredSize > VIDEO_MAX_BYTES)
+      return fail(400, 'invalid_video_size', 'El vídeo debe pesar entre 1 byte y 50 MB.');
+
     if (await consumeRateLimit(env.PARATI_DB, 'video-upload-auth:' + user.id, 10, 3600))
       return fail(429, 'rate_limited', 'Has solicitado demasiadas subidas. Inténtalo más tarde.');
-    const tokenBytes = crypto.getRandomValues(new Uint8Array(16));
-    const token = toHex(tokenBytes);
-    const expire = Math.floor(Date.now() / 1000) + 30 * 60;
-    const key = await crypto.subtle.importKey(
-      'raw', new TextEncoder().encode(env.IMAGEKIT_PRIVATE_KEY),
-      { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
-    );
-    const signature = toHex(await crypto.subtle.sign(
-      'HMAC', key, new TextEncoder().encode(token + expire)
-    ));
+
+    const { prefix, random } = newVideoKey(user.id);
+    const objectKey = `${prefix}${random}.${ext}`;
+    const uploadUrl = await presignVideoUrl(env, 'PUT', objectKey, { expiresSeconds: 600, contentType });
+
     return json({
-      ok: true, token, expire, signature,
-      publicKey: env.IMAGEKIT_PUBLIC_KEY,
-      folder: '/YouPuro Universe/Videos'
+      ok: true,
+      uploadUrl,
+      objectKey,
+      contentType,
+      expiresInSeconds: 600,
+      maxBytes: VIDEO_MAX_BYTES
     });
   } catch {
     return fail(500, 'video_upload_auth_failed', 'No se pudo autorizar la subida.');
