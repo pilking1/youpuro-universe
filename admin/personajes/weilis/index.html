@@ -13,7 +13,7 @@
 <section class="ai-panel">
 <div class="ai-panel-head"><div><h2>Estado de la IA</h2><p>La IA está desactivada de forma predeterminada.</p></div><span id="ai-status" class="ai-state">DESACTIVADA</span></div>
 <p id="ai-binding-note" class="ai-note">La generación requiere configurar el binding AI de Workers AI en Cloudflare Pages.</p>
-<button id="ai-toggle" type="button" disabled>Activar IA</button>
+<button id="ai-toggle" type="button" disabled>Activar IA</button>\n<div class="ai-panel-head"><div><h3>Publicación autónoma</h3><p>Weilis podrá publicar en su propio perfil, como máximo una vez cada 24 horas.</p></div><span id="autonomy-status" class="ai-state">DESACTIVADA</span></div>\n<button id="ai-autonomy-toggle" type="button" disabled>Permitir publicaciones automáticas</button>
 <div class="ai-usage"><strong>Uso diario</strong><span id="ai-usage">0 de 10 generaciones · UTC</span></div>
 </section>
 <section class="ai-panel">
@@ -28,10 +28,10 @@
 <div id="ai-examples" class="ai-list"><div class="loading">Cargando biblioteca…</div></div>
 </section>
 <section class="ai-panel">
-<div class="ai-panel-head"><div><h2>Borradores de Weilis</h2><p>La IA nunca publica por su cuenta. YouPuro revisa y decide.</p></div><button id="ai-generate" type="button" disabled>Generar borrador</button></div>
+<div class="ai-panel-head"><div><h2>Borradores de Weilis</h2><p>Los borradores manuales se pueden revisar aquí. La autonomía, si la activas, publica directamente en el perfil de Weilis.</p></div><button id="ai-generate" type="button" disabled>Generar borrador</button></div>
 <div id="ai-drafts" class="ai-list"><div class="loading">Cargando borradores…</div></div>
 </section>
 <div id="ai-message" role="status" aria-live="polite"></div>
 </main>
-<script src="/js/weilis-ai.js" defer></script>
+<script src="/js/logo-aura.js" defer></script><script src="/js/weilis-ai.js" defer></script>
 </body></html>
