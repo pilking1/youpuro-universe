@@ -55,12 +55,22 @@ before(async () => {
 });
 after(() => { globalThis.fetch = originalFetch; sqlite?.close(); });
 
+// La subida antigua por ImageKit quedó sustituida por URLs prefirmadas de B2
+// (ver tests/video-visor-b2.test.mjs). Este test conserva la expectativa clave:
+// una cuenta normal no puede obtener autorización de subida.
 test('una cuenta normal no puede obtener credenciales de subida', async () => {
+  env.B2_VIDEO_KEY_ID = '005testkeyid00000000001';
+  env.B2_VIDEO_APPLICATION_KEY = 'test-application-key';
+  env.B2_VIDEO_BUCKET = 'youpuro-videos';
+  env.B2_VIDEO_ENDPOINT = 'https://s3.us-east-005.backblazeb2.com';
+  env.B2_VIDEO_REGION = 'us-east-005';
   const response = await uploadAuth(context(request('/api/video-visor-upload','POST',{},normalToken)));
   assert.equal(response.status,403);
   assert.equal((await response.json()).code,'verified_only');
 });
 
+// Compatibilidad: publicar un vídeo antiguo de ImageKit sigue funcionando,
+// aunque las subidas nuevas van a B2.
 test('solo una cuenta verificada puede publicar un archivo de vídeo validado por ImageKit', async () => {
   const denied = await onRequestPost(context(request('/api/video-visor','POST',{action:'publish',fileId:'ik-video-123',title:'No autorizado'},normalToken)));
   assert.equal(denied.status,403);
