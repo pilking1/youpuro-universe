@@ -1,7 +1,7 @@
 import { json, fail, getSessionUser, checkOrigin, readJson } from "../../_account.js";
 import { getAccountAccess } from "../../_permissions.js";
 
-const MODEL = "@cf/meta/llama-3.2-3b-instruct";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_DAILY_GENERATIONS = 10;
 const MAX_EXAMPLE_CHARS = 4000;
 const MAX_PROMPT_CHARS = 6500;
