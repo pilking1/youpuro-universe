@@ -187,10 +187,12 @@ export async function onRequestPost(context) {
       try {
         const result = await context.env.AI.run(MODEL, {
           messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-          max_tokens: 220,
+          max_completion_tokens: 220,
+          chat_template_kwargs: { enable_thinking: false },
           temperature: 0.8
         });
-        output = cleanDraft(result?.response || result?.result || "");
+        const choice = result?.choices?.[0];
+        output = choice?.finish_reason === "length" ? null : cleanDraft(choice?.message?.content);
       } catch {
         return fail(503, "ai_temporarily_unavailable", "Workers AI no está disponible ahora. El intento quedó contabilizado para proteger la cuota diaria.");
       }
