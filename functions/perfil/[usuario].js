@@ -172,9 +172,9 @@ async function renderProfile(context) {
           : '';
         const postUrl = `${canonical}?post=${encodeURIComponent(post.id)}`;
         return `      <article class="profile-post">
-        <header><strong>@${esc(account.username)}</strong> <time datetime="${esc(date.toISOString())}">${esc(when)}</time></header>
+        <header><strong>@${esc(account.username)}</strong></header>
         <p>${esc(post.body)}</p>
-        <footer><a href="${esc(postUrl)}">Ver publicación</a></footer>
+        <footer><a href="${esc(postUrl)}">Ver publicación</a><time class="profile-post-date" datetime="${esc(date.toISOString())}">${esc(when)}</time></footer>
       </article>`;
       }).join('\n')
     : '      <p class="profile-empty">Aún no hay publicaciones.</p>';
