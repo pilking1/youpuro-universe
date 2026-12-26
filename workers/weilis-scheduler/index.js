@@ -97,6 +97,20 @@ async function publishForWeilis(env, scheduledAt) {
       return { skipped: "duplicate_post" };
     }
 
+    // Revalidar la pausa y la ventana de 24 h justo antes de publicar.
+    const currentSettings = await db.prepare(
+      "SELECT ai_enabled, autonomous_enabled FROM yu_character_ai_settings WHERE character_user_id = ? LIMIT 1"
+    ).bind(character.id).first();
+    if (!Number(currentSettings?.ai_enabled) || !Number(currentSettings?.autonomous_enabled)) {
+      return { skipped: "autonomy_disabled_during_generation" };
+    }
+    const latestPost = await db.prepare(
+      "SELECT created_at FROM yu_profile_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1"
+    ).bind(character.id).first();
+    if (latestPost && now - Number(latestPost.created_at) < 86400) {
+      return { skipped: "new_post_created_during_generation" };
+    }
+
     const postId = crypto.randomUUID();
     const draftId = crypto.randomUUID();
     await db.batch([
