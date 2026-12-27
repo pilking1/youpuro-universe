@@ -185,9 +185,9 @@ La validación automatizada con una D1 temporal no sustituye la copia de segurid
 
 - Ruta pública: `/video-visor/`; es una experiencia independiente de Visor y Texto Visor.
 - Solo las cuentas verificadas incluidas en la lista de autorización del servidor (`YouPuro`, `Weilis`, `PexVell` y `Pyrapuro`) pueden solicitar credenciales de subida y publicar. La restricción se comprueba en Pages Functions, no solo en la interfaz.
-- Los vídeos se suben directamente a ImageKit mediante una firma temporal generada en el servidor. La clave privada nunca se envía al navegador.
-- Configurar también la variable de entorno `IMAGEKIT_PUBLIC_KEY` en Cloudflare Pages; `IMAGEKIT_PRIVATE_KEY` ya debe estar configurada. No guardar claves en el repositorio.
-- La carpeta de publicación es `/YouPuro Universe/Videos`. El servidor verifica el identificador del archivo con la API de ImageKit y exige que sea un vídeo de esa carpeta y que no supere 50 MB.
-- La interfaz limita los archivos a MP4, WebM o MOV, 50 MB y 90 segundos. El límite de duración se valida en el navegador; el tamaño y tipo se vuelven a comprobar en el servidor.
-- Aplicar `migrations/0015_video_visor.sql` una sola vez a la D1 de destino después de hacer respaldo y verificar el binding `PARATI_DB`. No ejecutar la migración sobre una base distinta ni repetirla manualmente si ya figura aplicada.
+- Las subidas nuevas de vídeo usan un proxy de Pages Functions que limita el cuerpo a 50 MB mientras lo transmite a B2; la URL B2 prefirmada no se expone al navegador. Los objetos rechazados se eliminan de B2 como limpieza de compensación y la publicación solo se registra tras verificar el objeto y su duración.
+- Las publicaciones antiguas de ImageKit se conservan y siguen sirviéndose por ImageKit. `IMAGEKIT_PRIVATE_KEY` continúa siendo necesaria para ese flujo; no guardar claves en el repositorio.
+- La carpeta lógica de B2 es `videos/<userId>/<random>.<ext>`. El servidor verifica propiedad, extensión, Content-Type, tamaño, estructura del contenedor y duración real.
+- La interfaz limita los archivos a MP4, WebM o MOV, 50 MB y 90 segundos. El límite de bytes se vuelve a aplicar durante la transferencia proxy y el de duración se comprueba en servidor leyendo metadatos estructurados del objeto.
+- Antes de activar B2, verificar que existen las tablas de `migrations/0015_video_visor.sql`. Si faltan, aplicar las migraciones en este orden, solo después de hacer respaldo y verificar el binding `PARATI_DB`: `0015_video_visor.sql`, `0016_video_visor_b2.sql`, `0017_video_visor_b2_deletions.sql`. No ejecutar una migración sobre una base distinta ni repetirla manualmente si ya figura aplicada.
 - La lista de cuentas verificadas está definida en `functions/api/video-visor.js` y `functions/api/video-visor-upload.js`; al conceder una nueva verificación hay que actualizar ambas listas y sus pruebas.
