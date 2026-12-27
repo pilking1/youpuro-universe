@@ -184,6 +184,21 @@ test('el PUT rechaza claves inventadas aunque pertenezcan al usuario verificado'
   assert.equal(response.status, 403);
   assert.equal((await response.json()).code, 'upload_not_authorized');
   assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, before);
+  assert.equal(fetchCalls.filter(c => c.method === 'DELETE').length, 0);
+});
+
+test('una autorización caducada no permite iniciar una transferencia', async () => {
+  const auth = await (await uploadAuth(context(request('/api/video-visor-upload', 'POST', { extension: 'mp4', sizeBytes: 116 })))).json();
+  sqlite.prepare('UPDATE yu_video_visor_uploads SET expires_at = ? WHERE object_key = ?')
+    .run(Math.floor(Date.now() / 1000) - 1, auth.objectKey);
+  const expired = new Request(auth.uploadUrl, {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000)
+  });
+  const response = await uploadProxy(context(expired));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, 'upload_not_authorized');
+  assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, 0);
+  assert.equal(fetchCalls.filter(c => c.method === 'DELETE').length, 0);
 });
 
 test('cada autorización de subida solo permite una transferencia', async () => {
