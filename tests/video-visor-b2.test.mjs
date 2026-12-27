@@ -5,14 +5,25 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createSession } from '../functions/api/_account.js';
 import { onRequestGet, onRequestPost } from '../functions/api/video-visor.js';
-import { onRequestPost as uploadAuth } from '../functions/api/video-visor-upload.js';
+import { onRequestPost as uploadAuth, onRequestPut as uploadProxy } from '../functions/api/video-visor-upload.js';
 import { presignVideoUrl, isValidVideoKey } from '../functions/api/_b2-video.js';
 
 globalThis.crypto ??= webcrypto;
 const ORIGIN = 'https://youpuro-video-visor-b2-test.example';
 const KEY_ID = '005testkeyid00000000001';
 const APP_KEY = 'test-application-key';
-let sqlite, db, env, verifiedToken, normalToken, bannedToken, originalFetch, fetchCalls;
+let sqlite, db, env, verifiedToken, normalToken, bannedToken, originalFetch, fetchCalls, uploadFailure;
+
+function mp4Sample(timescale, duration) {
+  const payload = new Uint8Array(100);
+  payload[12] = (timescale >>> 24) & 255; payload[13] = (timescale >>> 16) & 255;
+  payload[14] = (timescale >>> 8) & 255; payload[15] = timescale & 255;
+  payload[16] = (duration >>> 24) & 255; payload[17] = (duration >>> 16) & 255;
+  payload[18] = (duration >>> 8) & 255; payload[19] = duration & 255;
+  const mvhd = new Uint8Array(108); mvhd.set([0, 0, 0, 108], 0); mvhd.set([0x6d, 0x76, 0x68, 0x64], 4); mvhd.set(payload, 8);
+  const moov = new Uint8Array(116); moov.set([0, 0, 0, 116], 0); moov.set([0x6d, 0x6f, 0x6f, 0x76], 4); moov.set(mvhd, 8);
+  return moov;
+}
 
 class Statement {
   constructor(database, sql) { this.database = database; this.sql = sql; this.params = []; }
@@ -67,23 +78,21 @@ before(async () => {
   bannedToken = await createSession(db, 'banned-id');
   originalFetch = globalThis.fetch;
   fetchCalls = [];
-  // Muestra MP4 mínima con mvhd v0: timescale 1000, duración 5000 -> 5 s.
-  const mp4Sample = new Uint8Array(64);
-  mp4Sample.set([0, 0, 0, 24], 0); mp4Sample.set([0x6d, 0x76, 0x68, 0x64], 4); // 'mvhd'
-  mp4Sample[8] = 0; // version 0
-  mp4Sample.set([0, 0, 3, 0xe8], 20); // timescale = 1000
-  mp4Sample.set([0, 0, 0x13, 0x88], 24); // duration = 5000
+  uploadFailure = false;
+  // Muestra MP4 estructural: moov/mvhd, timescale 1000, duración 5 s.
+  const sample = mp4Sample(1000, 5000);
   globalThis.fetch = async (url, init = {}) => {
     fetchCalls.push({ url: String(url), method: init.method || 'GET' });
     if (String(url).includes('.backblazeb2.com')) {
+      if ((init.method || 'GET') === 'PUT' && uploadFailure) return new Response('failed', { status: 500 });
       if ((init.method || 'GET') === 'HEAD') {
         return new Response(null, {
           status: 200,
-          headers: { 'content-length': '2048', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' }
+          headers: { 'content-length': '116', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' }
         });
       }
       if ((init.method || 'GET') === 'GET') {
-        return new Response(mp4Sample, { status: 206, headers: { 'content-range': 'bytes 0-63/2048' } });
+        return new Response(sample, { status: 206, headers: { 'content-range': 'bytes 0-115/116' } });
       }
       return new Response(null, { status: 200 });
     }
@@ -135,13 +144,39 @@ test('una cuenta verificada recibe una URL prefirmada PUT sin credenciales en el
   assert.ok(isValidVideoKey(data.objectKey));
   assert.equal(data.contentType, 'video/mp4');
   const url = new URL(data.uploadUrl);
-  assert.equal(url.hostname, 's3.us-east-005.backblazeb2.com');
-  assert.ok(url.pathname.includes('youpuro-videos'));
-  assert.equal(url.searchParams.get('X-Amz-Algorithm'), 'AWS4-HMAC-SHA256');
-  assert.ok(url.searchParams.get('X-Amz-Signature'));
-  // El cuerpo de la respuesta nunca debe contener la clave secreta ni el Key ID completo expuesto como credencial.
+  assert.equal(url.origin, ORIGIN);
+  assert.equal(url.pathname, '/api/video-visor-upload');
+  assert.equal(url.searchParams.get('objectKey'), data.objectKey);
+  // El cuerpo de la respuesta nunca debe contener credenciales B2.
   const raw = JSON.stringify(data);
   assert.ok(!raw.includes(APP_KEY));
+});
+
+test('el proxy acepta una carga dentro del límite y rechaza Content-Length mayor antes de enviarla a B2', async () => {
+  const auth = await (await uploadAuth(context(request('/api/video-visor-upload', 'POST', { extension: 'mp4', sizeBytes: 116 })))).json();
+  const okRequest = new Request(ORIGIN + '/api/video-visor-upload?objectKey=' + encodeURIComponent(auth.objectKey), {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000)
+  });
+  const ok = await uploadProxy(context(okRequest));
+  assert.equal(ok.status, 204);
+  const putsBefore = fetchCalls.filter(c => c.method === 'PUT').length;
+  const tooLarge = new Request(ORIGIN + '/api/video-visor-upload?objectKey=' + encodeURIComponent(auth.objectKey), {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4', 'Content-Length': String(50 * 1024 * 1024 + 1) }, body: 'x'
+  });
+  const rejected = await uploadProxy(context(tooLarge));
+  assert.equal(rejected.status, 413);
+  assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, putsBefore);
+});
+
+test('un fallo de B2 activa la limpieza física del objeto provisional', async () => {
+  const auth = await (await uploadAuth(context(request('/api/video-visor-upload', 'POST', { extension: 'mp4', sizeBytes: 116 })))).json();
+  uploadFailure = true;
+  const failed = await uploadProxy(context(new Request(auth.uploadUrl, {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000)
+  })));
+  uploadFailure = false;
+  assert.equal(failed.status, 502);
+  assert.ok(fetchCalls.some(c => c.method === 'DELETE'), 'el objeto provisional debe eliminarse');
 });
 
 test('solo se puede publicar un objeto B2 propio y verificado por HEAD', async () => {

@@ -32,12 +32,25 @@ const context = req => ({ request: req, env });
 
 // Muestra MP4 mínima con mvhd v0 en una posición conocida.
 function mp4Sample(timescale, duration) {
-  const bytes = new Uint8Array(64);
-  bytes.set([0, 0, 0, 24], 0); bytes.set([0x6d, 0x76, 0x68, 0x64], 4); // 'mvhd'
-  bytes[8] = 0;
-  bytes.set([(timescale >>> 24) & 255, (timescale >>> 16) & 255, (timescale >>> 8) & 255, timescale & 255], 20);
-  bytes.set([(duration >>> 24) & 255, (duration >>> 16) & 255, (duration >>> 8) & 255, duration & 255], 24);
-  return bytes;
+  const payload = new Uint8Array(100);
+  payload[12] = (timescale >>> 24) & 255; payload[13] = (timescale >>> 16) & 255;
+  payload[14] = (timescale >>> 8) & 255; payload[15] = timescale & 255;
+  payload[16] = (duration >>> 24) & 255; payload[17] = (duration >>> 16) & 255;
+  payload[18] = (duration >>> 8) & 255; payload[19] = duration & 255;
+  const mvhd = new Uint8Array(108); mvhd.set([0, 0, 0, 108], 0); mvhd.set([0x6d, 0x76, 0x68, 0x64], 4); mvhd.set(payload, 8);
+  const moov = new Uint8Array(116); moov.set([0, 0, 0, 116], 0); moov.set([0x6d, 0x6f, 0x6f, 0x76], 4); moov.set(mvhd, 8);
+  return moov;
+}
+
+function webmSample(durationUnits, scale = 1000000) {
+  const vint = value => value < 0x7f ? Uint8Array.of(0x80 | value) : Uint8Array.of(0x40 | (value >> 8), value & 255);
+  const element = (id, data) => Uint8Array.from([...id, ...vint(data.length), ...data]);
+  const u = value => Uint8Array.of((value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255);
+  const scaleData = Uint8Array.of((scale >>> 24) & 255, (scale >>> 16) & 255, (scale >>> 8) & 255, scale & 255);
+  const duration = new ArrayBuffer(8); new DataView(duration).setFloat64(0, durationUnits, false);
+  const info = element([0x15, 0x49, 0xa9, 0x66], Uint8Array.from([...element([0x2a, 0xd7, 0xb1], scaleData), ...element([0x44, 0x89], new Uint8Array(duration))]));
+  const header = element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x86], Uint8Array.of(1)));
+  return Uint8Array.from([...header, ...element([0x18, 0x53, 0x80, 0x67], info)]);
 }
 
 before(async () => {
@@ -87,7 +100,7 @@ before(async () => {
     const method = init.method || 'GET';
     if (String(url).includes('.backblazeb2.com')) {
       if (method === 'HEAD') {
-        return new Response(null, { status: 200, headers: { 'content-length': '2048', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' } });
+        return new Response(null, { status: 200, headers: { 'content-length': '116', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' } });
       }
       if (method === 'DELETE') {
         deleteCalls++;
@@ -111,8 +124,21 @@ test('el parser lee la duración mvhd de un MP4 sin aceptar datos del cliente', 
   assert.equal(parseVideoDurationSeconds(mp4Sample(1000, 5000), 'mp4'), 5);
   assert.equal(parseVideoDurationSeconds(mp4Sample(90000, 8100000), 'mov'), 90);
   assert.equal(parseVideoDurationSeconds(mp4Sample(1000, 120000), 'mp4'), 120);
+  const forged = mp4Sample(1000, 5000); forged[20] = 0x6d; forged[21] = 0x76; forged[22] = 0x68; forged[23] = 0x64;
+  assert.equal(parseVideoDurationSeconds(forged, 'mp4'), 5);
+  const truncated = mp4Sample(1000, 5000).subarray(0, 80);
+  assert.equal(parseVideoDurationSeconds(truncated, 'mp4'), null);
   assert.equal(parseVideoDurationSeconds(new Uint8Array(64), 'mp4'), null);
   assert.equal(parseVideoDurationSeconds(new Uint8Array(4), 'mp4'), null);
+});
+
+test('el parser exige EBML/Segment/Info válidos y rechaza WebM truncado o manipulado', () => {
+  assert.equal(parseVideoDurationSeconds(webmSample(5000), 'webm'), 5);
+  assert.equal(parseVideoDurationSeconds(webmSample(90000, 1000000), 'webm'), 90);
+  const truncated = webmSample(5000).subarray(0, 12);
+  assert.equal(parseVideoDurationSeconds(truncated, 'webm'), null);
+  const malformed = webmSample(5000); malformed[9] = 0xff;
+  assert.equal(parseVideoDurationSeconds(malformed, 'webm'), null);
 });
 
 test('publicar un vídeo de más de 90 s se rechaza en servidor aunque el cliente lo intente', async () => {

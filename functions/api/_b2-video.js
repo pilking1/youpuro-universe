@@ -194,67 +194,139 @@ export function newVideoKey(userId) {
 // comprobada no hay publicación.
 // ---------------------------------------------------------------------------
 
-const VIDEO_SAMPLE_BYTES = 2 * 1024 * 1024;
-
 function u32be(bytes, offset) {
+  if (offset < 0 || offset + 4 > bytes.length) return null;
   return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
 }
 
-function readMvhdDuration(bytes) {
-  // Busca la firma 'mvhd' y lee timescale+duration según la versión.
-  for (let i = 0; i + 4 < bytes.length; i++) {
-    if (bytes[i] === 0x6d && bytes[i + 1] === 0x76 && bytes[i + 2] === 0x68 && bytes[i + 3] === 0x64) {
-      const version = bytes[i + 4];
-      let timescale, duration;
-      if (version === 1) {
-        // version(1) flags(3) creation(8) modification(8) timescale(4) duration(8)
-        timescale = u32be(bytes, i + 4 + 1 + 3 + 8 + 8);
-        const hi = u32be(bytes, i + 4 + 1 + 3 + 8 + 8 + 4);
-        const lo = u32be(bytes, i + 4 + 1 + 3 + 8 + 8 + 8);
-        duration = hi * 4294967296 + lo;
-      } else {
-        // version(1) flags(3) creation(4) modification(4) timescale(4) duration(4)
-        timescale = u32be(bytes, i + 4 + 1 + 3 + 4 + 4);
-        duration = u32be(bytes, i + 4 + 1 + 3 + 4 + 4 + 4);
-      }
-      if (timescale > 0 && Number.isFinite(duration)) return duration / timescale;
-      return null;
+function u64be(bytes, offset) {
+  if (offset < 0 || offset + 8 > bytes.length) return null;
+  const hi = u32be(bytes, offset), lo = u32be(bytes, offset + 4);
+  return hi === null || lo === null ? null : hi * 4294967296 + lo;
+}
+
+function mp4Boxes(bytes, start, end) {
+  const boxes = [];
+  let offset = start;
+  while (offset < end) {
+    if (offset + 8 > end) return null;
+    const size32 = u32be(bytes, offset);
+    if (size32 === null) return null;
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    let header = 8, size = size32;
+    if (size32 === 1) {
+      size = u64be(bytes, offset + 8);
+      header = 16;
+    } else if (size32 === 0) {
+      return null; // no se acepta una caja abierta en una muestra acotada
     }
+    if (size === null || size < header || offset + size > end) return null;
+    boxes.push({ type, start: offset, dataStart: offset + header, end: offset + size });
+    offset += size;
   }
-  return null;
+  return offset === end ? boxes : null;
+}
+
+function readMvhdDuration(bytes) {
+  const top = mp4Boxes(bytes, 0, bytes.length);
+  if (!top) return null;
+  const moov = top.find(box => box.type === 'moov');
+  if (!moov) return null;
+  const children = mp4Boxes(bytes, moov.dataStart, moov.end);
+  const mvhd = children?.find(box => box.type === 'mvhd');
+  if (!mvhd) return null;
+  const payload = mvhd.end - mvhd.dataStart;
+  const version = bytes[mvhd.dataStart];
+  if (version === 0 && payload !== 100) return null;
+  if (version === 1 && payload !== 112) return null;
+  if (version !== 0 && version !== 1) return null;
+  const base = mvhd.dataStart + 4;
+  const timescaleOffset = version === 0 ? base + 8 : base + 16;
+  const durationOffset = timescaleOffset + 4;
+  const timescale = u32be(bytes, timescaleOffset);
+  const duration = version === 0 ? u32be(bytes, durationOffset) : u64be(bytes, durationOffset);
+  if (!timescale || duration === null || !Number.isSafeInteger(duration) || duration < 0) return null;
+  const seconds = duration / timescale;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+}
+
+function ebmlVint(bytes, offset, forId = false) {
+  if (offset >= bytes.length) return null;
+  const first = bytes[offset];
+  let width = 1;
+  while (width <= 8 && !(first & (1 << (8 - width)))) width++;
+  if (width > 8 || offset + width > bytes.length) return null;
+  let value = forId ? first : first & ((1 << (8 - width)) - 1);
+  for (let i = 1; i < width; i++) value = value * 256 + bytes[offset + i];
+  if (!forId && value === (2 ** (7 * width)) - 1) return { width, value: null };
+  return { width, value };
+}
+
+function validEbmlRegion(bytes, start, end) {
+  let offset = start;
+  while (offset < end) {
+    const id = ebmlVint(bytes, offset, true);
+    if (!id) return false;
+    const size = ebmlVint(bytes, offset + id.width, false);
+    if (!size || size.value === null) return false;
+    const dataStart = offset + id.width + size.width;
+    if (dataStart + size.value > end) return false;
+    offset = dataStart + size.value;
+  }
+  return offset === end;
 }
 
 function readWebmDuration(bytes) {
-  // TimestampScale (ID 0x2AD7B1), defecto 1.000.000 (ns por unidad = 1 ms).
-  let scale = 1000000;
-  for (let i = 0; i + 4 <= bytes.length; i++) {
-    if (bytes[i] === 0x2a && bytes[i + 1] === 0xd7 && bytes[i + 2] === 0xb1) {
-      const sizeByte = bytes[i + 3];
-      const size = sizeByte & 0x7f;
-      if (size >= 1 && size <= 8 && i + 4 + size <= bytes.length) {
-        let value = 0;
-        for (let j = 0; j < size; j++) value = value * 256 + bytes[i + 4 + j];
-        if (value > 0) scale = value;
+  const ebml = ebmlVint(bytes, 0, true);
+  if (!ebml || ebml.value !== 0x1a45dfa3) return null;
+  const ebmlSize = ebmlVint(bytes, ebml.width, false);
+  if (!ebmlSize || ebmlSize.value === null) return null;
+  const ebmlDataStart = ebml.width + ebmlSize.width;
+  const segmentOffset = ebmlDataStart + ebmlSize.value;
+  if (!validEbmlRegion(bytes, ebmlDataStart, segmentOffset)) return null;
+  if (segmentOffset >= bytes.length) return null;
+  const segment = ebmlVint(bytes, segmentOffset, true);
+  if (!segment || segment.value !== 0x18538067) return null;
+  const segmentSize = ebmlVint(bytes, segmentOffset + segment.width, false);
+  if (!segmentSize || segmentSize.value === null) return null;
+  const segmentStart = segmentOffset + segment.width + segmentSize.width;
+  const segmentEnd = segmentStart + segmentSize.value;
+  if (segmentEnd > bytes.length) return null;
+  let offset = segmentStart, scale = 1000000, durationUnits = null;
+  while (offset < segmentEnd) {
+    const id = ebmlVint(bytes, offset, true);
+    if (!id) return null;
+    const size = ebmlVint(bytes, offset + id.width, false);
+    if (!size || size.value === null) return null;
+    const dataStart = offset + id.width + size.width, dataEnd = dataStart + size.value;
+    if (dataEnd > segmentEnd) return null;
+    if (id.value === 0x1549a966) {
+      let inner = dataStart;
+      while (inner < dataEnd) {
+        const innerId = ebmlVint(bytes, inner, true);
+        if (!innerId) return null;
+        const innerSize = ebmlVint(bytes, inner + innerId.width, false);
+        if (!innerSize || innerSize.value === null) return null;
+        const innerStart = inner + innerId.width + innerSize.width;
+        const innerEnd = innerStart + innerSize.value;
+        if (innerEnd > dataEnd) return null;
+        if (innerId.value === 0x2ad7b1 && innerSize.value >= 1 && innerSize.value <= 8) {
+          let value = 0;
+          for (let i = innerStart; i < innerEnd; i++) value = value * 256 + bytes[i];
+          if (!value) return null;
+          scale = value;
+        } else if (innerId.value === 0x4489 && (innerSize.value === 4 || innerSize.value === 8)) {
+          const view = new DataView(bytes.buffer, bytes.byteOffset + innerStart, innerSize.value);
+          durationUnits = innerSize.value === 8 ? view.getFloat64(0, false) : view.getFloat32(0, false);
+        }
+        inner = innerEnd;
       }
-      break;
     }
+    offset = dataEnd;
   }
-  // Duration (ID 0x4489): float de 64 bits (size 8) o 32 bits (size 4).
-  for (let i = 0; i + 3 <= bytes.length; i++) {
-    if (bytes[i] === 0x44 && bytes[i + 1] === 0x89) {
-      const sizeByte = bytes[i + 2];
-      const size = sizeByte & 0x7f;
-      const view = new DataView(bytes.buffer, bytes.byteOffset + i + 3, Math.min(size, bytes.length - (i + 3)));
-      let units = null;
-      if (size === 8 && view.byteLength >= 8) units = view.getFloat64(0, false);
-      else if (size === 4 && view.byteLength >= 4) units = view.getFloat32(0, false);
-      if (units !== null && Number.isFinite(units) && units >= 0) {
-        return (units * scale) / 1e9;
-      }
-      return null;
-    }
-  }
-  return null;
+  if (durationUnits === null || !Number.isFinite(durationUnits) || durationUnits < 0) return null;
+  const seconds = durationUnits * scale / 1e9;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
 }
 
 export function parseVideoDurationSeconds(bytes, ext) {
@@ -263,14 +335,18 @@ export function parseVideoDurationSeconds(bytes, ext) {
   return readMvhdDuration(bytes);
 }
 
-// Lee muestras firmadas del objeto en B2 (inicio y, si hace falta, final)
-// y devuelve la duración comprobada en segundos, o null si no se puede
-// determinar. Nunca devuelve un valor declarado por el cliente.
+// Lee el objeto completo firmado en B2 (el tamaño ya está limitado a 50 MB
+// por HEAD) y devuelve la duración comprobada en segundos. Analizar el objeto
+// completo evita aceptar un mvhd/Duration dentro de un fragmento truncado.
 export async function readVerifiedVideoDuration(env, objectKey) {
   const ext = videoExtension(objectKey);
   if (!ext) return null;
   const cfg = videoB2Config(env);
   if (!cfg) return null;
+
+  const head = await b2VideoRequest(env, 'HEAD', objectKey);
+  const total = Number(head.headers.get('content-length'));
+  if (!head.ok || !Number.isSafeInteger(total) || total < 1 || total > VIDEO_MAX_BYTES) return null;
 
   async function signedGet(range) {
     const url = await presignVideoUrl(env, 'GET', objectKey, { expiresSeconds: 300 });
@@ -280,17 +356,7 @@ export async function readVerifiedVideoDuration(env, objectKey) {
     return new Uint8Array(buffer);
   }
 
-  const headSample = await signedGet(`bytes=0-${VIDEO_SAMPLE_BYTES - 1}`);
-  if (!headSample) return null;
-  const fromHead = parseVideoDurationSeconds(headSample, ext);
-  if (fromHead !== null) return fromHead;
-
-  // El moov (MP4/MOV) o la Info (WebM) pueden estar al final del archivo:
-  // se pide la última muestra antes de darlo por ilegible.
-  const head = await b2VideoRequest(env, 'HEAD', objectKey);
-  const total = Number(head.headers.get('content-length'));
-  if (!Number.isFinite(total) || total <= VIDEO_SAMPLE_BYTES) return null;
-  const tailSample = await signedGet(`bytes=${total - VIDEO_SAMPLE_BYTES}-${total - 1}`);
-  if (!tailSample) return null;
-  return parseVideoDurationSeconds(tailSample, ext);
+  const completeObject = await signedGet(`bytes=0-${total - 1}`);
+  if (!completeObject || completeObject.length !== total) return null;
+  return parseVideoDurationSeconds(completeObject, ext);
 }
