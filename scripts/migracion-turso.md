@@ -6,8 +6,9 @@ Cada cambio de variable necesita un nuevo despliegue.
 
 Usar una base Turso distinta para staging y para producción. Primero todo el proceso en staging.
 
-1. Aplicar `migrations/0018_parati_views.sql` en D1 (no cambia nada donde la tabla ya existe).
-   Aplicar archivo por archivo: staging ya tiene otra migración 0016 (`0016_weilis_ai.sql`).
+1. Revisar primero el historial de migraciones de D1 staging. Aplicar, solo si están pendientes y en este orden, las migraciones de esta rama: `0016_video_visor_b2.sql`, `0017_video_visor_b2_deletions.sql`, `0018_parati_views.sql` y `0019_video_visor_upload_authorizations.sql`.
+   Staging ya tiene una migración distinta llamada `0016_weilis_ai.sql`; no volver a aplicarla ni sustituirla. Wrangler registra los nombres completos, pero antes de ejecutar hay que confirmar cada archivo como pendiente con `wrangler d1 migrations list`. No usar `--force` ni aplicar archivos ya registrados.
+   La migración 0019 es necesaria para el endpoint de autorización de transferencias B2; no desplegar el código de esta rama en staging sin ella.
 2. Desplegar este código sin `INTERACTIONS_PROVIDER`. Todo sigue en D1.
 3. Poner `INTERACTIONS_FROZEN=true` y volver a desplegar. No usar URL de despliegues antiguos: siguen escribiendo en D1.
 4. Exportar cada tabla que exista (la exportación bloquea D1 mientras dura):
