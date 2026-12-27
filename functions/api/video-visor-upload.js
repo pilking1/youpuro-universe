@@ -45,6 +45,14 @@ export async function onRequestPost({ request, env }) {
 
     const { prefix, random } = newVideoKey(user.id);
     const objectKey = `${prefix}${random}.${ext}`;
+    const now = Math.floor(Date.now() / 1000);
+    // La autorización queda vinculada en D1 al creador, MIME, tamaño y
+    // caducidad. El PUT consume esta fila de forma atómica y solo una vez.
+    await env.PARATI_DB.prepare(`INSERT INTO yu_video_visor_uploads
+      (object_key, user_id, content_type, expected_size, created_at, expires_at, used_at)
+      VALUES (?, ?, ?, ?, ?, ?, NULL)`)
+      .bind(objectKey, user.id, contentType, declaredSize, now, now + 600).run();
+
     // La URL del navegador es la Pages Function proxy, no B2. Así el límite
     // de bytes se aplica mientras se transmite el cuerpo, incluso si el
     // cliente omite Content-Length o intenta falsearlo.
@@ -65,18 +73,25 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-function limitedBody(body, limit) {
-  if (!body) return null;
+function limitedBody(body, expectedSize) {
+  if (!body) throw new Error('video_size_limit');
   const reader = body.getReader();
   let total = 0;
   return new ReadableStream({
     async pull(controller) {
       try {
         const { done, value } = await reader.read();
-        if (done) { controller.close(); return; }
+        if (done) {
+          if (total !== expectedSize) {
+            controller.error(new Error('video_size_limit'));
+            return;
+          }
+          controller.close();
+          return;
+        }
         const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
         total += chunk.byteLength;
-        if (total > limit) {
+        if (total > expectedSize || total > VIDEO_MAX_BYTES) {
           await reader.cancel('video_size_limit');
           controller.error(new Error('video_size_limit'));
           return;
@@ -98,10 +113,10 @@ export async function onRequestPut({ request, env }) {
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   let objectKey;
   try {
-    const { response: authResponse } = await creator(request, env);
+    const { response: authResponse, user } = await creator(request, env);
     if (authResponse) return authResponse;
     objectKey = new URL(request.url).searchParams.get('objectKey');
-    if (!isValidVideoKey(objectKey) || !objectKey.startsWith(`videos/${(await getSessionUser(request, env.PARATI_DB)).id}/`))
+    if (!isValidVideoKey(objectKey) || !objectKey.startsWith(`videos/${user.id}/`))
       return fail(400, 'invalid_video', 'La clave del vídeo no es válida.');
     const ext = objectKey.slice(objectKey.lastIndexOf('.') + 1);
     const expectedType = VIDEO_TYPES[ext];
@@ -114,11 +129,30 @@ export async function onRequestPut({ request, env }) {
       if (!Number.isSafeInteger(size) || size < 1 || size > VIDEO_MAX_BYTES)
         return fail(413, 'invalid_video_size', 'El vídeo debe pesar entre 1 byte y 50 MB.');
     }
+
+    // Límite independiente para transferencias y consumo atómico de una
+    // autorización vigente. Una clave inventada, caducada o ya usada no llega a B2.
+    if (await consumeRateLimit(env.PARATI_DB, 'video-upload-transfer:' + user.id, 10, 3600))
+      return fail(429, 'rate_limited', 'Has realizado demasiadas transferencias. Inténtalo más tarde.');
+    const now = Math.floor(Date.now() / 1000);
+    const claimed = await env.PARATI_DB.prepare(`UPDATE yu_video_visor_uploads
+      SET used_at = ?
+      WHERE object_key = ? AND user_id = ? AND content_type = ?
+        AND used_at IS NULL AND expires_at > ?`)
+      .bind(now, objectKey, user.id, expectedType, now).run();
+    if (!claimed.meta?.changes)
+      return fail(403, 'upload_not_authorized', 'La autorización de subida no existe, caducó o ya fue utilizada.');
+
+    const authorization = await env.PARATI_DB.prepare(
+      'SELECT expected_size FROM yu_video_visor_uploads WHERE object_key = ? AND user_id = ?'
+    ).bind(objectKey, user.id).first();
+    if (!authorization) return fail(403, 'upload_not_authorized', 'La autorización de subida no es válida.');
+
     const b2Url = await presignVideoUrl(env, 'PUT', objectKey, { expiresSeconds: 600, contentType });
     const response = await fetch(b2Url, {
       method: 'PUT',
       headers: { 'Content-Type': expectedType },
-      body: limitedBody(request.body, VIDEO_MAX_BYTES)
+      body: limitedBody(request.body, authorization.expected_size)
     });
     if (!response.ok) throw new Error('b2_upload_http_' + response.status);
     return new Response(null, { status: 204 });
