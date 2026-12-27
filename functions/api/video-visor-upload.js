@@ -46,6 +46,10 @@ export async function onRequestPost({ request, env }) {
     const { prefix, random } = newVideoKey(user.id);
     const objectKey = `${prefix}${random}.${ext}`;
     const now = Math.floor(Date.now() / 1000);
+    // Evita acumular autorizaciones ya caducadas o consumidas hace más de un día.
+    await env.PARATI_DB.prepare(
+      'DELETE FROM yu_video_visor_uploads WHERE expires_at <= ? OR (used_at IS NOT NULL AND used_at < ?)'
+    ).bind(now, now - 86400).run();
     // La autorización queda vinculada en D1 al creador, MIME, tamaño y
     // caducidad. El PUT consume esta fila de forma atómica y solo una vez.
     await env.PARATI_DB.prepare(`INSERT INTO yu_video_visor_uploads
@@ -112,6 +116,7 @@ export async function onRequestPut({ request, env }) {
     return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de almacenamiento de vídeos.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   let objectKey;
+  let uploadStarted = false;
   try {
     const { response: authResponse, user } = await creator(request, env);
     if (authResponse) return authResponse;
@@ -149,6 +154,7 @@ export async function onRequestPut({ request, env }) {
     if (!authorization) return fail(403, 'upload_not_authorized', 'La autorización de subida no es válida.');
 
     const b2Url = await presignVideoUrl(env, 'PUT', objectKey, { expiresSeconds: 600, contentType });
+    uploadStarted = true;
     const response = await fetch(b2Url, {
       method: 'PUT',
       headers: { 'Content-Type': expectedType },
@@ -157,7 +163,7 @@ export async function onRequestPut({ request, env }) {
     if (!response.ok) throw new Error('b2_upload_http_' + response.status);
     return new Response(null, { status: 204 });
   } catch (error) {
-    if (objectKey && isValidVideoKey(objectKey)) {
+    if (uploadStarted && objectKey && isValidVideoKey(objectKey)) {
       try { await b2VideoRequest(env, 'DELETE', objectKey); } catch { /* limpieza best effort */ }
     }
     if (String(error?.message || error).includes('video_size_limit'))
