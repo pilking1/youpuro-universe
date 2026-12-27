@@ -59,6 +59,7 @@ before(async () => {
   sqlite.prepare('INSERT INTO yu_account_bans (user_id, reason, created_at) VALUES (?, ?, ?)').run('banned-id', 'test', 1);
   sqlite.exec(readFileSync(new URL('../migrations/0015_video_visor.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../migrations/0016_video_visor_b2.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0019_video_visor_upload_authorizations.sql', import.meta.url), 'utf8'));
   // Publicación antigua de ImageKit para comprobar compatibilidad.
   sqlite.prepare("INSERT INTO yu_video_visor_posts (id, user_id, imagekit_file_id, video_url, title, created_at) VALUES (?, ?, ?, ?, ?, ?)")
     .run('old-imagekit-post', 'verified-id', 'ik-old-1', 'https://ik.imagekit.io/test/old.mp4', 'Antiguo', 1000);
@@ -84,7 +85,12 @@ before(async () => {
   globalThis.fetch = async (url, init = {}) => {
     fetchCalls.push({ url: String(url), method: init.method || 'GET' });
     if (String(url).includes('.backblazeb2.com')) {
-      if ((init.method || 'GET') === 'PUT' && uploadFailure) return new Response('failed', { status: 500 });
+      if ((init.method || 'GET') === 'PUT') {
+        // Simula que B2 consume todo el stream antes de confirmar la escritura.
+        try { await new Response(init.body).arrayBuffer(); }
+        catch { throw new Error('video_size_limit'); }
+        if (uploadFailure) return new Response('failed', { status: 500 });
+      }
       if ((init.method || 'GET') === 'HEAD') {
         return new Response(null, {
           status: 200,
@@ -166,6 +172,42 @@ test('el proxy acepta una carga dentro del límite y rechaza Content-Length mayo
   const rejected = await uploadProxy(context(tooLarge));
   assert.equal(rejected.status, 413);
   assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, putsBefore);
+});
+
+test('el PUT rechaza claves inventadas aunque pertenezcan al usuario verificado', async () => {
+  const before = fetchCalls.filter(c => c.method === 'PUT').length;
+  const forgedKey = 'videos/verified-id/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4';
+  const forged = new Request(ORIGIN + '/api/video-visor-upload?objectKey=' + encodeURIComponent(forgedKey), {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000)
+  });
+  const response = await uploadProxy(context(forged));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, 'upload_not_authorized');
+  assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, before);
+});
+
+test('cada autorización de subida solo permite una transferencia', async () => {
+  const auth = await (await uploadAuth(context(request('/api/video-visor-upload', 'POST', { extension: 'mp4', sizeBytes: 116 })))).json();
+  const makePut = () => new Request(auth.uploadUrl, {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000)
+  });
+  const first = await uploadProxy(context(makePut()));
+  assert.equal(first.status, 204);
+  const beforeSecond = fetchCalls.filter(c => c.method === 'PUT').length;
+  const second = await uploadProxy(context(makePut()));
+  assert.equal(second.status, 403);
+  assert.equal((await second.json()).code, 'upload_not_authorized');
+  assert.equal(fetchCalls.filter(c => c.method === 'PUT').length, beforeSecond);
+});
+
+test('el proxy rechaza cuerpos cuyo tamaño real no coincide con el autorizado', async () => {
+  const auth = await (await uploadAuth(context(request('/api/video-visor-upload', 'POST', { extension: 'mp4', sizeBytes: 116 })))).json();
+  const mismatch = new Request(auth.uploadUrl, {
+    method: 'PUT', headers: { Origin: ORIGIN, Cookie: 'yu_session=' + verifiedToken, 'Content-Type': 'video/mp4' }, body: mp4Sample(1000, 5000).subarray(1)
+  });
+  const response = await uploadProxy(context(mismatch));
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).code, 'invalid_video_size');
 });
 
 test('un fallo de B2 activa la limpieza física del objeto provisional', async () => {
