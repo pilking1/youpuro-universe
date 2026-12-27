@@ -1,4 +1,5 @@
 import { json, fail, getSessionUser, accountActorHash, hashHex, checkOrigin, consumeRateLimit, readJson, avatarImageUrl } from './_account.js';
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from '../_lib/interactions.js';
 import { getAccountAccess } from './_permissions.js';
 
 const MAX_POSTS = 12;
@@ -23,14 +24,12 @@ async function statsFor(db, ids, actor) {
   if (!ids.length) return { items: {}, totalStars: 0 };
   const placeholders = ids.map(() => '?').join(',');
   const { results } = await db.prepare(
-    `SELECT p.id,
-       (SELECT COUNT(*) FROM yu_text_visor_stars s WHERE s.post_id = p.id) AS stars,
-       (SELECT COUNT(*) FROM yu_text_visor_stars s WHERE s.post_id = p.id AND s.visitor_hash = ?) AS starred
-     FROM yu_profile_posts p WHERE p.id IN (${placeholders})`
+    `SELECT post_id, COUNT(*) AS stars, SUM(CASE WHEN visitor_hash = ? THEN 1 ELSE 0 END) AS starred
+       FROM yu_text_visor_stars WHERE post_id IN (${placeholders}) GROUP BY post_id`
   ).bind(actor || '', ...ids).all();
   const items = Object.fromEntries(ids.map(id => [id, { stars: 0, starred: false }]));
   for (const row of results || []) {
-    if (items[row.id]) items[row.id] = { stars: Number(row.stars) || 0, starred: Number(row.starred) > 0 };
+    if (items[row.post_id]) items[row.post_id] = { stars: Number(row.stars) || 0, starred: Number(row.starred) > 0 };
   }
   const total = await db.prepare('SELECT COUNT(*) AS total FROM yu_text_visor_stars').first();
   return { items, totalStars: Number(total?.total) || 0 };
@@ -67,7 +66,7 @@ export async function onRequestGet({ request, env }) {
       .slice(0, MAX_POSTS);
     if (requestedIds.length) {
       let stats;
-      try { stats = await statsFor(db, requestedIds, actor); }
+      try { stats = await statsFor(interactionsDb(env), requestedIds, actor); }
       catch (error) {
         if (!missing(error)) throw error;
         stats = { items: Object.fromEntries(requestedIds.map(id => [id, { stars: 0, starred: false }])), totalStars: 0 };
@@ -97,7 +96,7 @@ export async function onRequestGet({ request, env }) {
     `).bind(now, MAX_POSTS).all();
     const rows = result.results || [];
     let stats;
-    try { stats = await statsFor(db, rows.map(post => post.id), actor); }
+    try { stats = await statsFor(interactionsDb(env), rows.map(post => post.id), actor); }
     catch (error) {
       if (!missing(error)) throw error;
       stats = { items: Object.fromEntries(rows.map(post => [post.id, { stars: 0, starred: false }])), totalStars: 0 };
@@ -126,6 +125,7 @@ export async function onRequestPost({ request, env }) {
   if (!db) return fail(503, 'err_config', 'Servicio de Texto Visor no configurado.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Origen no permitido.');
   try {
+    if (interactionsFrozen(env)) return fail(503, FROZEN_CODE, FROZEN_MESSAGE);
     const body = await readJson(request);
     if (!body || !validPostId(body.post) || typeof body.active !== 'boolean')
       return fail(400, 'invalid_reaction', 'Reacción no válida.');
@@ -137,14 +137,15 @@ export async function onRequestPost({ request, env }) {
     if (!post) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
     if (await consumeRateLimit(db, 'text-visor-star:' + actor, 120, 3600))
       return fail(429, 'rate_limited', 'Demasiadas estrellas. Inténtalo más tarde.');
+    const reactions = interactionsDb(env);
     if (body.active) {
-      await db.prepare(
+      await reactions.prepare(
         'INSERT INTO yu_text_visor_stars (post_id, visitor_hash) VALUES (?, ?) ON CONFLICT(post_id, visitor_hash) DO NOTHING'
       ).bind(post.id, actor).run();
     } else {
-      await db.prepare('DELETE FROM yu_text_visor_stars WHERE post_id = ? AND visitor_hash = ?').bind(post.id, actor).run();
+      await reactions.prepare('DELETE FROM yu_text_visor_stars WHERE post_id = ? AND visitor_hash = ?').bind(post.id, actor).run();
     }
-    const stats = await statsFor(db, [post.id], actor);
+    const stats = await statsFor(reactions, [post.id], actor);
     return json({ ok: true, item: stats.items[post.id], totalStars: stats.totalStars });
   } catch (error) {
     if (missing(error)) return fail(503, 'text_visor_storage_pending', 'Las estrellas de Texto Visor aún no están disponibles.');

@@ -1,4 +1,5 @@
 import { json, fail, getSessionUser, checkOrigin, consumeRateLimit, readJson, avatarImageUrl } from '../_account.js';
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from '../../_lib/interactions.js';
 import { getAccountAccess } from '../_permissions.js';
 
 const missing = e => /no such table: (main\.)?yu_profile_(comments|stars)\b/i.test(String(e?.message || e));
@@ -7,17 +8,26 @@ const failure = e => missing(e)
   : fail(500, 'social_failed', 'No se pudo completar la operación.');
 
 // Contadores por publicación; null si falta la migración 0011.
-export async function socialFor(db, ids, viewerId = '') {
+// Los comentarios están en `db` (D1) y las estrellas en `reactions`.
+export async function socialFor(db, ids, viewerId = '', reactions = db) {
   if (!ids.length) return {};
+  const placeholders = ids.map(() => '?').join(',');
   try {
-    const { results } = await db.prepare(
-      `SELECT p.id,
-        (SELECT COUNT(*) FROM yu_profile_comments c WHERE c.post_id = p.id) AS comments,
-        (SELECT COUNT(*) FROM yu_profile_stars s WHERE s.post_id = p.id) AS stars,
-        (SELECT COUNT(*) FROM yu_profile_stars s WHERE s.post_id = p.id AND s.user_id = ?) AS starred
-       FROM yu_profile_posts p WHERE p.id IN (${ids.map(() => '?').join(',')})`
-    ).bind(viewerId, ...ids).all();
-    return Object.fromEntries(results.map(({ id, ...counts }) => [id, { ...counts, likes: Number(counts.stars) || 0 }]));
+    const [comments, stars] = await Promise.all([
+      db.prepare(
+        `SELECT p.id, (SELECT COUNT(*) FROM yu_profile_comments c WHERE c.post_id = p.id) AS comments
+           FROM yu_profile_posts p WHERE p.id IN (${placeholders})`
+      ).bind(...ids).all(),
+      reactions.prepare(
+        `SELECT post_id, COUNT(*) AS stars, SUM(CASE WHEN user_id = ? THEN 1 ELSE 0 END) AS starred
+           FROM yu_profile_stars WHERE post_id IN (${placeholders}) GROUP BY post_id`
+      ).bind(viewerId || '', ...ids).all()
+    ]);
+    const byPost = new Map(stars.results.map(row => [row.post_id, row]));
+    return Object.fromEntries(comments.results.map(row => {
+      const count = Number(byPost.get(row.id)?.stars) || 0;
+      return [row.id, { comments: Number(row.comments) || 0, stars: count, starred: Number(byPost.get(row.id)?.starred) || 0, likes: count }];
+    }));
   } catch (error) { if (missing(error)) return null; throw error; }
 }
 
@@ -62,12 +72,14 @@ export const onRequestPost = ({ request, env }) => write(request, env, async (db
   const post = body && await visiblePost(db, body.post);
   if (!post) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
   if (body.action === 'star' || body.action === 'unstar' || body.action === 'like' || body.action === 'unlike') {
+    if (interactionsFrozen(env)) return fail(503, FROZEN_CODE, FROZEN_MESSAGE);
+    const reactions = interactionsDb(env);
     if (await consumeRateLimit(db, 'profile-star:' + user.id, 120, 3600)) return fail(429, 'rate_limited', 'Demasiadas estrellas. Inténtalo más tarde.');
     const liking = body.action === 'star' || body.action === 'like';
-    await db.prepare(liking
+    await reactions.prepare(liking
       ? 'INSERT OR IGNORE INTO yu_profile_stars (post_id, user_id) VALUES (?, ?)'
       : 'DELETE FROM yu_profile_stars WHERE post_id = ? AND user_id = ?').bind(post.id, user.id).run();
-    return json({ ok: true, ...(await socialFor(db, [post.id], user.id))[post.id] });
+    return json({ ok: true, ...(await socialFor(db, [post.id], user.id, reactions))[post.id] });
   }
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (body.action !== 'comment' || !text || [...text].length > 500 || /[\u0000-\u0008\u000B-\u001F\u007F]/.test(text))

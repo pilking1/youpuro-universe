@@ -1,0 +1,36 @@
+diff -ruN '--exclude=node_modules' '--exclude=*.log' /home/ubuntu/work/original/package.json /home/ubuntu/work/project/package.json
+--- a/package.json	2026-12-27 11:59:33.000000000 +0000
++++ b/package.json	2026-12-27 12:06:33.995133742 +0000
+@@ -2,6 +2,9 @@
+   "name": "youpuro-universe",
+   "private": true,
+   "type": "module",
++  "scripts": {
++    "test": "node --test tests/*.test.mjs"
++  },
+   "dependencies": {
+     "@libsql/client": "^0.18.0"
+   }
+diff -ruN '--exclude=node_modules' '--exclude=*.log' /home/ubuntu/work/original/video-visor/index.html /home/ubuntu/work/project/video-visor/index.html
+--- a/video-visor/index.html	2026-12-27 11:59:33.000000000 +0000
++++ b/video-visor/index.html	2026-12-27 12:06:33.785071772 +0000
+@@ -23,10 +23,12 @@
+   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/css/video-visor.css">
+   <link rel="stylesheet" href="/css/account.css">
++  <link rel="stylesheet" href="/css/logo-brand.css">
+   <title>Vídeo Visor · YouPuro Universe</title>
+ </head>
+ <body class="video-visor-page">
+   <header class="video-visor-top">
++    <a class="topbar-brand" href="/" aria-label="Volver a YouPuro Universe"><img src="https://ik.imagekit.io/4xirynotr/Logo/3lb77f.png" alt="YouPuro Universe"></a>
+     <a href="/visor/" aria-label="Volver a las experiencias del Visor">← Visor</a>
+     <strong>VÍDEO <i>VISOR</i></strong>
+     <nav class="video-visor-tabs" aria-label="Secciones"><button id="video-tab" type="button" aria-pressed="true">Vídeos</button><button id="saved-tab" type="button" aria-pressed="false">Favoritos</button></nav>
+@@ -55,5 +57,6 @@
+   </main>
+   <script src="/js/video-visor.js" defer></script>
+   <script src="/js/account.js" defer></script>
++  <script src="/js/logo-aura.js" defer></script>
+ </body>
+ </html>

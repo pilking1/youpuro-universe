@@ -1,0 +1,2 @@
+package.json — añadido el script npm test
+video-visor/index.html — restauradas referencias al logo oficial, logo-brand.css y logo-aura.js

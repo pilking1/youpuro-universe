@@ -1,0 +1,1072 @@
+
+> test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: owner can impose a permanent suspension and it has no expiry
+ok 1 - owner can impose a permanent suspension and it has no expiry
+  ---
+  duration_ms: 59.974535
+  type: 'test'
+  ...
+# Subtest: admin can permanently suspend a moderator but cannot suspend another admin
+ok 2 - admin can permanently suspend a moderator but cannot suspend another admin
+  ---
+  duration_ms: 6.337978
+  type: 'test'
+  ...
+# Subtest: moderator cannot impose a permanent suspension even when calling the API directly
+ok 3 - moderator cannot impose a permanent suspension even when calling the API directly
+  ---
+  duration_ms: 2.370684
+  type: 'test'
+  ...
+# Subtest: owner account cannot be permanently suspended
+ok 4 - owner account cannot be permanently suspended
+  ---
+  duration_ms: 3.032166
+  type: 'test'
+  ...
+# Subtest: owner or admin can revoke a permanent suspension and restore account access
+ok 5 - owner or admin can revoke a permanent suspension and restore account access
+  ---
+  duration_ms: 8.70666
+  type: 'test'
+  ...
+# Subtest: a permanent suspension blocks login even with the correct password
+ok 6 - a permanent suspension blocks login even with the correct password
+  ---
+  duration_ms: 60.169044
+  type: 'test'
+  ...
+# Subtest: an already signed-in suspended account sees suspension details and cannot use protected endpoints
+ok 7 - an already signed-in suspended account sees suspension details and cannot use protected endpoints
+  ---
+  duration_ms: 13.429615
+  type: 'test'
+  ...
+# Subtest: admin mutation SQL checks actor and target state and only audits a real change
+ok 8 - admin mutation SQL checks actor and target state and only audits a real change
+  ---
+  duration_ms: 2.960536
+  type: 'test'
+  ...
+# Subtest: a concurrent state change returns 409 and does not create an audit entry
+ok 9 - a concurrent state change returns 409 and does not create an audit entry
+  ---
+  duration_ms: 2.859557
+  type: 'test'
+  ...
+# Subtest: suspended accounts cannot receive or lose roles
+ok 10 - suspended accounts cannot receive or lose roles
+  ---
+  duration_ms: 3.885778
+  type: 'test'
+  ...
+# Subtest: role grant and revoke bind every SQL guard parameter
+ok 11 - role grant and revoke bind every SQL guard parameter
+  ---
+  duration_ms: 4.000008
+  type: 'test'
+  ...
+# Subtest: owner can grant or revoke admin and moderator roles, never owner role
+ok 12 - owner can grant or revoke admin and moderator roles, never owner role
+  ---
+  duration_ms: 2.348522
+  type: 'test'
+  ...
+# Subtest: admin can only grant or revoke moderator role
+ok 13 - admin can only grant or revoke moderator role
+  ---
+  duration_ms: 0.33141
+  type: 'test'
+  ...
+# Subtest: moderators can suspend only normal users
+ok 14 - moderators can suspend only normal users
+  ---
+  duration_ms: 0.203534
+  type: 'test'
+  ...
+# Subtest: admins can suspend users and moderators, but not admins or owner
+ok 15 - admins can suspend users and moderators, but not admins or owner
+  ---
+  duration_ms: 0.170771
+  type: 'test'
+  ...
+# Subtest: owner can suspend any role except owner
+ok 16 - owner can suspend any role except owner
+  ---
+  duration_ms: 0.415602
+  type: 'test'
+  ...
+# Subtest: moderators are limited to seven days; admin and owner to one year
+ok 17 - moderators are limited to seven days; admin and owner to one year
+  ---
+  duration_ms: 0.195337
+  type: 'test'
+  ...
+# Subtest: only owner and admins can impose permanent suspensions
+ok 18 - only owner and admins can impose permanent suspensions
+  ---
+  duration_ms: 0.327841
+  type: 'test'
+  ...
+# (node:2099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: owner asigna y revoca admin, con auditoría
+ok 19 - owner asigna y revoca admin, con auditoría
+  ---
+  duration_ms: 190.533533
+  type: 'test'
+  ...
+# Subtest: admin no puede dar admin, subir a owner ni tocar al owner
+ok 20 - admin no puede dar admin, subir a owner ni tocar al owner
+  ---
+  duration_ms: 118.147489
+  type: 'test'
+  ...
+# Subtest: admin suspendido: otro admin no lo libera; owner levanta y retira el rol
+ok 21 - admin suspendido: otro admin no lo libera; owner levanta y retira el rol
+  ---
+  duration_ms: 125.708183
+  type: 'test'
+  ...
+# Subtest: personajes: se crean, se administran y no reciben roles ni sesión
+ok 22 - personajes: se crean, se administran y no reciben roles ni sesión
+  ---
+  duration_ms: 190.290999
+  type: 'test'
+  ...
+# (node:2100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 0009 se aplica sobre las migraciones reales sin romper la protección del owner
+ok 23 - 0009 se aplica sobre las migraciones reales sin romper la protección del owner
+  ---
+  duration_ms: 9.501877
+  type: 'test'
+  ...
+# (node:2101) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: PUT: la firma coincide con la de curl
+ok 24 - PUT: la firma coincide con la de curl
+  ---
+  duration_ms: 63.149699
+  type: 'test'
+  ...
+# Subtest: GET: la firma coincide con la de curl
+ok 25 - GET: la firma coincide con la de curl
+  ---
+  duration_ms: 15.698277
+  type: 'test'
+  ...
+# Subtest: DELETE: la firma coincide con la de curl
+ok 26 - DELETE: la firma coincide con la de curl
+  ---
+  duration_ms: 3.735748
+  type: 'test'
+  ...
+# Subtest: vectores oficiales de AWS S3: GET y PUT
+ok 27 - vectores oficiales de AWS S3: GET y PUT
+  ---
+  duration_ms: 1.470442
+  type: 'test'
+  ...
+# (node:2126) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: la migración 0009 conserva cuentas, sesiones y rol owner
+ok 28 - la migración 0009 conserva cuentas, sesiones y rol owner
+  ---
+  duration_ms: 12.425178
+  type: 'test'
+  ...
+# Subtest: rechaza subida sin sesión y con origen ajeno
+ok 29 - rechaza subida sin sesión y con origen ajeno
+  ---
+  duration_ms: 52.386058
+  type: 'test'
+  ...
+# Subtest: rechaza MIME, tamaño y contenido de imagen inválidos
+ok 30 - rechaza MIME, tamaño y contenido de imagen inválidos
+  ---
+  duration_ms: 33.644236
+  type: 'test'
+  ...
+# Subtest: rechaza cuentas suspendidas
+ok 31 - rechaza cuentas suspendidas
+  ---
+  duration_ms: 2.122612
+  type: 'test'
+  ...
+# Subtest: sube a B2 y guarda únicamente la referencia interna en la cuenta correcta
+ok 32 - sube a B2 y guarda únicamente la referencia interna en la cuenta correcta
+  ---
+  duration_ms: 15.789369
+  type: 'test'
+  ...
+# Subtest: el endpoint de lectura obtiene la imagen privada desde B2
+ok 33 - el endpoint de lectura obtiene la imagen privada desde B2
+  ---
+  duration_ms: 8.966833
+  type: 'test'
+  ...
+# Subtest: el endpoint de lectura rechaza IDs y versiones que no coinciden
+ok 34 - el endpoint de lectura rechaza IDs y versiones que no coinciden
+  ---
+  duration_ms: 0.693696
+  type: 'test'
+  ...
+# Avatar upload failed: status=500 key=avatars/cecb221b5192f6f7a921f418/36e1ab84-ba53-431c-95ed-21601a5f4013.png
+# Subtest: un fallo de almacenamiento no modifica el avatar anterior
+ok 35 - un fallo de almacenamiento no modifica el avatar anterior
+  ---
+  duration_ms: 6.353224
+  type: 'test'
+  ...
+# Subtest: reemplazar un avatar B2 elimina el objeto anterior
+ok 36 - reemplazar un avatar B2 elimina el objeto anterior
+  ---
+  duration_ms: 11.382785
+  type: 'test'
+  ...
+# Subtest: reemplazar un avatar ImageKit nunca intenta eliminarlo de B2
+ok 37 - reemplazar un avatar ImageKit nunca intenta eliminarlo de B2
+  ---
+  duration_ms: 8.112828
+  type: 'test'
+  ...
+# Avatar cleanup failed: previous avatar status=500 key=avatars/cecb221b5192f6f7a921f418/a67af6b8-e4ea-44ae-b5d9-a1b4188d9a73.png
+# Subtest: un fallo al eliminar el avatar anterior no invalida la nueva subida
+ok 38 - un fallo al eliminar el avatar anterior no invalida la nueva subida
+  ---
+  duration_ms: 6.469932
+  type: 'test'
+  ...
+# Subtest: dos subidas simultáneas con avatar anterior no dejan objetos huérfanos
+ok 39 - dos subidas simultáneas con avatar anterior no dejan objetos huérfanos
+  ---
+  duration_ms: 18.163097
+  type: 'test'
+  ...
+# Subtest: dos subidas simultáneas sin avatar anterior no dejan objetos huérfanos
+ok 40 - dos subidas simultáneas sin avatar anterior no dejan objetos huérfanos
+  ---
+  duration_ms: 8.817912
+  type: 'test'
+  ...
+# Subtest: quitar el avatar borra la referencia y el objeto, sin cerrar la sesión
+ok 41 - quitar el avatar borra la referencia y el objeto, sin cerrar la sesión
+  ---
+  duration_ms: 8.592757
+  type: 'test'
+  ...
+# Subtest: quitar un avatar ImageKit no llama a B2
+ok 42 - quitar un avatar ImageKit no llama a B2
+  ---
+  duration_ms: 3.988242
+  type: 'test'
+  ...
+# Subtest: quitar exige sesión y origen válidos
+ok 43 - quitar exige sesión y origen válidos
+  ---
+  duration_ms: 3.479891
+  type: 'test'
+  ...
+# Subtest: una cuenta suspendida no puede quitar su avatar
+ok 44 - una cuenta suspendida no puede quitar su avatar
+  ---
+  duration_ms: 5.310649
+  type: 'test'
+  ...
+# Subtest: al quitar, si B2 responde 500 el avatar queda retirado y se registra la clave
+ok 45 - al quitar, si B2 responde 500 el avatar queda retirado y se registra la clave
+  ---
+  duration_ms: 20.37882
+  type: 'test'
+  ...
+# Subtest: al quitar, si la conexión con B2 se corta el avatar queda retirado y se registra la clave
+ok 46 - al quitar, si la conexión con B2 se corta el avatar queda retirado y se registra la clave
+  ---
+  duration_ms: 13.956937
+  type: 'test'
+  ...
+# Subtest: al quitar, un error de D1 sin escribir conserva el objeto en B2
+ok 47 - al quitar, un error de D1 sin escribir conserva el objeto en B2
+  ---
+  duration_ms: 4.800107
+  type: 'test'
+  ...
+# Subtest: al quitar, un error de D1 tras escribir conserva el objeto en B2
+ok 48 - al quitar, un error de D1 tras escribir conserva el objeto en B2
+  ---
+  duration_ms: 4.898075
+  type: 'test'
+  ...
+# Subtest: quitar no borra nada si el avatar cambió entre la lectura y la escritura
+ok 49 - quitar no borra nada si el avatar cambió entre la lectura y la escritura
+  ---
+  duration_ms: 4.310988
+  type: 'test'
+  ...
+# Subtest: la lista administrativa muestra la URL proxy del avatar
+ok 50 - la lista administrativa muestra la URL proxy del avatar
+  ---
+  duration_ms: 2.348694
+  type: 'test'
+  ...
+# Subtest: el límite de frecuencia impide subidas repetidas
+ok 51 - el límite de frecuencia impide subidas repetidas
+  ---
+  duration_ms: 86.919007
+  type: 'test'
+  ...
+# Subtest: sin la columna avatar_url siguen funcionando sesión y administración
+ok 52 - sin la columna avatar_url siguen funcionando sesión y administración
+  ---
+  duration_ms: 2.34972
+  type: 'test'
+  ...
+# Subtest: creates the fixed YouPuro owner, audit record and session once
+ok 53 - creates the fixed YouPuro owner, audit record and session once
+  ---
+  duration_ms: 99.701227
+  type: 'test'
+  ...
+# Subtest: maps owner_protected from a D1 trigger to HTTP 403, including wrapped D1 messages
+ok 54 - maps owner_protected from a D1 trigger to HTTP 403, including wrapped D1 messages
+  ---
+  duration_ms: 26.554848
+  type: 'test'
+  ...
+# Subtest: does not turn unrelated D1 errors into HTTP 403
+ok 55 - does not turn unrelated D1 errors into HTTP 403
+  ---
+  duration_ms: 26.692504
+  type: 'test'
+  ...
+# Subtest: refuses to create a second owner
+ok 56 - refuses to create a second owner
+  ---
+  duration_ms: 3.50714
+  type: 'test'
+  ...
+# Subtest: refuses to claim YouPuro if the normalized username is already in use
+ok 57 - refuses to claim YouPuro if the normalized username is already in use
+  ---
+  duration_ms: 5.023874
+  type: 'test'
+  ...
+# Subtest: rejects an incorrect bootstrap secret without creating an account
+ok 58 - rejects an incorrect bootstrap secret without creating an account
+  ---
+  duration_ms: 1.86024
+  type: 'test'
+  ...
+# Subtest: requires the official YouPuro reservation to exist
+ok 59 - requires the official YouPuro reservation to exist
+  ---
+  duration_ms: 5.149051
+  type: 'test'
+  ...
+# Owner bootstrap session creation failed: Error: simulated session failure
+#     at Object.run (file:///home/ubuntu/work/project/tests/bootstrap-owner.test.mjs:25:41)
+#     at createSession (file:///home/ubuntu/work/project/functions/api/_account.js:156:6)
+#     at async onRequestPost (file:///home/ubuntu/work/project/functions/api/auth/bootstrap-owner.js:113:13)
+#     at async TestContext.<anonymous> (file:///home/ubuntu/work/project/tests/bootstrap-owner.test.mjs:121:20)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: reports that the owner exists if session creation fails after the batch
+ok 60 - reports that the owner exists if session creation fails after the batch
+  ---
+  duration_ms: 28.396092
+  type: 'test'
+  ...
+# Subtest: rate-limits repeated bootstrap attempts
+ok 61 - rate-limits repeated bootstrap attempts
+  ---
+  duration_ms: 6.296042
+  type: 'test'
+  ...
+# Subtest: migration 0007 has a unique partial index for the owner role
+ok 62 - migration 0007 has a unique partial index for the owner role
+  ---
+  duration_ms: 4.122436
+  type: 'test'
+  ...
+# Subtest: migration 0008 avoids NULL normalized-name false positives on insert and update
+ok 63 - migration 0008 avoids NULL normalized-name false positives on insert and update
+  ---
+  duration_ms: 1.53541
+  type: 'test'
+  ...
+# Subtest: migration 0008 prevents changing either owner username field
+ok 64 - migration 0008 prevents changing either owner username field
+  ---
+  duration_ms: 2.314709
+  type: 'test'
+  ...
+# (node:2151) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: each interaction is written only to Turso
+ok 65 - each interaction is written only to Turso
+  ---
+  duration_ms: 74.96548
+  type: 'test'
+  ...
+# Subtest: freeze blocks every write, including post deletion
+ok 66 - freeze blocks every write, including post deletion
+  ---
+  duration_ms: 25.432233
+  type: 'test'
+  ...
+# Subtest: account sync splits databases and keeps original reaction dates
+ok 67 - account sync splits databases and keeps original reaction dates
+  ---
+  duration_ms: 14.052944
+  type: 'test'
+  ...
+# Subtest: video feed of 80 posts stays well under 50 Turso requests
+ok 68 - video feed of 80 posts stays well under 50 Turso requests
+  ---
+  duration_ms: 14.147269
+  type: 'test'
+  ...
+# Subtest: deleting a post removes its stars in Turso, and only for its author
+ok 69 - deleting a post removes its stars in Turso, and only for its author
+  ---
+  duration_ms: 10.234079
+  type: 'test'
+  ...
+# Subtest: suspended accounts cannot react
+ok 70 - suspended accounts cannot react
+  ---
+  duration_ms: 14.604355
+  type: 'test'
+  ...
+# profile_social_unavailable Turso requiere TURSO_DATABASE_URL y TURSO_AUTH_TOKEN.
+# Subtest: broken Turso config only affects interactions
+ok 71 - broken Turso config only affects interactions
+  ---
+  duration_ms: 13.002469
+  type: 'test'
+  ...
+# Subtest: import keeps every row and id, and refuses a second run
+ok 72 - import keeps every row and id, and refuses a second run
+  ---
+  duration_ms: 5.027592
+  type: 'test'
+  ...
+# Subtest: import verification detects a conflicting row in the target
+ok 73 - import verification detects a conflicting row in the target
+  ---
+  duration_ms: 2.434445
+  type: 'test'
+  ...
+# Subtest: server pages read star counts from Turso
+ok 74 - server pages read star counts from Turso
+  ---
+  duration_ms: 48.345878
+  type: 'test'
+  ...
+# Subtest: las páginas incluyen la marca oficial, excepto las vistas diseñadas sin logo
+ok 75 - las páginas incluyen la marca oficial, excepto las vistas diseñadas sin logo
+  ---
+  duration_ms: 10.929858
+  type: 'test'
+  ...
+# Subtest: functions/tools/[[path]].js responde 404
+ok 76 - functions/tools/[[path]].js responde 404
+  ---
+  duration_ms: 64.297896
+  type: 'test'
+  ...
+# Subtest: functions/tests/[[path]].js responde 404
+ok 77 - functions/tests/[[path]].js responde 404
+  ---
+  duration_ms: 1.663901
+  type: 'test'
+  ...
+# Subtest: functions/migrations/[[path]].js responde 404
+ok 78 - functions/migrations/[[path]].js responde 404
+  ---
+  duration_ms: 1.608025
+  type: 'test'
+  ...
+# Subtest: functions/scripts/[[path]].js responde 404
+ok 79 - functions/scripts/[[path]].js responde 404
+  ---
+  duration_ms: 1.638851
+  type: 'test'
+  ...
+# Subtest: functions/informe-prueba-imagekit.txt.js responde 404
+ok 80 - functions/informe-prueba-imagekit.txt.js responde 404
+  ---
+  duration_ms: 1.793376
+  type: 'test'
+  ...
+# Subtest: suspended sessions cannot query Para ti counters
+ok 81 - suspended sessions cannot query Para ti counters
+  ---
+  duration_ms: 52.79083
+  type: 'test'
+  ...
+# Subtest: suspended sessions cannot register image views
+ok 82 - suspended sessions cannot register image views
+  ---
+  duration_ms: 3.862746
+  type: 'test'
+  ...
+# Subtest: suspended sessions cannot add or remove reactions
+ok 83 - suspended sessions cannot add or remove reactions
+  ---
+  duration_ms: 6.26145
+  type: 'test'
+  ...
+# Subtest: recognizes the four account roles
+ok 84 - recognizes the four account roles
+  ---
+  duration_ms: 1.049097
+  type: 'test'
+  ...
+# Subtest: defaults accounts without an elevated role to user
+ok 85 - defaults accounts without an elevated role to user
+  ---
+  duration_ms: 0.559117
+  type: 'test'
+  ...
+# Subtest: returns the assigned elevated role
+ok 86 - returns the assigned elevated role
+  ---
+  duration_ms: 0.224556
+  type: 'test'
+  ...
+# Subtest: reports an active suspension without exposing unrelated account data
+ok 87 - reports an active suspension without exposing unrelated account data
+  ---
+  duration_ms: 2.155572
+  type: 'test'
+  ...
+# Subtest: does not report an expired or revoked suspension as active
+ok 88 - does not report an expired or revoked suspension as active
+  ---
+  duration_ms: 0.46653
+  type: 'test'
+  ...
+# Subtest: rejects unknown role values instead of silently granting access
+ok 89 - rejects unknown role values instead of silently granting access
+  ---
+  duration_ms: 0.711648
+  type: 'test'
+  ...
+# (node:2202) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: un curl directo recibe el perfil completo en el HTML inicial
+ok 90 - un curl directo recibe el perfil completo en el HTML inicial
+  ---
+  duration_ms: 79.930033
+  type: 'test'
+  ...
+# Subtest: ChatGPT-User recibe el SSR aunque se presente como navegador
+ok 91 - ChatGPT-User recibe el SSR aunque se presente como navegador
+  ---
+  duration_ms: 2.037206
+  type: 'test'
+  ...
+# Subtest: un navegador normal recibe el HTML renderizado e hidratable
+ok 92 - un navegador normal recibe el HTML renderizado e hidratable
+  ---
+  duration_ms: 1.35572
+  type: 'test'
+  ...
+# Subtest: bots sociales reciben título, descripción y publicaciones
+ok 93 - bots sociales reciben título, descripción y publicaciones
+  ---
+  duration_ms: 12.887458
+  type: 'test'
+  ...
+# Subtest: la cuenta oficial muestra insignias gráficas, no texto plano
+ok 94 - la cuenta oficial muestra insignias gráficas, no texto plano
+  ---
+  duration_ms: 1.691223
+  type: 'test'
+  ...
+# Subtest: Weilis muestra la insignia gráfica propia y conserva PERSONAJE sin OWNER
+ok 95 - Weilis muestra la insignia gráfica propia y conserva PERSONAJE sin OWNER
+  ---
+  duration_ms: 1.210195
+  type: 'test'
+  ...
+# Subtest: un personaje conserva su insignia plateada y sin OWNER
+ok 96 - un personaje conserva su insignia plateada y sin OWNER
+  ---
+  duration_ms: 1.290522
+  type: 'test'
+  ...
+# Subtest: el explorador SSR usa insignias gráficas sin dependencias externas
+ok 97 - el explorador SSR usa insignias gráficas sin dependencias externas
+  ---
+  duration_ms: 4.961902
+  type: 'test'
+  ...
+# Subtest: el SSR incluye los nodos que profile.js necesita para hidratar sin errores
+ok 98 - el SSR incluye los nodos que profile.js necesita para hidratar sin errores
+  ---
+  duration_ms: 1.687089
+  type: 'test'
+  ...
+# Subtest: el SSR siempre incluye data-total aunque la cuenta tenga 0 publicaciones
+ok 99 - el SSR siempre incluye data-total aunque la cuenta tenga 0 publicaciones
+  ---
+  duration_ms: 1.746059
+  type: 'test'
+  ...
+# Subtest: un usuario inexistente devuelve 404 renderizado
+ok 100 - un usuario inexistente devuelve 404 renderizado
+  ---
+  duration_ms: 1.863209
+  type: 'test'
+  ...
+# Subtest: una cuenta suspendida no expone su contenido
+ok 101 - una cuenta suspendida no expone su contenido
+  ---
+  duration_ms: 0.863803
+  type: 'test'
+  ...
+# (node:2215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: la estrella es idempotente y /api/profile refleja contador y estado por usuario
+ok 102 - la estrella es idempotente y /api/profile refleja contador y estado por usuario
+  ---
+  duration_ms: 77.819712
+  type: 'test'
+  ...
+# Subtest: exige sesión, origen válido y cuenta no suspendida
+ok 103 - exige sesión, origen válido y cuenta no suspendida
+  ---
+  duration_ms: 4.98276
+  type: 'test'
+  ...
+# Subtest: limita la frecuencia
+ok 104 - limita la frecuencia
+  ---
+  duration_ms: 180.906636
+  type: 'test'
+  ...
+# (node:2223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: perfil público carga sin iniciar sesión y no expone controles de edición
+ok 105 - perfil público carga sin iniciar sesión y no expone controles de edición
+  ---
+  duration_ms: 48.126139
+  type: 'test'
+  ...
+# Subtest: propietario puede guardar descripción y publicar solo texto
+ok 106 - propietario puede guardar descripción y publicar solo texto
+  ---
+  duration_ms: 11.420725
+  type: 'test'
+  ...
+# Subtest: el contenido se entrega como texto y solo el propietario puede borrar publicaciones
+ok 107 - el contenido se entrega como texto y solo el propietario puede borrar publicaciones
+  ---
+  duration_ms: 14.497658
+  type: 'test'
+  ...
+# Subtest: mutaciones rechazan origen externo y publicaciones vacías
+ok 108 - mutaciones rechazan origen externo y publicaciones vacías
+  ---
+  duration_ms: 3.181293
+  type: 'test'
+  ...
+# Subtest: sin la migración 0010 el perfil muestra la identidad y rechaza escrituras
+ok 109 - sin la migración 0010 el perfil muestra la identidad y rechaza escrituras
+  ---
+  duration_ms: 6.435077
+  type: 'test'
+  ...
+# Subtest: paginación sin repetidos y perfil suspendido oculto con motivo
+ok 110 - paginación sin repetidos y perfil suspendido oculto con motivo
+  ---
+  duration_ms: 4.353302
+  type: 'test'
+  ...
+# Subtest: comentarios y estrellas: pendiente sin 0011, permisos y borrado en cascada
+ok 111 - comentarios y estrellas: pendiente sin 0011, permisos y borrado en cascada
+  ---
+  duration_ms: 18.042893
+  type: 'test'
+  ...
+# (node:2235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: la lib SEO escapa HTML y emite JSON-LD válido
+ok 112 - la lib SEO escapa HTML y emite JSON-LD válido
+  ---
+  duration_ms: 1.713624
+  type: 'test'
+  ...
+# Subtest: seoHead incluye robots, canonical, Open Graph y Twitter
+ok 113 - seoHead incluye robots, canonical, Open Graph y Twitter
+  ---
+  duration_ms: 0.494345
+  type: 'test'
+  ...
+# Subtest: robotsForPath separa zonas públicas, privadas y assets
+ok 114 - robotsForPath separa zonas públicas, privadas y assets
+  ---
+  duration_ms: 0.364214
+  type: 'test'
+  ...
+# Subtest: isBotRequest reconoce a ChatGPT y Claude en todas sus formas
+ok 115 - isBotRequest reconoce a ChatGPT y Claude en todas sus formas
+  ---
+  duration_ms: 37.763791
+  type: 'test'
+  ...
+# Subtest: el middleware añade X-Robots-Tag sin pisar políticas propias
+ok 116 - el middleware añade X-Robots-Tag sin pisar políticas propias
+  ---
+  duration_ms: 4.999974
+  type: 'test'
+  ...
+# Subtest: robots.txt permite a buscadores e IAs y bloquea solo lo privado
+ok 117 - robots.txt permite a buscadores e IAs y bloquea solo lo privado
+  ---
+  duration_ms: 0.78802
+  type: 'test'
+  ...
+# Subtest: existen llms.txt, la guía de bots y el verificador
+ok 118 - existen llms.txt, la guía de bots y el verificador
+  ---
+  duration_ms: 0.833468
+  type: 'test'
+  ...
+# Subtest: el HTML de perfil no duplica contenido ni muestra textos de carga
+ok 119 - el HTML de perfil no duplica contenido ni muestra textos de carga
+  ---
+  duration_ms: 25.449726
+  type: 'test'
+  ...
+# Subtest: htmlResponse fija la política de robots en cabecera
+ok 120 - htmlResponse fija la política de robots en cabecera
+  ---
+  duration_ms: 1.151348
+  type: 'test'
+  ...
+# Subtest: el explorador /perfil/ se sirve renderizado sin JavaScript
+ok 121 - el explorador /perfil/ se sirve renderizado sin JavaScript
+  ---
+  duration_ms: 4.540417
+  type: 'test'
+  ...
+# Subtest: Texto Visor se sirve con los textos ya renderizados
+ok 122 - Texto Visor se sirve con los textos ya renderizados
+  ---
+  duration_ms: 2.271895
+  type: 'test'
+  ...
+# (node:2247) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: el sitemap incluye las páginas públicas y los perfiles
+ok 123 - el sitemap incluye las páginas públicas y los perfiles
+  ---
+  duration_ms: 55.99143
+  type: 'test'
+  ...
+# Subtest: el sitemap excluye cuentas suspendidas y páginas privadas
+ok 124 - el sitemap excluye cuentas suspendidas y páginas privadas
+  ---
+  duration_ms: 1.004232
+  type: 'test'
+  ...
+# Subtest: /perfil/ ya no bloquea el descubrimiento de perfiles
+ok 125 - /perfil/ ya no bloquea el descubrimiento de perfiles
+  ---
+  duration_ms: 0.791024
+  type: 'test'
+  ...
+# Subtest: texto-visor y visor tienen SEO base indexable
+ok 126 - texto-visor y visor tienen SEO base indexable
+  ---
+  duration_ms: 0.636047
+  type: 'test'
+  ...
+# Subtest: las páginas privadas siguen fuera de la indexación
+ok 127 - las páginas privadas siguen fuera de la indexación
+  ---
+  duration_ms: 0.409481
+  type: 'test'
+  ...
+# Subtest: profile: doble toque envía un POST, vuela al botón y no altera la tarjeta
+ok 128 - profile: doble toque envía un POST, vuela al botón y no altera la tarjeta
+  ---
+  duration_ms: 1842.653612
+  type: 'test'
+  ...
+# Subtest: profile: el botón manual pone y quita; doble toque sobre marcada no envía nada
+ok 129 - profile: el botón manual pone y quita; doble toque sobre marcada no envía nada
+  ---
+  duration_ms: 3045.100936
+  type: 'test'
+  ...
+# Subtest: profile: sin animación con prefers-reduced-motion
+ok 130 - profile: sin animación con prefers-reduced-motion
+  ---
+  duration_ms: 1122.048231
+  type: 'test'
+  ...
+# Subtest: profile: si el servidor falla se restaura el estado
+ok 131 - profile: si el servidor falla se restaura el estado
+  ---
+  duration_ms: 1447.966538
+  type: 'test'
+  ...
+# Subtest: visor: doble toque envía un POST, vuela al botón y no altera la tarjeta
+ok 132 - visor: doble toque envía un POST, vuela al botón y no altera la tarjeta
+  ---
+  duration_ms: 1327.214003
+  type: 'test'
+  ...
+# Subtest: visor: el botón manual pone y quita; doble toque sobre marcada no envía nada
+ok 133 - visor: el botón manual pone y quita; doble toque sobre marcada no envía nada
+  ---
+  duration_ms: 3006.554657
+  type: 'test'
+  ...
+# Subtest: visor: sin animación con prefers-reduced-motion
+ok 134 - visor: sin animación con prefers-reduced-motion
+  ---
+  duration_ms: 1115.945019
+  type: 'test'
+  ...
+# Subtest: visor: si el servidor falla se restaura el estado
+ok 135 - visor: si el servidor falla se restaura el estado
+  ---
+  duration_ms: 1126.838889
+  type: 'test'
+  ...
+# Subtest: profile: sin sesión no envía ni anima
+ok 136 - profile: sin sesión no envía ni anima
+  ---
+  duration_ms: 1520.521676
+  type: 'test'
+  ...
+# (node:2268) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: la identidad anónima de Texto Visor no usa UUID global fijo
+ok 137 - la identidad anónima de Texto Visor no usa UUID global fijo
+  ---
+  duration_ms: 6.52461
+  type: 'test'
+  ...
+# Subtest: Texto Visor devuelve el total y persiste activar/quitar estrella
+ok 138 - Texto Visor devuelve el total y persiste activar/quitar estrella
+  ---
+  duration_ms: 57.097313
+  type: 'test'
+  ...
+# Subtest: las estrellas de Texto Visor no contaminan Para ti
+ok 139 - las estrellas de Texto Visor no contaminan Para ti
+  ---
+  duration_ms: 3.332783
+  type: 'test'
+  ...
+# Subtest: una sesión suspendida no puede reaccionar en Texto Visor
+ok 140 - una sesión suspendida no puede reaccionar en Texto Visor
+  ---
+  duration_ms: 4.570464
+  type: 'test'
+  ...
+# Subtest: el modo estado devuelve solo la estrella de los textos pedidos
+ok 141 - el modo estado devuelve solo la estrella de los textos pedidos
+  ---
+  duration_ms: 5.266186
+  type: 'test'
+  ...
+# Subtest: adapts prepare/bind/first/all/run and D1 metadata
+ok 142 - adapts prepare/bind/first/all/run and D1 metadata
+  ---
+  duration_ms: 3.076153
+  type: 'test'
+  ...
+# Subtest: maps D1 batch statements to a write transaction and preserves results order
+ok 143 - maps D1 batch statements to a write transaction and preserves results order
+  ---
+  duration_ms: 0.775237
+  type: 'test'
+  ...
+# Subtest: D1 is the default for interactions, even if Turso credentials exist
+ok 144 - D1 is the default for interactions, even if Turso credentials exist
+  ---
+  duration_ms: 0.27738
+  type: 'test'
+  ...
+# Subtest: Turso never replaces PARATI_DB and never falls back silently
+ok 145 - Turso never replaces PARATI_DB and never falls back silently
+  ---
+  duration_ms: 1.616706
+  type: 'test'
+  ...
+# (node:2282) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: la autorización de subida exige cuenta verificada y no suspendida
+ok 146 - la autorización de subida exige cuenta verificada y no suspendida
+  ---
+  duration_ms: 53.953296
+  type: 'test'
+  ...
+# Subtest: la autorización rechaza tipos y tamaños no permitidos
+ok 147 - la autorización rechaza tipos y tamaños no permitidos
+  ---
+  duration_ms: 5.708028
+  type: 'test'
+  ...
+# Subtest: una cuenta verificada recibe una URL prefirmada PUT sin credenciales en el cuerpo
+ok 148 - una cuenta verificada recibe una URL prefirmada PUT sin credenciales en el cuerpo
+  ---
+  duration_ms: 6.402478
+  type: 'test'
+  ...
+# Subtest: el proxy acepta una carga dentro del límite y rechaza Content-Length mayor antes de enviarla a B2
+ok 149 - el proxy acepta una carga dentro del límite y rechaza Content-Length mayor antes de enviarla a B2
+  ---
+  duration_ms: 12.289073
+  type: 'test'
+  ...
+# Subtest: un fallo de B2 activa la limpieza física del objeto provisional
+ok 150 - un fallo de B2 activa la limpieza física del objeto provisional
+  ---
+  duration_ms: 11.399064
+  type: 'test'
+  ...
+# Subtest: solo se puede publicar un objeto B2 propio y verificado por HEAD
+ok 151 - solo se puede publicar un objeto B2 propio y verificado por HEAD
+  ---
+  duration_ms: 12.070811
+  type: 'test'
+  ...
+# Subtest: el feed sirve el vídeo antiguo de ImageKit y firma los nuevos de B2
+ok 152 - el feed sirve el vídeo antiguo de ImageKit y firma los nuevos de B2
+  ---
+  duration_ms: 3.649013
+  type: 'test'
+  ...
+# Subtest: las URLs prefirmadas de lectura caducan y acotan su duración
+ok 153 - las URLs prefirmadas de lectura caducan y acotan su duración
+  ---
+  duration_ms: 3.346148
+  type: 'test'
+  ...
+# (node:2288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: el parser lee la duración mvhd de un MP4 sin aceptar datos del cliente
+ok 154 - el parser lee la duración mvhd de un MP4 sin aceptar datos del cliente
+  ---
+  duration_ms: 8.514735
+  type: 'test'
+  ...
+# Subtest: el parser exige EBML/Segment/Info válidos y rechaza WebM truncado o manipulado
+ok 155 - el parser exige EBML/Segment/Info válidos y rechaza WebM truncado o manipulado
+  ---
+  duration_ms: 1.051436
+  type: 'test'
+  ...
+# Subtest: publicar un vídeo de más de 90 s se rechaza en servidor aunque el cliente lo intente
+ok 156 - publicar un vídeo de más de 90 s se rechaza en servidor aunque el cliente lo intente
+  ---
+  duration_ms: 54.493681
+  type: 'test'
+  ...
+# Subtest: si la duración no se puede comprobar, no se publica
+ok 157 - si la duración no se puede comprobar, no se publica
+  ---
+  duration_ms: 8.632092
+  type: 'test'
+  ...
+# Subtest: un vídeo B2 válido sí se publica con la duración comprobada
+ok 158 - un vídeo B2 válido sí se publica con la duración comprobada
+  ---
+  duration_ms: 11.352065
+  type: 'test'
+  ...
+# Subtest: el feed indica canModerate solo a owner/admin y conserva los vídeos antiguos
+ok 159 - el feed indica canModerate solo a owner/admin y conserva los vídeos antiguos
+  ---
+  duration_ms: 14.445088
+  type: 'test'
+  ...
+# Subtest: renovar la URL de un post devuelve una URL fresca solo si está publicado
+ok 160 - renovar la URL de un post devuelve una URL fresca solo si está publicado
+  ---
+  duration_ms: 3.252742
+  type: 'test'
+  ...
+# Subtest: solo owner/admin pueden retirar; el borrado físico de B2 queda registrado y completado
+ok 161 - solo owner/admin pueden retirar; el borrado físico de B2 queda registrado y completado
+  ---
+  duration_ms: 6.851761
+  type: 'test'
+  ...
+# Subtest: repetir una retirada B2 es idempotente y no duplica el DELETE físico ni el registro
+ok 162 - repetir una retirada B2 es idempotente y no duplica el DELETE físico ni el registro
+  ---
+  duration_ms: 2.183879
+  type: 'test'
+  ...
+# Subtest: si el DELETE físico falla, queda pending con reintento programado y luego se completa
+ok 163 - si el DELETE físico falla, queda pending con reintento programado y luego se completa
+  ---
+  duration_ms: 5.119669
+  type: 'test'
+  ...
+# Subtest: retirar un vídeo antiguo de ImageKit no toca B2
+ok 164 - retirar un vídeo antiguo de ImageKit no toca B2
+  ---
+  duration_ms: 1.866648
+  type: 'test'
+  ...
+# Subtest: concurrencia: dos procesados simultáneos no ejecutan dos veces el mismo borrado
+ok 165 - concurrencia: dos procesados simultáneos no ejecutan dos veces el mismo borrado
+  ---
+  duration_ms: 0.712739
+  type: 'test'
+  ...
+# Subtest: una fila reservada por otro proceso no se reprocesa en el feed
+ok 166 - una fila reservada por otro proceso no se reprocesa en el feed
+  ---
+  duration_ms: 0.491252
+  type: 'test'
+  ...
+# (node:2302) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: una cuenta normal no puede obtener credenciales de subida
+ok 167 - una cuenta normal no puede obtener credenciales de subida
+  ---
+  duration_ms: 45.708679
+  type: 'test'
+  ...
+# Subtest: solo una cuenta verificada puede publicar un archivo de vídeo validado por ImageKit
+ok 168 - solo una cuenta verificada puede publicar un archivo de vídeo validado por ImageKit
+  ---
+  duration_ms: 8.093612
+  type: 'test'
+  ...
+# Subtest: el feed solo devuelve vídeos publicados y no exige sesión para mirar
+ok 169 - el feed solo devuelve vídeos publicados y no exige sesión para mirar
+  ---
+  duration_ms: 2.514017
+  type: 'test'
+  ...
+# Subtest: una cuenta normal no puede publicar aunque invoque directamente el endpoint
+ok 170 - una cuenta normal no puede publicar aunque invoque directamente el endpoint
+  ---
+  duration_ms: 3.47176
+  type: 'test'
+  ...
+1..170
+# tests 170
+# suites 0
+# pass 170
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17137.249714

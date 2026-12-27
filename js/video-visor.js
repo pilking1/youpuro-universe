@@ -19,6 +19,8 @@
     localStorage.setItem(VISITOR_KEY, visitorId);
   } catch { visitorId = crypto.randomUUID(); }
   let totalStars = 0, observer;
+  let canModerate = false;
+  const canModerateNow = () => canModerate;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const defaultAvatar = "/assets/icons/avatar-default.svg";
   async function api(path, options = {}) {
@@ -33,6 +35,36 @@
     const video = document.createElement("video");
     video.src = post.videoUrl; video.playsInline = true; video.loop = true; video.muted = true; video.preload = "metadata";
     video.setAttribute("playsinline",""); video.setAttribute("webkit-playsinline","");
+    // Error visible y renovación: si la URL caduca o la carga falla, la tarjeta
+    // muestra un estado con botón de reintento en lugar de quedarse en negro.
+    const loadError = document.createElement("div");
+    loadError.className = "video-visor-error"; loadError.hidden = true;
+    const loadErrorText = document.createElement("p"); loadErrorText.textContent = "No se pudo cargar el vídeo.";
+    const retry = document.createElement("button"); retry.type = "button"; retry.className = "video-visor-retry"; retry.textContent = "Reintentar";
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      try {
+        const data = await api("/api/video-visor?post=" + encodeURIComponent(post.id));
+        if (data.videoUrl) { video.src = data.videoUrl; loadError.hidden = true; video.play().catch(() => {}); }
+        else loadErrorText.textContent = "Este vídeo ya no está disponible.";
+      } catch { loadErrorText.textContent = "No se pudo renovar el vídeo. Inténtalo de nuevo."; }
+      finally { retry.disabled = false; }
+    });
+    loadError.append(loadErrorText, retry);
+    let renewAttempted = false;
+    video.addEventListener("error", async () => {
+      if (loadError.hidden) loadError.hidden = false;
+      // Un solo intento automático de renovación por tarjeta (URLs B2 de 1 h).
+      if (renewAttempted) return;
+      renewAttempted = true;
+      try {
+        const data = await api("/api/video-visor?post=" + encodeURIComponent(post.id));
+        if (data.videoUrl && data.videoUrl !== video.getAttribute("src")) {
+          video.src = data.videoUrl; loadError.hidden = true; video.play().catch(() => {});
+        }
+      } catch { /* queda el estado de error con reintento manual */ }
+    });
+    video.addEventListener("loadeddata", () => { loadError.hidden = true; });
     const sound = document.createElement("button"); sound.className = "video-visor-sound"; sound.type = "button"; sound.textContent = "🔇"; sound.setAttribute("aria-label","Activar sonido");
     sound.addEventListener("click", () => { video.muted = !video.muted; sound.textContent = video.muted ? "🔇" : "🔊"; sound.setAttribute("aria-label",video.muted ? "Activar sonido" : "Silenciar"); });
     const overlay = document.createElement("div"); overlay.className = "video-visor-overlay";
@@ -50,7 +82,23 @@
     star.addEventListener("click", () => react(post, "star", !star.matches('[aria-pressed="true"]'), star, starCount));
     save.addEventListener("click", () => react(post, "save", !save.matches('[aria-pressed="true"]'), save, saveLabel));
     actions.append(star,starCount,save,saveLabel);
-    article.append(video,sound,overlay,actions);
+    // Moderación: solo owner/admin (el servidor vuelve a comprobar el rol).
+    if (canModerateNow()) {
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "video-visor-remove"; remove.textContent = "Retirar";
+      remove.setAttribute("aria-label","Retirar este vídeo");
+      remove.addEventListener("click", async () => {
+        if (!window.confirm("¿Retirar este vídeo? Dejará de mostrarse en el Vídeo Visor.")) return;
+        remove.disabled = true;
+        try {
+          await api("/api/video-visor?id=" + encodeURIComponent(post.id), { method:"DELETE" });
+          article.remove();
+          setStatus("Vídeo retirado.");
+        } catch (error) { setStatus(error.message || "No se pudo retirar el vídeo.", true); remove.disabled = false; }
+      });
+      actions.append(remove);
+    }
+    article.append(video,sound,loadError,overlay,actions);
     let lastTap = 0, lastX = 0, lastY = 0;
     article.addEventListener("pointerup", event => {
       if (event.target.closest("button") || event.isPrimary === false || event.button > 0) return;
@@ -89,6 +137,7 @@
     try {
       const data = await api("/api/video-visor?visitor=" + encodeURIComponent(visitorId) + (savedOnly ? "&saved=1" : ""));
       if (data.storageReady === false) { publisher.hidden = true; feed.replaceChildren(); empty.hidden = true; setStatus("Vídeo Visor está preparado; falta activar su tabla en la base de datos."); return; }
+      canModerate = !!data.canModerate;
       feed.replaceChildren(...data.posts.map(makeCard));
       totalStars = data.totalStars || 0; total.textContent = totalStars ? totalStars + " estrellas" : "";
       publisher.hidden = !data.canPublish;
@@ -117,26 +166,34 @@
     try {
       const duration = await readDuration(file);
       if (!Number.isFinite(duration) || duration > 90) throw new Error("El vídeo no puede superar los 90 segundos.");
+      const extByType = {"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
+      const extension = extByType[file.type];
+      if (!extension) throw new Error("Elige un MP4, WebM o MOV de hasta 50 MB.");
       setStatus("Preparando subida segura…");
-      const auth = await api("/api/video-visor-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-      const upload = new FormData();
-      upload.append("file",file,file.name);
-      upload.append("fileName",file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100));
-      upload.append("folder",auth.folder);
-      upload.append("useUniqueFileName","true");
-      upload.append("token",auth.token); upload.append("expire",String(auth.expire));
-      upload.append("signature",auth.signature); upload.append("publicKey",auth.publicKey);
-      setStatus("Subiendo vídeo a ImageKit…");
-      const response = await fetch("https://upload.imagekit.io/api/v1/files",{method:"POST",body:upload});
-      const uploaded = await response.json().catch(() => ({}));
-      if (!response.ok || !uploaded.fileId) throw new Error(uploaded.message || "ImageKit no pudo recibir el vídeo.");
+      const auth = await api("/api/video-visor-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({extension,sizeBytes:file.size})});
+      if (!auth.uploadUrl || !auth.objectKey) throw new Error("No se pudo autorizar la subida.");
+      setStatus("Subiendo vídeo…");
+      await new Promise((resolve,reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", auth.uploadUrl);
+        xhr.setRequestHeader("Content-Type", auth.contentType || file.type);
+        xhr.upload.onprogress = event => { if (event.lengthComputable && event.total) setStatus("Subiendo vídeo… " + Math.round(event.loaded * 100 / event.total) + "%"); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error("El almacenamiento no pudo recibir el vídeo."));
+        xhr.onerror = () => reject(new Error("No se pudo subir el vídeo. Comprueba tu conexión."));
+        xhr.send(file);
+      });
       setStatus("Publicando vídeo…");
-      await api("/api/video-visor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"publish",fileId:uploaded.fileId,title:titleInput.value})});
+      await api("/api/video-visor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"publish",objectKey:auth.objectKey,title:titleInput.value})});
       form.reset(); setStatus("Vídeo publicado correctamente."); await load();
     } catch (error) { setStatus(error.message || "No se pudo publicar el vídeo.",true); }
     finally { submit.disabled = false; }
   });
-  videoTab.addEventListener("click", () => { savedOnly = false; load(); });
-  savedTab.addEventListener("click", () => { savedOnly = true; load(); });
+  function paintTabs() {
+    videoTab.setAttribute("aria-pressed", String(!savedOnly));
+    savedTab.setAttribute("aria-pressed", String(savedOnly));
+  }
+  videoTab.addEventListener("click", () => { if (savedOnly) { savedOnly = false; paintTabs(); load(); } });
+  savedTab.addEventListener("click", () => { if (!savedOnly) { savedOnly = true; paintTabs(); load(); } });
+  paintTabs();
   load();
 })();

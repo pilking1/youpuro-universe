@@ -7,6 +7,7 @@
 // El alto se ajusta solo: el iframe avisa al padre con postMessage y el
 // script js/youpuro-embed.js (incluido en el código que se copia) lo aplica.
 
+import { interactionsDb } from '../_lib/interactions.js';
 import { validateUsername, avatarImageUrl } from '../api/_account.js';
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, NOINDEX } from '../_lib/seo.js';
@@ -116,7 +117,7 @@ export async function onRequest(context) {
   if (!post) return embedResponse(notFound);
   let stars = 0, comments = 0;
   try {
-    const s = await db.prepare('SELECT COUNT(*) AS n FROM yu_profile_stars WHERE post_id = ?').bind(post.id).first();
+    const s = await interactionsDb(env).prepare('SELECT COUNT(*) AS n FROM yu_profile_stars WHERE post_id = ?').bind(post.id).first();
     stars = Number(s?.n) || 0;
   } catch {}
   try {
