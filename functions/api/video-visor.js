@@ -119,6 +119,15 @@ async function attemptPhysicalDelete(env, db, row) {
   }
 }
 
+async function deletionForPost(db, postId) {
+  return db.prepare("SELECT status FROM yu_video_visor_deletions WHERE post_id = ? ORDER BY created_at DESC LIMIT 1")
+    .bind(postId).first();
+}
+
+function deletionState(row) {
+  return row?.status === 'completed' ? 'completed' : 'queued';
+}
+
 export async function processPendingVideoDeletions(env, db, limit = 5) {
   if (!db || !videoB2Config(env)) return 0;
   let rows;
@@ -332,12 +341,26 @@ export async function onRequestDelete({ request, env }) {
       post = await db.prepare("SELECT status FROM yu_video_visor_posts WHERE id = ?").bind(id).first();
     }
     if (!post) return fail(404, 'video_not_found', 'No se encontró el vídeo.');
-    await db.prepare("UPDATE yu_video_visor_posts SET status = 'hidden' WHERE id = ?").bind(id).run();
-    // Borrado físico del objeto B2 (las publicaciones antiguas de ImageKit
-    // solo se ocultan en la base de datos; ImageKit queda intacto).
     let deletion = 'not_applicable';
     if (post.storage === 'b2' && post.b2ObjectKey && isValidVideoKey(post.b2ObjectKey)) {
-      deletion = 'queued';
+      // No se puede ocultar un B2 si el registro persistente no está
+      // disponible: dejaría una publicación retirada sin rastro reintentable.
+      try {
+        await db.prepare("SELECT id FROM yu_video_visor_deletions LIMIT 1").all();
+      } catch (error) {
+        if (missingDeleteRegistry(error))
+          return fail(503, 'video_delete_registry_pending', 'El registro de borrados de vídeo aún no está activado.');
+        throw error;
+      }
+      // Una retirada repetida devuelve el estado ya registrado y nunca crea
+      // otra fila ni ejecuta un segundo DELETE físico.
+      if (post.status !== 'published')
+        return json({ ok: true, deletion: deletionState(await deletionForPost(db, id)) });
+
+      const result = await db.prepare("UPDATE yu_video_visor_posts SET status = 'hidden' WHERE id = ? AND status = 'published'").bind(id).run();
+      if (!result.meta?.changes)
+        return json({ ok: true, deletion: deletionState(await deletionForPost(db, id)) });
+
       try {
         const deletionId = await recordDeletion(db, id, post.b2ObjectKey, 'pending', 0, '');
         // Reserva antes del primer intento: si otra solicitud ya está
@@ -348,13 +371,16 @@ export async function onRequestDelete({ request, env }) {
           deletion = outcome === 'completed' ? 'completed' : 'queued';
         } else deletion = 'queued';
       } catch (error) {
-        if (missingDeleteRegistry(error)) {
-          // Registro aún no activado (falta la migración 0017): el vídeo ya
-          // quedó oculto; el fallo queda anotado para revisión.
-          console.error('video_delete_registry_missing', String(error?.message || error).slice(0, 200));
-          deletion = 'queued';
-        } else throw error;
+        // No dejar una publicación B2 oculta sin una fila persistente.
+        await db.prepare("UPDATE yu_video_visor_posts SET status = 'published' WHERE id = ? AND status = 'hidden'").bind(id).run().catch(() => {});
+        throw error;
       }
+    } else {
+      // Las publicaciones antiguas de ImageKit solo se ocultan; ImageKit
+      // queda intacto y no se crea ningún registro B2.
+      if (post.status !== 'published') return json({ ok: true, deletion });
+      const result = await db.prepare("UPDATE yu_video_visor_posts SET status = 'hidden' WHERE id = ? AND status = 'published'").bind(id).run();
+      if (!result.meta?.changes) return json({ ok: true, deletion });
     }
     return json({ ok: true, deletion });
   } catch (error) {

@@ -9,7 +9,7 @@ import { parseVideoDurationSeconds } from '../functions/api/_b2-video.js';
 
 globalThis.crypto ??= webcrypto;
 const ORIGIN = 'https://youpuro-video-refuerzos-test.example';
-let sqlite, db, env, ownerToken, adminToken, verifiedToken, normalToken, originalFetch;
+let sqlite, db, env, ownerToken, adminToken, verifiedToken, normalToken, originalFetch, deleteCalls;
 let b2Behavior; // 'ok' | 'fail-delete' | 'long' | 'unreadable'
 
 class Statement {
@@ -81,6 +81,7 @@ before(async () => {
   verifiedToken = await createSession(db, 'verified-id');
   normalToken = await createSession(db, 'normal-id');
   b2Behavior = 'ok';
+  deleteCalls = 0;
   originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
     const method = init.method || 'GET';
@@ -89,6 +90,7 @@ before(async () => {
         return new Response(null, { status: 200, headers: { 'content-length': '2048', 'content-type': 'video/mp4', 'accept-ranges': 'bytes' } });
       }
       if (method === 'DELETE') {
+        deleteCalls++;
         if (b2Behavior === 'fail-delete') return new Response('boom', { status: 500 });
         return new Response(null, { status: 204 });
       }
@@ -172,6 +174,16 @@ test('solo owner/admin pueden retirar; el borrado físico de B2 queda registrado
   assert.equal(row.object_key, 'videos/verified-id/0123456789abcdef.mp4');
   const post = sqlite.prepare("SELECT status FROM yu_video_visor_posts WHERE id = 'b2-post-1'").get();
   assert.equal(post.status, 'hidden');
+});
+
+test('repetir una retirada B2 es idempotente y no duplica el DELETE físico ni el registro', async () => {
+  const before = deleteCalls;
+  const repeated = await onRequestDelete(context(request('/api/video-visor?id=b2-post-1', 'DELETE', undefined, adminToken)));
+  assert.equal(repeated.status, 200);
+  assert.equal((await repeated.json()).deletion, 'completed');
+  const rows = sqlite.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_deletions WHERE post_id = 'b2-post-1'").get();
+  assert.equal(rows.n, 1);
+  assert.equal(deleteCalls, before);
 });
 
 test('si el DELETE físico falla, queda pending con reintento programado y luego se completa', async () => {
