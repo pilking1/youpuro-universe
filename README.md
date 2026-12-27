@@ -126,7 +126,7 @@ Los cambios en la rama conectada se publican mediante el despliegue automático 
 
 Las Pages Functions pueden usar Turso mediante `@libsql/client/web` sin reescribir los handlers: el middleware crea un adaptador compatible con `prepare`, `bind`, `first`, `all`, `run` y `batch`, y lo expone temporalmente como `env.PARATI_DB`. `batch()` se envía a libSQL con modo `write`, conservando la transacción usada por bootstrap y moderación; `run()` conserva `meta.changes` y `meta.last_row_id`.
 
-Para el proyecto de staging, configurar únicamente en el entorno de staging los secretos `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, apuntando a la base `youpuro-staging`. No guardar esos valores en el repositorio, archivos públicos, logs ni commits. La activación es segura por diseño: si falta cualquiera de los dos secretos no se crea el adaptador, y si existe un binding D1 `PARATI_DB`, este siempre tiene prioridad. Por tanto, esta integración no sustituye ni elimina la configuración D1 de producción.
+Para el proyecto de staging, configurar únicamente en el entorno de staging `DB_PROVIDER=turso` y los secretos `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, apuntando a la base `youpuro-staging`. No guardar esos valores en el repositorio, archivos públicos, logs ni commits. D1 sigue siendo el proveedor predeterminado: si `DB_PROVIDER` no es exactamente `turso`, se conserva el binding D1 aunque existan credenciales Turso. Si Turso está seleccionado y falta cualquier credencial, la solicitud termina con un error 503 seguro y no cambia silenciosamente a D1. Por tanto, esta integración no sustituye ni elimina la configuración D1 de producción.
 
 ### Migraciones de Turso staging
 

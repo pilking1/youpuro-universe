@@ -9,13 +9,31 @@
 // propia política (p. ej. el 404 de una cuenta suspendida), se respeta.
 
 import { robotsForPath } from './_lib/seo.js';
-import { attachTursoDatabase } from './_lib/turso.js';
+import { attachTursoDatabase, TursoConfigurationError } from './_lib/turso.js';
+
+function databaseConfigurationError(error) {
+  const missingTurso = error instanceof TursoConfigurationError;
+  return new Response(JSON.stringify({
+    ok: false,
+    error: missingTurso ? 'turso_config_missing' : 'database_config_error',
+    message: missingTurso
+      ? 'Turso está seleccionado, pero faltan sus credenciales de staging.'
+      : 'No se pudo configurar el proveedor de base de datos.'
+  }), {
+    status: 503,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
 
 export async function onRequest(context) {
   const { request, next } = context;
-  // Turso staging entra por las mismas funciones mediante el contrato interno
-  // PARATI_DB. Un binding D1 existente siempre tiene prioridad.
-  attachTursoDatabase(context.env);
+  // D1 sigue siendo el proveedor predeterminado. Turso solo puede reemplazarlo
+  // cuando el entorno lo selecciona explícitamente con DB_PROVIDER=turso.
+  try {
+    attachTursoDatabase(context.env);
+  } catch (error) {
+    return databaseConfigurationError(error);
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
   const response = await next();

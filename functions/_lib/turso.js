@@ -2,6 +2,14 @@ import { createClient } from '@libsql/client/web';
 
 const clientsByEnv = new WeakMap();
 
+export class TursoConfigurationError extends Error {
+  constructor(message = 'Turso requiere TURSO_DATABASE_URL y TURSO_AUTH_TOKEN.') {
+    super(message);
+    this.name = 'TursoConfigurationError';
+    this.code = 'turso_config_missing';
+  }
+}
+
 function normalizeArgs(values) {
   return values.map(value => value === undefined ? null : value);
 }
@@ -69,11 +77,12 @@ export function createTursoD1Adapter({ url, authToken, client = createClient({ u
 }
 
 /**
- * Conserva PARATI_DB como contrato interno. Si ya hay un binding D1,
- * no lo reemplaza: Turso solo se activa cuando se configuran ambos secretos.
+ * Conserva PARATI_DB como contrato interno. Turso reemplaza el valor recibido
+ * solo cuando DB_PROVIDER=turso; con cualquier otro valor se conserva D1.
  */
 export function attachTursoDatabase(env) {
-  if (!env || env.PARATI_DB || !env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN) return env?.PARATI_DB;
+  if (!env || String(env.DB_PROVIDER || 'd1').trim().toLowerCase() !== 'turso') return env?.PARATI_DB;
+  if (!env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN) throw new TursoConfigurationError();
   let adapter = clientsByEnv.get(env);
   if (!adapter) {
     adapter = createTursoD1Adapter({

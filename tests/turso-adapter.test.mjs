@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTursoD1Adapter, attachTursoDatabase } from '../functions/_lib/turso.js';
+import { onRequest as middleware } from '../functions/_middleware.js';
+import { createTursoD1Adapter, attachTursoDatabase, TursoConfigurationError } from '../functions/_lib/turso.js';
 
 function fakeClient() {
   const calls = { execute: [], batch: [] };
@@ -52,13 +53,49 @@ test('maps D1 batch statements to a write transaction and preserves results orde
   assert.deepEqual(results.map(item => item.meta.changes), [1, 2]);
 });
 
-test('never replaces an existing D1 binding and only activates with both Turso variables', () => {
+test('uses D1 by default, even when Turso credentials coexist with the binding', () => {
   const d1 = { prepare() {} };
   const withD1 = { PARATI_DB: d1, TURSO_DATABASE_URL: 'https://staging.turso.io', TURSO_AUTH_TOKEN: 'secret' };
   assert.equal(attachTursoDatabase(withD1), d1);
   assert.equal(withD1.PARATI_DB, d1);
+});
 
-  const incomplete = { TURSO_DATABASE_URL: 'https://staging.turso.io' };
-  assert.equal(attachTursoDatabase(incomplete), undefined);
-  assert.equal(incomplete.PARATI_DB, undefined);
+test('replaces D1 only when Turso is explicitly selected and reuses the adapter', () => {
+  const d1 = { prepare() {} };
+  const staging = {
+    DB_PROVIDER: 'turso',
+    PARATI_DB: d1,
+    TURSO_DATABASE_URL: 'https://staging.turso.io',
+    TURSO_AUTH_TOKEN: 'secret'
+  };
+  const first = attachTursoDatabase(staging);
+  const second = attachTursoDatabase(staging);
+  assert.notEqual(first, d1);
+  assert.equal(second, first);
+  assert.equal(staging.PARATI_DB, first);
+  assert.equal(typeof first.prepare, 'function');
+});
+
+test('fails clearly and does not fall back to D1 when selected Turso credentials are incomplete', () => {
+  const d1 = { prepare() {} };
+  const staging = { DB_PROVIDER: 'turso', PARATI_DB: d1, TURSO_DATABASE_URL: 'https://staging.turso.io' };
+  assert.throws(() => attachTursoDatabase(staging), error => {
+    assert.ok(error instanceof TursoConfigurationError);
+    assert.equal(error.code, 'turso_config_missing');
+    return true;
+  });
+  assert.equal(staging.PARATI_DB, d1);
+});
+
+test('middleware returns a safe 503 and does not call a route on incomplete Turso config', async () => {
+  let called = false;
+  const response = await middleware({
+    request: new Request('https://staging.example/api/account/data'),
+    env: { DB_PROVIDER: 'turso', TURSO_DATABASE_URL: 'https://staging.turso.io' },
+    next: async () => { called = true; return new Response('unexpected'); }
+  });
+
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, 'turso_config_missing');
+  assert.equal(called, false);
 });
