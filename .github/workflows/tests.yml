@@ -5,6 +5,7 @@ on:
     branches:
       - sistema-permisos-owner
       - beta-avatar
+      - audit/turso-interacciones-final-2026-12-27
   pull_request:
     branches:
       - main
