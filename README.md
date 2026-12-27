@@ -122,6 +122,34 @@ Los cambios en la rama conectada se publican mediante el despliegue automático 
 - Distribuir únicamente imágenes propias o con permiso de uso.
 
 
+## Turso staging (integración opt-in)
+
+Las Pages Functions pueden usar Turso mediante `@libsql/client/web` sin reescribir los handlers: el middleware crea un adaptador compatible con `prepare`, `bind`, `first`, `all`, `run` y `batch`, y lo expone temporalmente como `env.PARATI_DB`. `batch()` se envía a libSQL con modo `write`, conservando la transacción usada por bootstrap y moderación; `run()` conserva `meta.changes` y `meta.last_row_id`.
+
+Para el proyecto de staging, configurar únicamente en el entorno de staging los secretos `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, apuntando a la base `youpuro-staging`. No guardar esos valores en el repositorio, archivos públicos, logs ni commits. La activación es segura por diseño: si falta cualquiera de los dos secretos no se crea el adaptador, y si existe un binding D1 `PARATI_DB`, este siempre tiene prioridad. Por tanto, esta integración no sustituye ni elimina la configuración D1 de producción.
+
+### Migraciones de Turso staging
+
+Aplicar los archivos existentes, sin cambiar su contenido ni inventar una migración adicional, en este orden real:
+
+1. `migrations/0001_parati_reactions.sql`
+2. `migrations/0002_youpuro_accounts.sql`
+3. `migrations/0003_account_security_questions.sql`
+4. `migrations/0005_reserved_names.sql`
+5. `migrations/0006_admin_moderation.sql`
+6. `migrations/0007_unique_owner.sql`
+7. `migrations/0008_protect_owner.sql`
+8. `migrations/0009_account_avatar.sql`
+9. `migrations/0010_public_profiles.sql`
+10. `migrations/0011_profile_social.sql`
+11. `migrations/0012_managed_character_accounts.sql`
+12. `migrations/0013_managed_accounts_no_privileges.sql`
+13. `migrations/0014_text_visor_stars.sql`
+14. `migrations/0015_video_visor.sql`
+
+Las migraciones son SQL SQLite existente y se mantienen intactas en esta fase. Antes de aplicarlas a staging hay que comprobar que la base está vacía o que su esquema corresponde exactamente a este orden; en particular, `0005` puede encontrar colisiones y `0008`/`0013` instalan triggers de protección. No ejecutar el bootstrap de owner ni operaciones de escritura sobre producción como parte de esta integración.
+
+
 ## Contadores compartidos de Para ti
 
 La función `/api/parati-stats` utiliza una base de datos Cloudflare D1 con el binding `PARATI_DB`. Las reacciones de visitantes sin sesión usan un identificador anónimo por navegador. Cuando alguien inicia sesión, sus favoritos y estrellas se vinculan a un hash interno de su cuenta. Las listas privadas no se exponen: la interfaz pública muestra únicamente totales agregados.
@@ -164,6 +192,13 @@ Aplicar únicamente en la D1 de destino correcta, después de comprobar su ident
 5. `migrations/0006_admin_moderation.sql`
 6. `migrations/0007_unique_owner.sql`
 7. `migrations/0008_protect_owner.sql`
+8. `migrations/0009_account_avatar.sql`
+9. `migrations/0010_public_profiles.sql`
+10. `migrations/0011_profile_social.sql`
+11. `migrations/0012_managed_character_accounts.sql`
+12. `migrations/0013_managed_accounts_no_privileges.sql`
+13. `migrations/0014_text_visor_stars.sql`
+14. `migrations/0015_video_visor.sql`
 
 La migración `0005` normaliza nombres de usuario y crea un índice único; antes de aplicarla a una base con cuentas existentes hay que comprobar que no haya colisiones de nombres normalizados. La migración `0008` instala protecciones permanentes para la cuenta owner y no debe ejecutarse sin autorización expresa. No ejecutar estas migraciones en producción como parte de una prueba.
 

@@ -9,9 +9,13 @@
 // propia política (p. ej. el 404 de una cuenta suspendida), se respeta.
 
 import { robotsForPath } from './_lib/seo.js';
+import { attachTursoDatabase } from './_lib/turso.js';
 
 export async function onRequest(context) {
   const { request, next } = context;
+  // Turso staging entra por las mismas funciones mediante el contrato interno
+  // PARATI_DB. Un binding D1 existente siempre tiene prioridad.
+  attachTursoDatabase(context.env);
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
   const response = await next();
