@@ -1,0 +1,82 @@
+// Comprobación local (node:sqlite) de las herramientas. No sustituye a la prueba en Turso.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadMigrations, markerMatches, planDigest, splitStatements, stagingConfig } from '../scripts/turso/common.mjs';
+import { migrate } from '../scripts/turso/migrate.mjs';
+import { runIntegration } from '../scripts/turso/integration.mjs';
+import { sqliteClient } from '../scripts/turso/sqlite-client.mjs';
+
+const quiet = () => {};
+const env = { TURSO_STAGING_MARKER: 'marca-local-de-prueba-0001' };
+async function marked(client = sqliteClient()) {
+  await client.execute('CREATE TABLE _yu_environment (name TEXT PRIMARY KEY, marker TEXT NOT NULL)');
+  await client.execute({ sql: "INSERT INTO _yu_environment VALUES ('youpuro-staging', ?)", args: [env.TURSO_STAGING_MARKER] });
+  return client;
+}
+const apply = client => migrate(client, { apply: true, digest: planDigest(loadMigrations()), env, log: quiet });
+
+test('destination must match the whole hostname', () => {
+  const host = 'youpuro-staging-org.turso.io';
+  const config = (url, expected = host) => stagingConfig({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: 'x', TURSO_STAGING_HOST: expected });
+  assert.ok(config(`libsql://${host}`));
+  for (const url of ['libsql://youpuro-staging-old-org.turso.io', 'libsql://youpuro-org.turso.io', `libsql://${host}?authToken=y`, `http://${host}`]) {
+    assert.throws(() => config(url), { safe: true }, url);
+  }
+  assert.throws(() => config(`libsql://${host}`, ''), /TURSO_STAGING_HOST/);
+});
+
+test('splitter keeps triggers whole and ignores comments', () => {
+  const sql = "-- a;\nSELECT ';'; CREATE TRIGGER t BEFORE DELETE ON a BEGIN SELECT CASE WHEN 1 THEN 2 END; END; SELECT 2;";
+  assert.equal(splitStatements(sql).length, 3);
+});
+
+test('plan writes nothing; apply needs the marker and the reviewed plan', async () => {
+  const client = sqliteClient();
+  const total = loadMigrations().length;
+  assert.equal((await migrate(client, { env, log: quiet })).pending.length, total);
+  assert.equal((await client.execute('SELECT COUNT(*) AS n FROM sqlite_master')).rows[0].n, 0);
+  await assert.rejects(apply(client), /marca/);
+  await marked(client);
+  assert.equal(await markerMatches(client, { TURSO_STAGING_MARKER: 'otra-marca-distinta-9999' }), false);
+  await assert.rejects(migrate(client, { apply: true, digest: '0000000000000000', env, log: quiet }), /PLAN/);
+  assert.equal((await apply(client)).applied.length, total);
+  assert.equal((await apply(client)).applied.length, 0);
+
+  const other = await marked();
+  await other.execute('CREATE TABLE yu_accounts (id TEXT)');
+  await assert.rejects(apply(other), /sin registro/);
+});
+
+async function ready(options) {
+  const client = await marked(sqliteClient(options));
+  await apply(client);
+  await client.execute("INSERT INTO yu_accounts (id, username, username_normalized, password_hash, recovery_hash, created_at) VALUES ('ajena', 'ajena', 'ajena', 'x', '', 0)");
+  await client.execute("INSERT INTO parati_reactions (image_id, reaction, visitor_hash) VALUES ('img1', 'star', 'ajeno')");
+  return client;
+}
+const dump = async client => JSON.stringify([
+  (await client.execute('SELECT * FROM yu_accounts')).rows,
+  (await client.execute('SELECT * FROM yu_account_roles')).rows,
+  (await client.execute('SELECT * FROM parati_reactions')).rows,
+  (await client.execute('SELECT * FROM yu_auth_limits')).rows
+]);
+
+test('integration passes and leaves foreign rows untouched', async () => {
+  const client = await ready();
+  const before = await dump(client);
+  await runIntegration(client, { log: quiet });
+  assert.equal(await dump(client), before);
+});
+
+test('probes leave nothing behind even when a rule is missing', async () => {
+  const client = await ready();
+  await client.execute('DROP TRIGGER yu_owner_role_no_delete');
+  const before = await dump(client);
+  await assert.rejects(runIntegration(client, { log: quiet }));
+  assert.equal(await dump(client), before);
+});
+
+test('integration suite fails when foreign keys are off', async () => {
+  const client = await ready({ foreignKeys: false });
+  await assert.rejects(runIntegration(client, { log: quiet }), { step: 'claves foráneas activas' });
+});

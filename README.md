@@ -128,26 +128,9 @@ Las Pages Functions pueden usar Turso mediante `@libsql/client/web` sin reescrib
 
 Para el proyecto de staging, configurar únicamente en el entorno de staging `DB_PROVIDER=turso` y los secretos `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, apuntando a la base `youpuro-staging`. No guardar esos valores en el repositorio, archivos públicos, logs ni commits. D1 sigue siendo el proveedor predeterminado: si `DB_PROVIDER` no es exactamente `turso`, se conserva el binding D1 aunque existan credenciales Turso. Si Turso está seleccionado y falta cualquier credencial, la solicitud termina con un error 503 seguro y no cambia silenciosamente a D1. Por tanto, esta integración no sustituye ni elimina la configuración D1 de producción.
 
-### Migraciones de Turso staging
+### Migraciones y pruebas de Turso staging
 
-Aplicar los archivos existentes, sin cambiar su contenido ni inventar una migración adicional, en este orden real:
-
-1. `migrations/0001_parati_reactions.sql`
-2. `migrations/0002_youpuro_accounts.sql`
-3. `migrations/0003_account_security_questions.sql`
-4. `migrations/0005_reserved_names.sql`
-5. `migrations/0006_admin_moderation.sql`
-6. `migrations/0007_unique_owner.sql`
-7. `migrations/0008_protect_owner.sql`
-8. `migrations/0009_account_avatar.sql`
-9. `migrations/0010_public_profiles.sql`
-10. `migrations/0011_profile_social.sql`
-11. `migrations/0012_managed_character_accounts.sql`
-12. `migrations/0013_managed_accounts_no_privileges.sql`
-13. `migrations/0014_text_visor_stars.sql`
-14. `migrations/0015_video_visor.sql`
-
-Las migraciones son SQL SQLite existente y se mantienen intactas en esta fase. Antes de aplicarlas a staging hay que comprobar que la base está vacía o que su esquema corresponde exactamente a este orden; en particular, `0005` puede encontrar colisiones y `0008`/`0013` instalan triggers de protección. No ejecutar el bootstrap de owner ni operaciones de escritura sobre producción como parte de esta integración.
+Se aplican y verifican con las herramientas de [`scripts/turso/`](scripts/turso/README.md), que solo aceptan la base `youpuro-staging`. No apliques los archivos a mano: el aplicador rechaza una base con tablas sin registro.
 
 
 ## Contadores compartidos de Para ti

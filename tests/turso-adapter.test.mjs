@@ -99,3 +99,26 @@ test('middleware returns a safe 503 and does not call a route on incomplete Turs
   assert.equal((await response.json()).error, 'turso_config_missing');
   assert.equal(called, false);
 });
+
+test('rejects an unknown provider instead of silently using D1', () => {
+  const d1 = { prepare() {} };
+  assert.throws(() => attachTursoDatabase({ DB_PROVIDER: 'tursso', PARATI_DB: d1 }), { code: 'db_provider_invalid' });
+  assert.equal(attachTursoDatabase({ DB_PROVIDER: ' D1 ', PARATI_DB: d1 }), d1);
+});
+
+test('connection failures are logged without secrets, rethrown, and never reach D1', async t => {
+  const logs = [];
+  t.mock.method(console, 'error', line => logs.push(line));
+  const failure = Object.assign(new Error('fetch failed https://secret-host token-123'), { code: 'SERVER_ERROR' });
+  const client = { execute: async () => { throw failure; }, batch: async () => { throw failure; } };
+  const db = createTursoD1Adapter({ client });
+  await assert.rejects(db.prepare('SELECT 1').first(), failure);
+  await assert.rejects(db.batch([db.prepare('SELECT 1')]), failure);
+  assert.deepEqual(logs, ['[turso] execute falló: SERVER_ERROR', '[turso] batch falló: SERVER_ERROR']);
+});
+
+test('batch keeps result rows, as D1 does', async () => {
+  const client = { execute: async () => ({}), batch: async () => [{ rows: [{ n: 1 }], rowsAffected: 0 }] };
+  const [result] = await createTursoD1Adapter({ client }).batch([{ sql: 'SELECT 1', values: [] }]);
+  assert.deepEqual(result.results, [{ n: 1 }]);
+});

@@ -32,6 +32,7 @@ export async function onRequest(context) {
   try {
     attachTursoDatabase(context.env);
   } catch (error) {
+    console.error(`[db] configuración inválida: ${error?.code || error?.name || 'Error'}`);
     return databaseConfigurationError(error);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();

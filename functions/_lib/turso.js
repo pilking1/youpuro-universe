@@ -10,6 +10,25 @@ export class TursoConfigurationError extends Error {
   }
 }
 
+export class DatabaseProviderError extends Error {
+  constructor() {
+    super('DB_PROVIDER no es válido. Valores admitidos: d1 o turso.');
+    this.name = 'DatabaseProviderError';
+    this.code = 'db_provider_invalid';
+  }
+}
+
+// Registra solo la operación y el código: nunca SQL, parámetros, URL ni token.
+// El error original se relanza para que los handlers sigan leyendo su mensaje.
+async function logged(operation, task) {
+  try {
+    return await task();
+  } catch (error) {
+    console.error(`[turso] ${operation} falló: ${error?.code || error?.name || 'Error'}`);
+    throw error;
+  }
+}
+
 function normalizeArgs(values) {
   return values.map(value => value === undefined ? null : value);
 }
@@ -25,6 +44,7 @@ function resultMeta(result) {
 }
 
 function makeStatement(client, sql, values = []) {
+  const execute = () => logged('execute', () => client.execute({ sql, args: normalizeArgs(values) }));
   const statement = {
     sql,
     values,
@@ -32,15 +52,15 @@ function makeStatement(client, sql, values = []) {
       return makeStatement(client, sql, nextValues);
     },
     async first() {
-      const result = await client.execute({ sql, args: normalizeArgs(values) });
+      const result = await execute();
       return result.rows[0] ?? null;
     },
     async all() {
-      const result = await client.execute({ sql, args: normalizeArgs(values) });
+      const result = await execute();
       return { results: result.rows };
     },
     async run() {
-      const result = await client.execute({ sql, args: normalizeArgs(values) });
+      const result = await execute();
       return { success: true, meta: resultMeta(result) };
     }
   };
@@ -64,24 +84,29 @@ export function createTursoD1Adapter({ url, authToken, client = createClient({ u
     },
     async batch(statements) {
       if (!Array.isArray(statements)) throw new TypeError('batch() necesita una lista de statements.');
-      const results = await client.batch(
+      const results = await logged('batch', () => client.batch(
         statements.map(statement => ({
           sql: statement.sql,
           args: normalizeArgs(statement.values || [])
         })),
         'write'
-      );
-      return results.map(result => ({ success: true, meta: resultMeta(result) }));
+      ));
+      return results.map(result => ({ success: true, results: result.rows, meta: resultMeta(result) }));
     }
   };
 }
 
 /**
  * Conserva PARATI_DB como contrato interno. Turso reemplaza el valor recibido
- * solo cuando DB_PROVIDER=turso; con cualquier otro valor se conserva D1.
+ * solo cuando DB_PROVIDER=turso. Sin valor o con d1 se conserva D1; cualquier
+ * otro valor es un error.
  */
 export function attachTursoDatabase(env) {
-  if (!env || String(env.DB_PROVIDER || 'd1').trim().toLowerCase() !== 'turso') return env?.PARATI_DB;
+  if (!env) return undefined;
+  const provider = String(env.DB_PROVIDER || '').trim().toLowerCase() || 'd1';
+  if (provider === 'd1') return env.PARATI_DB;
+  // Un valor mal escrito no puede acabar usando D1 sin que nadie lo note.
+  if (provider !== 'turso') throw new DatabaseProviderError();
   if (!env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN) throw new TursoConfigurationError();
   let adapter = clientsByEnv.get(env);
   if (!adapter) {
