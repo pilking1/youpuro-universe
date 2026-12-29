@@ -52,13 +52,19 @@ async function ready(options) {
   await apply(client);
   await client.execute("INSERT INTO yu_accounts (id, username, username_normalized, password_hash, recovery_hash, created_at) VALUES ('ajena', 'ajena', 'ajena', 'x', '', 0)");
   await client.execute("INSERT INTO parati_reactions (image_id, reaction, visitor_hash) VALUES ('img1', 'star', 'ajeno')");
+  // Deja contadores previos no nulos para demostrar que la integración los conserva.
+  await client.execute("INSERT INTO yu_account_bans (user_id, actor_id, reason, created_at) VALUES ('ajena', 'ajena', 'semilla', 0)");
+  await client.execute("DELETE FROM yu_account_bans WHERE user_id = 'ajena'");
+  await client.execute("INSERT INTO yu_moderation_log (actor_id, target_user_id, action, created_at) VALUES ('ajena', 'ajena', 'ban_created', 0)");
+  await client.execute("DELETE FROM yu_moderation_log WHERE target_user_id = 'ajena'");
   return client;
 }
 const dump = async client => JSON.stringify([
   (await client.execute('SELECT * FROM yu_accounts')).rows,
   (await client.execute('SELECT * FROM yu_account_roles')).rows,
   (await client.execute('SELECT * FROM parati_reactions')).rows,
-  (await client.execute('SELECT * FROM yu_auth_limits')).rows
+  (await client.execute('SELECT * FROM yu_auth_limits')).rows,
+  (await client.execute('SELECT name, seq FROM sqlite_sequence ORDER BY name')).rows
 ]);
 
 test('integration passes and leaves foreign rows untouched', async () => {
