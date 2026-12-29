@@ -39,14 +39,6 @@ async function sequenceSnapshot(client) {
   return found.rows.map(row => ({ name: row.name, seq: Number(row.seq) }));
 }
 
-async function restoreSequence(client, rows) {
-  const statements = [{ sql: 'DELETE FROM sqlite_sequence' }];
-  for (const row of rows) {
-    statements.push({ sql: 'INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', args: [row.name, row.seq] });
-  }
-  await client.batch(statements, 'write');
-}
-
 // Contenido completo de cada tabla. Staging es pequeña; nada de esto se imprime.
 async function snapshot(client) {
   const tables = (await client.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'libsql_%' ORDER BY name")).rows;
