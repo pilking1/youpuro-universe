@@ -32,6 +32,21 @@ async function schemaNames(client) {
   return new Set(rows.filter(row => row.name !== LEDGER).map(row => `${row.type}:${row.name}`));
 }
 
+// sqlite_sequence es una tabla interna: se captura por separado para restaurar
+// exactamente los contadores AUTOINCREMENT modificados por esta ejecución.
+async function sequenceSnapshot(client) {
+  const found = await client.execute("SELECT name, seq FROM sqlite_sequence ORDER BY name");
+  return found.rows.map(row => ({ name: row.name, seq: Number(row.seq) }));
+}
+
+async function restoreSequence(client, rows) {
+  const statements = [{ sql: 'DELETE FROM sqlite_sequence' }];
+  for (const row of rows) {
+    statements.push({ sql: 'INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', args: [row.name, row.seq] });
+  }
+  await client.batch(statements, 'write');
+}
+
 // Contenido completo de cada tabla. Staging es pequeña; nada de esto se imprime.
 async function snapshot(client) {
   const tables = (await client.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'libsql_%' ORDER BY name")).rows;
@@ -68,6 +83,7 @@ export async function runIntegration(client, { log = console.log } = {}) {
 
   log(`Ejecución: ${run}`);
   const before = await snapshot(client);
+  const beforeSequence = await sequenceSnapshot(client);
 
   // 2. Restricciones y transacciones. Cada batch termina en un duplicado que SIEMPRE
   // falla: aunque faltara la regla que se prueba, no quedaría ninguna fila.
@@ -175,9 +191,15 @@ export async function runIntegration(client, { log = console.log } = {}) {
         { sql: `DELETE FROM parati_reactions WHERE visitor_hash IN (${list(actors)})`, args: actors },
         { sql: `DELETE FROM parati_views WHERE visitor_hash IN (${list(actors)})`, args: actors },
         { sql: `DELETE FROM yu_auth_limits WHERE limit_key IN (${list(keys)})`, args: keys },
-        { sql: `DELETE FROM yu_accounts WHERE id IN (${inIds})`, args: ids }
+        { sql: `DELETE FROM yu_accounts WHERE id IN (${inIds})`, args: ids },
+        { sql: 'DELETE FROM sqlite_sequence' },
+        ...beforeSequence.map(row => ({
+          sql: 'INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)',
+          args: [row.name, row.seq]
+        }))
       ], 'write');
       ok(await snapshot(client) === before, 'sin restos y con los demás registros idénticos');
+      ok(JSON.stringify(await sequenceSnapshot(client)) === JSON.stringify(beforeSequence), 'contadores AUTOINCREMENT restaurados');
     }
   }
 }
