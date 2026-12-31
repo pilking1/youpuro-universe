@@ -1,0 +1,49 @@
+name: Turso staging
+
+on:
+  push:
+    branches: [integration/turso-selective-b2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: turso-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Pruebas locales (sin credenciales)
+        run: node --test tests/turso-*.test.mjs
+      - name: Plan de migraciones (solo lectura)
+        run: node scripts/turso/migrate.mjs
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_STAGING_HOST: ${{ secrets.TURSO_STAGING_HOST }}
+          TURSO_STAGING_MARKER: ${{ secrets.TURSO_STAGING_MARKER }}
+      - name: Aplicar el plan autorizado
+        if: contains(github.event.head_commit.message, '[turso-apply:') && github.run_attempt == 1
+        run: node scripts/turso/migrate.mjs --apply
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_STAGING_HOST: ${{ secrets.TURSO_STAGING_HOST }}
+          TURSO_STAGING_MARKER: ${{ secrets.TURSO_STAGING_MARKER }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      - name: Smoke con rollback (escribe)
+        if: contains(github.event.head_commit.message, '[turso-smoke]') && github.run_attempt == 1
+        run: node scripts/turso/smoke.mjs --write
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_STAGING_HOST: ${{ secrets.TURSO_STAGING_HOST }}
+          TURSO_STAGING_MARKER: ${{ secrets.TURSO_STAGING_MARKER }}

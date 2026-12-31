@@ -1,4 +1,5 @@
 import { json, fail, getSessionUser, checkOrigin, readJson, accountActorHash, hashHex, consumeRateLimit, avatarImageUrl } from './_account.js';
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from '../_lib/interactions.js';
 import { getAccountAccess } from './_permissions.js';
 import {
   VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, VIDEO_TYPES, isValidVideoKey, videoExtension,
@@ -185,19 +186,27 @@ export async function onRequestGet({ request, env }) {
     const visitor = url.searchParams.get('visitor');
     const actorHash = await actor(request, db, visitor);
     const savedOnly = url.searchParams.get('saved') === '1' ? 1 : 0;
+    const reactions = interactionsDb(env);
+    // Guardados: se leen primero en la base de interacciones y filtran en D1.
+    let savedIds = [];
+    if (savedOnly && actorHash) {
+      const saved = await reactions.prepare("SELECT post_id FROM yu_video_visor_reactions WHERE visitor_hash = ? AND reaction = 'save'")
+        .bind(actorHash).all();
+      savedIds = (saved.results || []).map(row => row.post_id);
+    }
     const selectFeed = withB2 => db.prepare(`
       SELECT p.id, p.video_url AS videoUrl, p.title, p.created_at AS createdAt,
              a.username, a.id AS userId, a.avatar_url AS avatarUrl${withB2 ? ", p.storage AS storage, p.b2_object_key AS b2ObjectKey" : ""}
       FROM yu_video_visor_posts p JOIN yu_accounts a ON a.id = p.user_id
       WHERE p.status = 'published'
-        AND (? = 0 OR EXISTS (SELECT 1 FROM yu_video_visor_reactions r WHERE r.post_id = p.id AND r.visitor_hash = ? AND r.reaction = 'save'))
+        AND (? = 0 OR p.id IN (SELECT value FROM json_each(?)))
         AND NOT EXISTS (
           SELECT 1 FROM yu_account_bans b
           WHERE b.user_id = a.id AND b.revoked_at IS NULL
             AND (b.expires_at IS NULL OR b.expires_at > ?)
         )
       ORDER BY p.created_at DESC LIMIT 80
-    `).bind(savedOnly, actorHash || '', Math.floor(Date.now() / 1000)).all();
+    `).bind(savedOnly, JSON.stringify(savedIds), Math.floor(Date.now() / 1000)).all();
     let rows;
     try {
       rows = await selectFeed(true);
@@ -206,13 +215,21 @@ export async function onRequestGet({ request, env }) {
       if (!missingB2Columns(error)) throw error;
       rows = await selectFeed(false);
     }
+    // Una sola consulta para estrellas y guardados de todo el listado.
+    const ids = (rows.results || []).map(post => post.id);
+    const counts = await reactions.prepare(`
+      SELECT post_id,
+             SUM(CASE WHEN reaction = 'star' THEN 1 ELSE 0 END) AS stars,
+             SUM(CASE WHEN reaction = 'star' AND visitor_hash = ? THEN 1 ELSE 0 END) AS starred,
+             SUM(CASE WHEN reaction = 'save' AND visitor_hash = ? THEN 1 ELSE 0 END) AS saved
+      FROM yu_video_visor_reactions
+      WHERE post_id IN (SELECT value FROM json_each(?))
+      GROUP BY post_id
+    `).bind(actorHash || '', actorHash || '', JSON.stringify(ids)).all();
+    const byPost = new Map((counts.results || []).map(row => [row.post_id, row]));
     const posts = [];
     for (const post of rows.results || []) {
-      const [stars, saved] = await Promise.all([
-        db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE post_id = ? AND reaction = 'star'").bind(post.id).first(),
-        actorHash ? db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'save'").bind(post.id, actorHash).first() : null
-      ]);
-      const starred = actorHash ? await db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'star'").bind(post.id, actorHash).first() : null;
+      const mine = byPost.get(post.id);
       // Vídeo B2 privado: URL prefirmada de lectura (1 hora) con Range.
       // Vídeo antiguo de ImageKit: se conserva su URL existente.
       let videoUrl = post.videoUrl;
@@ -225,9 +242,9 @@ export async function onRequestGet({ request, env }) {
       }
       posts.push({ id: post.id, videoUrl, title: post.title, createdAt: post.createdAt,
         username: post.username, avatarUrl: avatarImageUrl(post.userId, post.avatarUrl),
-        stars: Number(stars?.n) || 0, starred: !!starred, saved: !!saved });
+        stars: Number(mine?.stars) || 0, starred: Number(mine?.starred) > 0, saved: Number(mine?.saved) > 0 });
     }
-    const total = await db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
+    const total = await reactions.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
     return json({ ok: true, posts, totalStars: Number(total?.n) || 0, canPublish: !!who && VERIFIED_CREATORS.has(who.username.toLowerCase()), canModerate });
   } catch (error) {
     if (missingVideoStorage(error)) return json({ ok: true, posts: [], totalStars: 0, canPublish: false, canModerate: false, storageReady: false });
@@ -293,6 +310,7 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, post: { id, videoUrl: file.url, title, createdAt: now, username: current.user.username, stars: 0, starred: false, saved: false } }, 201);
     }
     if (body.action === 'react') {
+      if (interactionsFrozen(env)) return fail(503, FROZEN_CODE, FROZEN_MESSAGE);
       const id = body.post;
       const reaction = body.reaction;
       const active = body.active;
@@ -307,12 +325,13 @@ export async function onRequestPost({ request, env }) {
       if (!exists) return fail(404, 'video_not_found', 'El vídeo ya no está disponible.');
       if (await consumeRateLimit(db, 'video-reaction:' + visitorHash, 120, 3600))
         return fail(429, 'rate_limited', 'Demasiadas reacciones. Inténtalo más tarde.');
-      if (active) await db.prepare("INSERT INTO yu_video_visor_reactions (post_id, visitor_hash, reaction) VALUES (?, ?, ?) ON CONFLICT(post_id, visitor_hash, reaction) DO NOTHING").bind(id, visitorHash, reaction).run();
-      else await db.prepare("DELETE FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = ?").bind(id, visitorHash, reaction).run();
-      const stars = await db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE post_id = ? AND reaction = 'star'").bind(id).first();
-      const starred = await db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'star'").bind(id, visitorHash).first();
-      const saved = await db.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'save'").bind(id, visitorHash).first();
-      const total = await db.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
+      const reactions = interactionsDb(env);
+      if (active) await reactions.prepare("INSERT INTO yu_video_visor_reactions (post_id, visitor_hash, reaction) VALUES (?, ?, ?) ON CONFLICT(post_id, visitor_hash, reaction) DO NOTHING").bind(id, visitorHash, reaction).run();
+      else await reactions.prepare("DELETE FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = ?").bind(id, visitorHash, reaction).run();
+      const stars = await reactions.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE post_id = ? AND reaction = 'star'").bind(id).first();
+      const starred = await reactions.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'star'").bind(id, visitorHash).first();
+      const saved = await reactions.prepare("SELECT 1 AS yes FROM yu_video_visor_reactions WHERE post_id = ? AND visitor_hash = ? AND reaction = 'save'").bind(id, visitorHash).first();
+      const total = await reactions.prepare("SELECT COUNT(*) AS n FROM yu_video_visor_reactions WHERE reaction = 'star'").first();
       return json({ ok: true, item: { stars: Number(stars?.n) || 0, starred: !!starred, saved: !!saved }, totalStars: Number(total?.n) || 0 });
     }
     return fail(400, 'invalid_action', 'Acción no válida.');
