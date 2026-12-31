@@ -11,16 +11,16 @@ const quiet = () => {};
 const env = { TURSO_STAGING_MARKER: 'marca-local-de-prueba-0001' };
 async function marked(client = sqliteClient()) {
   await client.execute('CREATE TABLE _yu_environment (name TEXT PRIMARY KEY, marker TEXT NOT NULL)');
-  await client.execute({ sql: "INSERT INTO _yu_environment VALUES ('youpuro-staging', ?)", args: [env.TURSO_STAGING_MARKER] });
+  await client.execute({ sql: "INSERT INTO _yu_environment VALUES ('youpuro-staging-v2', ?)", args: [env.TURSO_STAGING_MARKER] });
   return client;
 }
 const apply = client => migrate(client, { apply: true, digest: planDigest(loadAllowedMigrations()), env, log: quiet });
 
 test('destination must match the whole hostname', () => {
-  const host = 'youpuro-staging-org.turso.io';
+  const host = 'youpuro-staging-v2-org.turso.io';
   const config = (url, expected = host) => stagingConfig({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: 'x', TURSO_STAGING_HOST: expected });
   assert.ok(config(`libsql://${host}`));
-  for (const url of ['libsql://youpuro-staging-old-org.turso.io', 'libsql://youpuro-org.turso.io', `libsql://${host}?authToken=y`, `http://${host}`]) {
+  for (const url of ['libsql://youpuro-staging-org.turso.io', 'libsql://youpuro-staging-v2-old-org.turso.io', `libsql://${host}?authToken=y`, `http://${host}`]) {
     assert.throws(() => config(url), { safe: true }, url);
   }
   assert.throws(() => config(`libsql://${host}`, ''), /TURSO_STAGING_HOST/);

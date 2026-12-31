@@ -10,7 +10,7 @@ export function own(message) {
   return Object.assign(new Error(message), { safe: true });
 }
 
-export const DATABASE = 'youpuro-staging';
+export const DATABASE = 'youpuro-staging-v2';
 
 /**
  * El hostname debe coincidir ENTERO con TURSO_STAGING_HOST, registrado aparte de la URL.
@@ -19,7 +19,7 @@ export const DATABASE = 'youpuro-staging';
 export function stagingConfig(env = process.env) {
   const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: authToken, TURSO_STAGING_HOST: expected } = env;
   if (!url || !authToken) throw own('Faltan TURSO_DATABASE_URL o TURSO_AUTH_TOKEN.');
-  if (!expected) throw own('Falta TURSO_STAGING_HOST (hostname completo de youpuro-staging).');
+  if (!expected) throw own('Falta TURSO_STAGING_HOST (hostname completo de youpuro-staging-v2).');
   let parsed;
   try { parsed = new URL(url); } catch { throw own('TURSO_DATABASE_URL no es una URL válida.'); }
   const host = expected.trim().toLowerCase();
@@ -27,7 +27,7 @@ export function stagingConfig(env = process.env) {
     throw own('TURSO_DATABASE_URL debe ser solo libsql://hostname.');
   }
   if (parsed.hostname.toLowerCase() !== host || !host.startsWith(`${DATABASE}-`) || !host.endsWith('.turso.io')) {
-    throw own('El destino no coincide exactamente con youpuro-staging. Operación cancelada.');
+    throw own('El destino no coincide exactamente con youpuro-staging-v2. Operación cancelada.');
   }
   return { url, authToken };
 }
