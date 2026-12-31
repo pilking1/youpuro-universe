@@ -8,6 +8,12 @@ import {
 } from './common.mjs';
 
 const TURSO_SCHEMA = new URL('../../migrations/turso/0001_interacciones.sql', import.meta.url);
+// Registro histórico presente en staging desde feat/turso-staging-adapter.
+// Se reconoce solo para validar el ledger; nunca vuelve a ejecutarse.
+const SUPERSEDED_MIGRATIONS = new Map([
+  ['0001_parati_reactions.sql', '4b4b8db986eb7f0ee6142bfc4b4c61592f69214c9c512cd2aa1a2808803196bd']
+]);
+
 export function loadAllowedMigrations() {
   const name = '0001_interacciones.sql';
   const sql = readFileSync(TURSO_SCHEMA, 'utf8').replace(/\r\n/g, '\n');
@@ -27,7 +33,8 @@ export async function migrate(client, { apply = false, digest, env = process.env
   }
   for (const [name, sha256] of applied) {
     const local = migrations.find(item => item.name === name);
-    if (!local || local.sha256 !== sha256) throw own(`La migración aplicada ${name} no coincide con el repositorio.`);
+    const expectedHash = local?.sha256 ?? SUPERSEDED_MIGRATIONS.get(name);
+    if (!expectedHash || expectedHash !== sha256) throw own(`La migración aplicada ${name} no coincide con el repositorio.`);
   }
   const pending = migrations.filter(item => !applied.has(item.name));
   log(`Aplicadas: ${applied.size}. Pendientes: ${pending.length}.`);

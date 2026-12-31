@@ -48,6 +48,29 @@ test('plan writes nothing; apply needs the marker and the reviewed plan', async 
   await assert.rejects(apply(other), /sin registro/);
 });
 
+test('accepts only the exact superseded staging migration as history and plans without writing', async () => {
+  const client = sqliteClient();
+  await client.execute(`CREATE TABLE ${'_yu_turso_migrations'} (name TEXT PRIMARY KEY, sha256 TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
+  await client.execute({
+    sql: `INSERT INTO ${'_yu_turso_migrations'} (name, sha256) VALUES (?, ?)`,
+    args: ['0001_parati_reactions.sql', '4b4b8db986eb7f0ee6142bfc4b4c61592f69214c9c512cd2aa1a2808803196bd']
+  });
+  const before = (await client.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).rows;
+  const result = await migrate(client, { env, log: quiet });
+  assert.deepEqual(result.applied, []);
+  assert.deepEqual(result.pending, ['0001_interacciones.sql']);
+  assert.match(result.plan, /^[a-f0-9]{16}$/);
+  assert.deepEqual((await client.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).rows, before);
+
+  const tampered = sqliteClient();
+  await tampered.execute(`CREATE TABLE ${'_yu_turso_migrations'} (name TEXT PRIMARY KEY, sha256 TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
+  await tampered.execute({
+    sql: `INSERT INTO ${'_yu_turso_migrations'} (name, sha256) VALUES (?, ?)`,
+    args: ['0001_parati_reactions.sql', '0'.repeat(64)]
+  });
+  await assert.rejects(migrate(tampered, { env, log: quiet }), /no coincide con el repositorio/);
+});
+
 async function ready(options) {
   const client = await marked(sqliteClient(options));
   // Este fixture único representa la suma de dos bases: crea D1 con sus FK
