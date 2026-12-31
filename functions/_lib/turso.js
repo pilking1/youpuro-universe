@@ -1,4 +1,60 @@
-import { createClient } from '@libsql/client/web';
+// Sin dependencias npm: Pages construye sin build_command y no instala paquetes.
+
+// Cliente HTTP mínimo (pipeline v2) para no depender de npm install en Pages:
+// el build sin build_command no instala @libsql/client. Misma interfaz
+// execute/batch que consume el adaptador D1 de abajo.
+function httpClient({ url, authToken, fetchImpl = fetch }) {
+  const base = String(url || '').replace(/^libsql:\/\//i, 'https://').replace(/\/+$/, '');
+  function decodeValue(v) {
+    if (v == null || typeof v !== 'object') return v ?? null;
+    // Formato real pipeline v2: {type:'integer'|'float'|'text'|'blob'|'null', value}
+    if (v.type === 'null') return null;
+    if (v.type === 'integer') return Number(v.value);
+    if (v.type === 'float') return Number(v.value);
+    if (v.type === 'blob') return v.value;
+    return v.value ?? null;
+  }
+  function encodeValue(v) {
+    if (v == null) return { type: 'null', value: null };
+    if (typeof v === 'number' && Number.isInteger(v)) return { type: 'integer', value: String(v) };
+    if (typeof v === 'number') return { type: 'float', value: v };
+    if (typeof v === 'bigint') return { type: 'integer', value: v.toString() };
+    return { type: 'text', value: String(v) };
+  }
+  async function pipeline(requests) {
+    const res = await fetchImpl(`${base}/v2/pipeline`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${authToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requests })
+    });
+    if (!res.ok) throw Object.assign(new Error(`Turso HTTP ${res.status}`), { code: `HTTP_${res.status}` });
+    const data = await res.json();
+    return data?.results || [];
+  }
+  function toResult(entry) {
+    const r = entry?.response?.result;
+    if (!r) {
+      const msg = entry?.response?.error?.message || 'Error de Turso';
+      throw Object.assign(new Error(msg), { code: entry?.response?.error?.code || 'turso_error' });
+    }
+    const cols = (r.cols || []).map(c => c.name);
+    const rows = (r.rows || []).map(row => Object.fromEntries(row.map((cell, i) => [cols[i], decodeValue(cell)])));
+    return { rows, rowsAffected: Number(r.affected_row_count || 0), lastInsertRowid: r.last_insert_rowid != null ? BigInt(r.last_insert_rowid) : undefined };
+  }
+  const stmt = s => ({ sql: s.sql, args: (s.args || []).map(encodeValue) });
+  return {
+    async execute(statement) {
+      const [entry] = await pipeline([{ type: 'execute', stmt: stmt(statement) }, { type: 'close' }]);
+      return toResult(entry);
+    },
+    async batch(statements, mode) {
+      const reqs = statements.map(s => ({ type: 'execute', stmt: stmt(s) }));
+      reqs.push({ type: 'close' });
+      const results = await pipeline(reqs);
+      return statements.map((_, i) => toResult(results[i]));
+    }
+  };
+}
 
 const clientsByEnv = new WeakMap();
 
@@ -72,7 +128,7 @@ function makeStatement(client, sql, values = []) {
  * libSQL batch(..., 'write') conserva la semántica transaccional necesaria
  * para las operaciones de moderación y bootstrap que ya usan D1 batch().
  */
-export function createTursoD1Adapter({ url, authToken, client = createClient({ url, authToken }) }) {
+export function createTursoD1Adapter({ url, authToken, client = httpClient({ url, authToken }) }) {
   if (!client || typeof client.execute !== 'function' || typeof client.batch !== 'function') {
     throw new TypeError('El cliente Turso no implementa execute() y batch().');
   }
