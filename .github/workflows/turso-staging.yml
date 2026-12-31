@@ -23,7 +23,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Pruebas locales (sin credenciales)
         run: node --test tests/turso-*.test.mjs
+      - name: Inspección de staging (solo lectura)
+        if: contains(github.event.head_commit.message, '[turso-inspect]') && github.run_attempt == 1
+        run: node scripts/turso/inspect-staging.mjs
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_STAGING_HOST: ${{ secrets.TURSO_STAGING_HOST }}
       - name: Plan de migraciones (solo lectura)
+        if: ${{ !contains(github.event.head_commit.message, '[turso-inspect]') }}
         run: node scripts/turso/migrate.mjs
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
