@@ -241,3 +241,16 @@ test('la barra de acciones del post usa solo iconos de estrella, buzón, compart
   assert.match(css, /profile-post-actions[\s\S]*?border:1px solid #8b5cf6aa/);
   assert.match(css, /profile-star-count\{display:none\}/);
 });
+
+
+test('el modo incrustado y captura muestran la misma barra de reacciones solo con iconos', () => {
+  const source = readFileSync(new URL('../functions/embed/post.js', import.meta.url), 'utf8');
+  assert.match(source, /class="yu-embed-actions" aria-label=/);
+  assert.match(source, /yu-embed-star-icon/);
+  assert.match(source, /Comments.*Comentarios/);
+  assert.match(source, /Share post.*Compartir publicación/);
+  assert.match(source, /viewBox="0 0 48 48"/);
+  assert.match(source, /border:1px solid #8b5cf6aa/);
+  assert.match(source, /yu-capture-frame/);
+  assert.doesNotMatch(source, /<a href="\\$\\{esc\\(postUrl\\)\\}" target="_top" rel="noopener">★ \\$\\{stars\\}/);
+});
