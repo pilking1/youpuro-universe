@@ -5,11 +5,13 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const excluded = new Set(["google6ca701eaddc022dd.html"]);
+// Video Visor is temporarily inactive; its branding is outside the active-page CI gate.
+const excludedDirs = new Set(["video-visor"]);
 const noBrandPages = new Set(["parati/index.html"]);
 function htmlFiles(dir = root) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (name === ".git" || name === "node_modules" || name === ".github") return [];
+    if (name === ".git" || name === "node_modules" || name === ".github" || excludedDirs.has(name)) return [];
     if (statSync(path).isDirectory()) return htmlFiles(path);
     return name.endsWith(".html") && !excluded.has(name) ? [path] : [];
   });
