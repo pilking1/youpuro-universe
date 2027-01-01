@@ -65,7 +65,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
 <body>
  ${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div>' +
   (canManage ? '<div class="yu-capture-actions"><button type="button" data-yu-edit-open>Editar publicación</button><button type="button" class="yu-danger" data-yu-delete>Eliminar publicación</button></div><form class="yu-capture-edit" data-yu-edit-form data-target-username="' + esc(targetUsername) + '" hidden><textarea maxlength="1200" required aria-label="Texto de la publicación"></textarea><div class="yu-capture-actions"><button type="submit">Guardar cambios</button><button type="button" data-yu-edit-cancel>Cancelar</button></div></form>' : '') +
-  '<div class="yu-capture-actions" aria-label="Marco decorativo"><span>Marco:</span><button type="button" data-yu-frame="none" aria-pressed="true">Sin marco</button><button type="button" data-yu-frame="purple" aria-pressed="false">Morado</button><button type="button" data-yu-frame="gold" aria-pressed="false">Dorado</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer><\\/script><script src="/js/youpuro-embed-capture.js" defer><\\/script>' : ''}
+  '<div class="yu-capture-actions" aria-label="Marco decorativo"><span>Marco:</span><button type="button" data-yu-frame="none" aria-pressed="true">Sin marco</button><button type="button" data-yu-frame="purple" aria-pressed="false">Morado</button><button type="button" data-yu-frame="gold" aria-pressed="false">Dorado</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer><\/script><script src="/js/youpuro-embed-capture.js" defer><\/script>' : ''}
 ${body}
 <script>
   function yuEmbedReportHeight(){
@@ -123,13 +123,13 @@ export async function onRequest(context) {
   try {
     account = await db.prepare('SELECT id, username, avatar_url, managed_by FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1')
       .bind(validUser.username).first();
-    if (!account) return embedResponse(notFound);
+    if (!account) return embedResponse(notFound, captureMode);
     access = await getAccountAccess(db, account.id).catch(() => ({ isBanned: false }));
-    if (access.isBanned) return embedResponse(notFound);
+    if (access.isBanned) return embedResponse(notFound, captureMode);
     post = await db.prepare('SELECT id, body, created_at FROM yu_profile_posts WHERE id = ? AND user_id = ? LIMIT 1')
       .bind(postId, account.id).first();
   } catch {
-    return embedResponse(notFound);
+    return embedResponse(notFound, captureMode);
   }
   if (!post) return embedResponse(notFound, captureMode);
   let stars = 0, comments = 0;
