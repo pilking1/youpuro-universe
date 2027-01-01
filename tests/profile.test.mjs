@@ -183,8 +183,24 @@ test('el menú de tres rayas conserva incrustar y coloca editar y eliminar al fi
   assert.ok(menu.includes('button("Incrustar este post"'));
   assert.ok(menu.includes('if (owner)'));
   assert.ok(menu.includes('button("Editar publicación"'));
+  assert.ok(menu.includes('openEdit(post)'));
   assert.ok(menu.includes('button("Eliminar publicación"'));
   assert.ok(menu.indexOf('button("Editar publicación"') < menu.indexOf('button("Eliminar publicación"'));
   assert.ok(menu.indexOf('button("Eliminar publicación"') < menu.indexOf('wrap.append(toggle, menu)'));
   assert.doesNotMatch(source, /header\.append\(button\("Eliminar"/);
+});
+
+
+test('editar publicación abre un diálogo titulado Editar y guarda desde el formulario', () => {
+  const source = readFileSync(new URL('../js/profile.js', import.meta.url), 'utf8');
+  const start = source.indexOf('function buildEditDialog()');
+  const end = source.indexOf('function openEdit(post)', start);
+  const dialog = source.slice(start, end);
+  assert.ok(dialog.includes('node("dialog", "yu-edit-post-dialog")'));
+  assert.ok(dialog.includes('"Editar"'));
+  assert.ok(dialog.includes('textarea.maxLength = 1200'));
+  assert.ok(dialog.includes('button("Cancelar"'));
+  assert.ok(dialog.includes('button("Guardar cambios"'));
+  assert.ok(dialog.includes('action: "edit-post"'));
+  assert.doesNotMatch(source, /window\.prompt\("Editar publicación/);
 });
