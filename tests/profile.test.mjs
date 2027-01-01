@@ -236,7 +236,7 @@ test('la barra de acciones del post usa solo iconos de estrella, buzón, compart
   assert.match(card, /footer\.append\(actions, time\)/);
   assert.match(source, /button\("≡"/);
   const css = readFileSync(new URL('../css/profile.css', import.meta.url), 'utf8');
-  assert.match(css, /profile-post-menu-wrap\\{position:absolute;z-index:31;top:10px;right:10px/);
+  assert.match(css, /profile-post-menu-wrap\{position:absolute;z-index:31;top:10px;right:10px/);
   assert.doesNotMatch(css, /profile-post-actions \.profile-post-menu-toggle/);
   assert.match(css, /profile-post-actions[\s\S]*?border:1px solid #8b5cf6aa/);
   assert.match(css, /profile-star-count\{display:none\}/);
