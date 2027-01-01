@@ -94,6 +94,19 @@ test('propietario puede guardar descripción y publicar solo texto', async () =>
   assert.ok(post.id);
 });
 
+test('solo el propietario puede editar una publicación y el cambio se refleja en el perfil', async () => {
+  const created = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'Texto original.' })));
+  const post = (await created.json()).post;
+  const denied = await onRequestPost(context(request('/api/profile', 'POST', bobToken, { action:'edit-post', post:post.id, text:'Intento ajeno.' })));
+  assert.equal(denied.status, 404);
+  const updated = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'edit-post', post:post.id, text:'Texto actualizado.' })));
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).post.body, 'Texto actualizado.');
+  const profile = await onRequestGet(context(request('/api/profile?u=Alice&post=' + post.id, 'GET')));
+  const data = await profile.json();
+  assert.equal(data.posts[0].body, 'Texto actualizado.');
+});
+
 test('el contenido se entrega como texto y solo el propietario puede borrar publicaciones', async () => {
   const postResponse = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'<img src=x onerror=alert(1)>' })));
   const post = (await postResponse.json()).post;
