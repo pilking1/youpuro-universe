@@ -311,3 +311,8 @@
 .yu-embed-note{margin:4px 0 0;color:#8f84a8;font-size:12px;line-height:1.55}
 .yu-embed-note u{text-decoration:underline}
 @media(max-width:520px){.yu-embed-dialog-panel{padding:16px 14px 12px}.yu-public-profile .profile-post-menu-toggle{width:36px;min-width:36px;min-height:36px}.yu-public-profile .profile-post-menu{min-width:196px}.yu-public-profile .profile-post-menu-wrap{top:8px;right:8px}}
+
+/* Insignias en autores de publicaciones y comentarios. */
+.yu-inline-verified-badge{width:21px;height:21px;margin:0 0 0 5px;vertical-align:-5px;filter:drop-shadow(0 0 5px #a78bfa55)}
+.profile-comment-author{display:inline-flex;align-items:center;gap:2px;font-weight:800;text-decoration:none}
+.profile-comment-author .yu-inline-verified-badge{width:18px;height:18px;vertical-align:middle}
