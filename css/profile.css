@@ -306,8 +306,8 @@
 .yu-embed-theme-row button.is-active{background:#2a2438;color:#fff}
 .yu-embed-lang{width:100%;min-height:46px;padding:10px 14px;border:1px solid #ffffff26;border-radius:12px;background:#111018;color:#fff;font:600 15px "DM Sans",sans-serif}
 .yu-embed-code{width:100%;min-height:118px;box-sizing:border-box;padding:12px 14px;border:1px solid #ffffff1c;border-radius:12px;background:#14131c;color:#d8d2e8;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
-.yu-embed-copy-row{display:flex;justify-content:flex-end}
-.yu-public-profile .yu-embed-copy,.yu-embed-copy{min-height:42px;padding:0 18px;border:1px solid #a77aff88;border-radius:999px;background:#8b5cf6;color:#fff;font:700 14px "DM Sans",sans-serif;cursor:pointer;appearance:none;-webkit-appearance:none}
+.yu-embed-copy-row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.yu-public-profile .yu-embed-copy,.yu-embed-copy,.yu-public-profile .yu-embed-capture-open,.yu-embed-capture-open{min-height:42px;padding:0 18px;border:1px solid #a77aff88;border-radius:999px;background:#8b5cf6;color:#fff;font:700 14px "DM Sans",sans-serif;cursor:pointer;appearance:none;-webkit-appearance:none}
 .yu-embed-note{margin:4px 0 0;color:#8f84a8;font-size:12px;line-height:1.55}
 .yu-embed-note u{text-decoration:underline}
 @media(max-width:520px){.yu-embed-dialog-panel{padding:16px 14px 12px}.yu-public-profile .profile-post-menu-toggle{width:36px;min-width:36px;min-height:36px}.yu-public-profile .profile-post-menu{min-width:196px}.yu-public-profile .profile-post-menu-wrap{top:8px;right:8px}}

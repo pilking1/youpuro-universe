@@ -177,6 +177,21 @@ export async function onRequestPost({ request, env }) {
     } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'bio_save_failed', 'No se pudo guardar la descripción.'); }
   }
 
+  if (action === 'edit-post') {
+    const postId = typeof body.post === 'string' ? body.post : '';
+    const text = cleanText(body.text, MAX_POST);
+    if (!postId || postId.length > 64 || !text)
+      return fail(400, 'invalid_post', 'La publicación debe contener hasta 1200 caracteres.');
+    try {
+      if (await consumeRateLimit(db, 'profile-edit-post:' + targetId, 30, 3600))
+        return fail(429, 'rate_limited', 'Has realizado demasiadas ediciones. Inténtalo más tarde.');
+      const result = await db.prepare('UPDATE yu_profile_posts SET body = ? WHERE id = ? AND user_id = ?')
+        .bind(text, postId, targetId).run();
+      if (!result.meta?.changes) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
+      return json({ ok: true, post: { id: postId, body: text } });
+    } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_edit_failed', 'No se pudo editar la publicación.'); }
+  }
+
   if (action === 'post') {
     const text = cleanText(body.text, MAX_POST);
     if (!text) return fail(400, 'invalid_post', 'Escribe un mensaje de hasta 1200 caracteres.');

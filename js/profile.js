@@ -405,7 +405,16 @@
       try { await navigator.clipboard.writeText(codeBox.value); say("Código copiado."); }
       catch { codeBox.select(); say("Código listo para copiar."); }
     }, "yu-embed-copy");
-    copyRow.append(copyBtn);
+    const captureBtn = button("Abrir modo captura", () => {
+      if (!embedPost) return;
+      const lang = embedState.lang === "auto"
+        ? ((navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es")
+        : embedState.lang;
+      const captureUrl = new URL(embedUrlFor(embedPost, embedState.theme, lang));
+      captureUrl.searchParams.set("capture", "1");
+      window.open(captureUrl.href, "_blank", "noopener");
+    }, "yu-embed-capture-open");
+    copyRow.append(copyBtn, captureBtn);
     const note = node("p", "yu-embed-note", "Al incrustar contenido de YouPuro Universe en tu sitio web o aplicación, aceptas el Acuerdo de Desarrollador y la Política de Desarrollador de YouPuro Universe.");
     panel.append(head, previewWrap, themeLabel, themeRow, langLabel, langSelect, codeLabel, codeBox, copyRow, note);
     dialog.append(panel);
