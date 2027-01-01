@@ -452,6 +452,56 @@
     refreshEmbed();
     if (!embedDialog.open) embedDialog.showModal();
   }
+  let editDialogRefs = null, editPost = null;
+  function buildEditDialog() {
+    const dialog = node("dialog", "yu-edit-post-dialog");
+    dialog.setAttribute("aria-labelledby", "yu-edit-post-title");
+    const panel = node("form", "yu-edit-post-panel");
+    const head = node("div", "yu-edit-post-head");
+    const title = node("h2", "", "Editar");
+    title.id = "yu-edit-post-title";
+    const close = button("×", () => dialog.close(), "yu-edit-post-close");
+    close.setAttribute("aria-label", "Cerrar");
+    head.append(title, close);
+    const textarea = node("textarea", "yu-edit-post-text");
+    textarea.maxLength = 1200;
+    textarea.rows = 6;
+    textarea.setAttribute("aria-label", "Texto de la publicación");
+    textarea.placeholder = "Escribe tu publicación…";
+    const count = node("small", "yu-edit-post-count", "0/1200");
+    textarea.addEventListener("input", () => { count.textContent = [...textarea.value].length + "/1200"; });
+    const footer = node("div", "yu-edit-post-footer");
+    const cancel = button("Cancelar", () => dialog.close(), "yu-edit-post-cancel");
+    const save = button("Guardar cambios", () => {}, "yu-edit-post-save");
+    save.type = "submit";
+    footer.append(cancel, save);
+    panel.append(head, textarea, count, footer);
+    panel.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!editPost) return;
+      const text = textarea.value.trim();
+      if (!text) { say("La publicación no puede estar vacía.", true); textarea.focus(); return; }
+      act(save, async () => {
+        const data = await send({ action: "edit-post", post: editPost.id, text });
+        editPost.body = data.post.body;
+        renderPosts();
+        dialog.close();
+        say("Publicación actualizada.");
+      });
+    });
+    dialog.append(panel);
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    document.body.append(dialog);
+    return { dialog, textarea, count };
+  }
+  function openEdit(post) {
+    if (!editDialogRefs) editDialogRefs = buildEditDialog();
+    editPost = post;
+    editDialogRefs.textarea.value = post.body || "";
+    editDialogRefs.count.textContent = [...editDialogRefs.textarea.value].length + "/1200";
+    if (!editDialogRefs.dialog.open) editDialogRefs.dialog.showModal();
+    requestAnimationFrame(() => editDialogRefs.textarea.focus());
+  }
   function postMenu(post) {
     const wrap = node("div", "profile-post-menu-wrap");
     const toggle = button("≡", () => {
@@ -474,14 +524,7 @@
     if (owner) {
       const edit = button("Editar publicación", () => {
         closeMenu();
-        const text = window.prompt("Editar publicación (máximo 1200 caracteres):", post.body || "");
-        if (text === null) return;
-        act(edit, async () => {
-          const data = await send({ action: "edit-post", post: post.id, text });
-          post.body = data.post.body;
-          renderPosts();
-          say("Publicación actualizada.");
-        });
+        openEdit(post);
       }, "profile-post-menu-item");
       edit.setAttribute("role", "menuitem");
       menu.append(edit);
