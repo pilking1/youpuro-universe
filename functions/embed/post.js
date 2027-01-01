@@ -11,7 +11,7 @@ import { validateUsername, avatarImageUrl } from '../api/_account.js';
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, NOINDEX } from '../_lib/seo.js';
 
-function embedPage({ title, description, body, theme = 'dark', image, lang = 'es' }) {
+function embedPage({ title, description, body, theme = 'dark', image, lang = 'es', captureMode = false }) {
   const dark = theme !== 'light';
   const bg = dark ? '#07080b' : '#f4f2f8';
   const card = dark ? '#131118' : '#ffffff';
@@ -46,9 +46,15 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
   .yu-embed-foot a:hover{border-color:${accent}}
   .yu-embed-date{margin-left:auto;color:${muted};font-size:12px;font-weight:600;white-space:nowrap}
   .yu-embed-empty{padding:22px;text-align:center;color:${muted}}
+  .yu-capture-toolbar{display:flex;justify-content:center;margin:0 0 10px}
+  .yu-capture-button{appearance:none;border:0;border-radius:999px;padding:11px 18px;background:#39ff88;color:#07110b;font:800 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 18px #0003}
+  .yu-capture-button:disabled{opacity:.65;cursor:wait}
+  .yu-capture-status{min-height:18px;margin:7px 0 0;text-align:center;color:${muted};font-size:12px}
+  @media print{.yu-capture-toolbar,.yu-capture-status{display:none}body{padding:0}.yu-embed-post{box-shadow:none}}
 </style>
 </head>
 <body>
+${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="/js/youpuro-embed-capture.js" defer><\/script>' : ''}
 ${body}
 <script>
   function yuEmbedReportHeight(){
@@ -90,12 +96,14 @@ export async function onRequest(context) {
   const t = lang === 'en'
     ? { unavailable: 'This post is no longer available.', viewProfile: 'View profile', comment: 'Comment', viewOn: 'View on YouPuro Universe ↗', unavailableTitle: 'Post unavailable | YouPuro Universe', locale: 'en' }
     : { unavailable: 'Esta publicación ya no está disponible.', viewProfile: 'Ver perfil', comment: 'Comentar', viewOn: 'Ver en YouPuro Universe ↗', unavailableTitle: 'Publicación no disponible | YouPuro Universe', locale: 'es' };
+  const captureMode = url.searchParams.get('capture') === '1';
   const db = env?.PARATI_DB;
   const notFound = embedPage({
     title: t.unavailableTitle,
     description: t.unavailable,
     theme, lang,
-    body: `<main class="yu-embed-empty">${esc(t.unavailable)}</main>`
+    body: `<main class="yu-embed-empty">${esc(t.unavailable)}</main>`,
+    captureMode
   });
   if (!db) return embedResponse(notFound);
   const validUser = validateUsername(url.searchParams.get('u') || '');
@@ -159,6 +167,7 @@ export async function onRequest(context) {
     description,
     body,
     theme, lang,
-    image: avatarRel ? avatarSrc : undefined
+    image: avatarRel ? avatarSrc : undefined,
+    captureMode
   }));
 }
