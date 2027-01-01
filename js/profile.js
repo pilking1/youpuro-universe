@@ -94,7 +94,7 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      const badge = verificationBadge(account.username, account.role === "owner" || !!account.isCharacter, !!account.isCharacter, account.role);
+      const badge = verificationBadge(account.username, account.role === "owner" || !!account.isCharacter, !!account.isCharacter, account.role, "search");
       if (badge) name.append(" ", badge);
       if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
       else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
@@ -476,10 +476,15 @@
       document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
     }
   });
-  function verificationBadge(username, verified, isCharacter = false, role = "user") {
+  function verificationBadge(username, verified, isCharacter = false, role = "user", variant = "profile") {
     if (!verified) return null;
     const key = String(username || "").toLowerCase();
-    const badge = node("img", "yu-verified-badge yu-inline-verified-badge");
+    const badgeClass = variant === "inline"
+      ? "yu-verified-badge yu-inline-verified-badge"
+      : variant === "search"
+        ? "yu-verified-badge account-search-verified"
+        : "yu-verified-badge";
+    const badge = node("img", badgeClass);
     // En posts y comentarios se conservan los tres artes originales de ImageKit.
     badge.src = key === "weilis"
       ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
@@ -500,7 +505,7 @@
     const time = node("time", "", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date));
     time.dateTime = date.toISOString();
     const authorName = node("strong", "", "@" + profile.username);
-    const authorBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role);
+    const authorBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role, "inline");
     if (authorBadge) authorName.append(" ", authorBadge);
     who.append(authorName);
     header.append(photo(profile.avatarUrl), who);
@@ -551,7 +556,7 @@
         box.replaceChildren(...data.comments.map(item => {
           const row = node("div", "profile-comment"), text = node("div");
           const link = Object.assign(node("a", "profile-comment-author", "@" + item.username), { href: "/perfil/" + encodeURIComponent(item.username) });
-          const badge = verificationBadge(item.username, !!item.verified, !!item.character, item.role);
+          const badge = verificationBadge(item.username, !!item.verified, !!item.character, item.role, "inline");
           if (badge) link.append(" ", badge);
           text.append(link, node("p", "", item.body));
           row.append(photo(item.avatarUrl), text);
@@ -629,7 +634,7 @@
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
-      const profileBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role);
+      const profileBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role, "profile");
       if (profileBadge) {
         if (["youpuro", "weilis", "pexvell"].includes(profile.username.toLowerCase())) {
           profileBadge.tabIndex = 0;
