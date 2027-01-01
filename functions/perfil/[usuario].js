@@ -60,12 +60,12 @@ ${body}
 }
 
 async function findProfileAccount(db, username) {
-  const sql = "SELECT id, username, avatar_url, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = 'personaje') AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1";
+  const sql = "SELECT id, username, avatar_url, COALESCE((SELECT role FROM yu_account_roles r WHERE r.user_id = yu_accounts.id), 'user') AS role, EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = yu_accounts.username_normalized AND rn.kind = 'personaje') AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1";
   try {
     return await db.prepare(sql).bind(username).first();
   } catch (error) {
     if (!/no such table: (main\.)?reserved_names/i.test(String(error?.message || error))) throw error;
-    return db.prepare('SELECT id, username, avatar_url, 0 AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1')
+    return db.prepare("SELECT id, username, avatar_url, COALESCE((SELECT role FROM yu_account_roles r WHERE r.user_id = yu_accounts.id), 'user') AS role, 0 AS is_character FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1")
       .bind(username).first();
   }
 }
@@ -150,7 +150,7 @@ async function renderProfile(context) {
   const avatarSrc = avatarUrl ? new URL(avatarUrl, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const bio = String(profile?.bio || '').trim();
   const usernameKey = account.username.toLowerCase();
-  const verified = ['youpuro', 'weilis', 'pexvell', 'pyrapuro'].includes(usernameKey);
+  const verified = account.role === 'owner' || !!account.is_character;
   const verifiedBadgeUrl = usernameKey === 'pexvell' || usernameKey === 'pyrapuro'
     ? 'https://ik.imagekit.io/80uel7cu5/1798273035369.png'
     : usernameKey === 'weilis'
@@ -179,7 +179,7 @@ async function renderProfile(context) {
           : '';
         const postUrl = `${canonical}?post=${encodeURIComponent(post.id)}`;
         return `      <article class="profile-post">
-        <header><strong>@${esc(account.username)}</strong></header>
+        <header><strong>@${esc(account.username)}${verified ? verifiedBadge : ""}</strong></header>
         <p>${esc(post.body)}</p>
         <footer><a href="${esc(postUrl)}">Ver publicación</a><time class="profile-post-date" datetime="${esc(date.toISOString())}">${esc(when)}</time></footer>
       </article>`;

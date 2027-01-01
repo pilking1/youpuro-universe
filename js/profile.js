@@ -94,17 +94,8 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      if (["youpuro", "weilis", "pexvell", "pyrapuro"].includes(account.username.toLowerCase())) {
-        const key = account.username.toLowerCase();
-        const isWeilis = key === "weilis";
-        const isPexvell = key === "pexvell" || key === "pyrapuro";
-        const badge = node("img", "account-search-verified");
-        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
-        badge.alt = isPexvell || isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
-        badge.title = badge.alt;
-        badge.draggable = false;
-        name.append(" ", badge);
-      }
+      const badge = verificationBadge(account.username, account.role === "owner" || !!account.isCharacter, !!account.isCharacter, account.role);
+      if (badge) name.append(" ", badge);
       if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
       else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
       link.append(explorePhoto(account), name, node("span", "account-search-arrow", "↗"));
@@ -485,12 +476,32 @@
       document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
     }
   });
+  function verificationBadge(username, verified, isCharacter = false, role = "user") {
+    if (!verified) return null;
+    const key = String(username || "").toLowerCase();
+    const badge = node("img", "yu-verified-badge yu-inline-verified-badge");
+    badge.src = key === "youpuro" || role === "owner"
+      ? "/assets/icons/verificacion-oficial.svg"
+      : key === "pexvell" || key === "pyrapuro"
+        ? "/assets/icons/verificacion-pexvell.svg"
+        : key === "weilis"
+          ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
+          : "/assets/icons/verificacion-oficial.svg";
+    badge.alt = isCharacter ? "Personaje oficial verificado" : "Cuenta oficial verificada";
+    badge.title = badge.alt;
+    badge.draggable = false;
+    badge.setAttribute("aria-label", badge.alt);
+    return badge;
+  }
   function card(post) {
     const article = node("article", "profile-post"), header = node("header"), who = node("div");
     const date = new Date(Number(post.created_at) * 1000);
     const time = node("time", "", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date));
     time.dateTime = date.toISOString();
-    who.append(node("strong", "", "@" + profile.username));
+    const authorName = node("strong", "", "@" + profile.username);
+    const authorBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role);
+    if (authorBadge) authorName.append(" ", authorBadge);
+    who.append(authorName);
     header.append(photo(profile.avatarUrl), who);
     if (owner) header.append(button("Eliminar", el => act(el, async () => {
       if (!confirm("¿Eliminar esta publicación?")) return;
@@ -538,7 +549,9 @@
         post.comments = data.comments.length; paint();
         box.replaceChildren(...data.comments.map(item => {
           const row = node("div", "profile-comment"), text = node("div");
-          const link = Object.assign(node("a", "", "@" + item.username), { href: "/perfil/" + encodeURIComponent(item.username) });
+          const link = Object.assign(node("a", "profile-comment-author", "@" + item.username), { href: "/perfil/" + encodeURIComponent(item.username) });
+          const badge = verificationBadge(item.username, !!item.verified, !!item.character, item.role);
+          if (badge) link.append(" ", badge);
           text.append(link, node("p", "", item.body));
           row.append(photo(item.avatarUrl), text);
           if (item.canDelete) row.append(button("×", el => act(el, async () => {
@@ -615,24 +628,16 @@
       $("state").hidden = true; $("card").hidden = false;
       document.title = `@${profile.username} | YouPuro Universe`;
       $("username").replaceChildren(document.createTextNode("@" + profile.username));
-      if (profile.verified || ["youpuro", "weilis", "pexvell", "pyrapuro"].includes(profile.username.toLowerCase())) {
-        const key = profile.username.toLowerCase();
-        const isWeilis = key === "weilis";
-        const isPexvell = key === "pexvell" || key === "pyrapuro";
-        const infoAvailable = key === "youpuro" || isWeilis || key === "pexvell";
-        const badge = node("img", "yu-verified-badge");
-        badge.src = isPexvell ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png" : isWeilis ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png" : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
-        badge.alt = isPexvell ? "Personaje oficial verificado" : isWeilis ? "Personaje oficial verificado" : "Cuenta oficial verificada";
-        badge.title = badge.alt;
-        badge.draggable = false;
-        if (infoAvailable) {
-          badge.tabIndex = 0;
-          badge.dataset.verifiedInfo = key;
-          badge.setAttribute("role", "button");
-          badge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
-          badge.setAttribute("aria-haspopup", "dialog");
+      const profileBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role);
+      if (profileBadge) {
+        if (["youpuro", "weilis", "pexvell"].includes(profile.username.toLowerCase())) {
+          profileBadge.tabIndex = 0;
+          profileBadge.dataset.verifiedInfo = profile.username.toLowerCase();
+          profileBadge.setAttribute("role", "button");
+          profileBadge.setAttribute("aria-label", "Más información sobre la verificación de " + profile.username);
+          profileBadge.setAttribute("aria-haspopup", "dialog");
         }
-        $("username").append(badge);
+        $("username").append(profileBadge);
       }
       if (profile.role === "owner") {
         const ownerBadge = node("span", "yu-owner-badge", "OWNER");
