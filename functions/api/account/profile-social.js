@@ -32,17 +32,21 @@ export async function onRequestGet({ request, env }) {
     const post = await visiblePost(db, new URL(request.url).searchParams.get('post'));
     if (!post) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
     const viewer = await getSessionUser(request, db);
-    const { results } = await db.prepare(
-      `SELECT c.id, c.body, c.user_id, a.username, a.avatar_url,
+    const sql = (withCharacters) => `SELECT c.id, c.body, c.user_id, a.username, a.avatar_url,
         COALESCE(r.role, 'user') AS role,
-        EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = a.username_normalized AND rn.kind = 'personaje') AS is_character
+        ${withCharacters ? "EXISTS (SELECT 1 FROM reserved_names rn WHERE rn.normalized = a.username_normalized AND rn.kind = 'personaje')" : "0"} AS is_character
        FROM yu_profile_comments c
         JOIN yu_accounts a ON a.id = c.user_id
         LEFT JOIN yu_account_roles r ON r.user_id = a.id
        WHERE c.post_id = ? AND NOT EXISTS (SELECT 1 FROM yu_account_bans b WHERE b.user_id = c.user_id
          AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at > ?))
-       ORDER BY c.created_at DESC, c.id DESC LIMIT 100`
-    ).bind(post.id, Math.floor(Date.now() / 1000)).all();
+       ORDER BY c.created_at DESC, c.id DESC LIMIT 100`;
+    let results;
+    try { ({ results } = await db.prepare(sql(true)).bind(post.id, Math.floor(Date.now() / 1000)).all()); }
+    catch (error) {
+      if (!/no such table: (main\\.)?reserved_names/i.test(String(error?.message || error))) throw error;
+      ({ results } = await db.prepare(sql(false)).bind(post.id, Math.floor(Date.now() / 1000)).all());
+    }
     return json({ ok: true, comments: results.reverse().map(c => ({
       id: c.id, body: c.body, username: c.username, avatarUrl: avatarImageUrl(c.user_id, c.avatar_url),
       role: c.role, character: !!c.is_character, verified: c.role === "owner" || !!c.is_character,
