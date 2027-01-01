@@ -587,7 +587,12 @@
     time.dateTime = date.toISOString();
     const authorName = node("strong", "", "@" + profile.username);
     const authorBadge = verificationBadge(profile.username, !!profile.verified, !!profile.character, profile.role, "inline");
-    if (authorBadge) authorName.append(" ", authorBadge);
+    if (authorBadge) {
+      // Fijar el tamaño antes de insertar la insignia evita el destello grande
+      // mientras el navegador aplica las reglas CSS del perfil recién cargado.
+      authorBadge.style.cssText = "width:16px;height:16px;min-width:16px;min-height:16px;max-width:16px;max-height:16px;margin:0 0 0 2px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;vertical-align:middle;flex:none";
+      authorName.append(" ", authorBadge);
+    }
     who.append(authorName);
     header.append(photo(profile.avatarUrl), who);
     // Botón ≡ en la esquina superior derecha del post, fuera del encabezado:
@@ -633,7 +638,10 @@
           const row = node("div", "profile-comment"), text = node("div");
           const link = Object.assign(node("a", "profile-comment-author", "@" + item.username), { href: "/perfil/" + encodeURIComponent(item.username) });
           const badge = verificationBadge(item.username, !!item.verified, !!item.character, item.role, "inline");
-          if (badge) link.append(" ", badge);
+          if (badge) {
+            badge.style.cssText = "width:18px;height:18px;min-width:18px;min-height:18px;max-width:18px;max-height:18px;margin:0 0 0 3px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;vertical-align:middle;flex:none";
+            link.append(" ", badge);
+          }
           text.append(link, node("p", "", item.body));
           row.append(photo(item.avatarUrl), text);
           if (item.canDelete) row.append(button("×", el => act(el, async () => {
