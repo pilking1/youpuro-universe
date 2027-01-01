@@ -594,9 +594,7 @@
       authorName.append(" ", authorBadge);
     }
     who.append(authorName);
-    header.append(photo(profile.avatarUrl), who);
-    // Botón ≡ en la esquina superior derecha del post, fuera del encabezado:
-    // así no queda pegado al nombre ni al botón Eliminar.
+    header.append(photo(profile.avatarUrl), who, postMenu(post));
     const footer = node("footer"), actions = node("div", "profile-post-actions"), box = node("div", "profile-comments");
     time.className = "profile-post-date";
     box.hidden = true;
@@ -685,7 +683,7 @@
     }, "profile-share-action");
     share.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m16 24 16-10M16 24l16 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="38" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>';
     share.setAttribute("aria-label", "Compartir publicación");
-    actions.append(share, postMenu(post));
+    actions.append(share);
     footer.append(actions, time);
     return article;
   }
