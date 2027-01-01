@@ -212,6 +212,8 @@ test('las insignias de posts y comentarios reciben su tamaño antes de insertars
   const commentStart = source.indexOf('const comments = () =>');
   const post = source.slice(postStart, commentStart);
   assert.match(post, /authorBadge\.style\.cssText = "width:16px;height:16px/);
+  const css = readFileSync(new URL("../css/profile.css", import.meta.url), "utf8");
+  assert.match(css, /profile-post header img\.yu-inline-verified-badge\{[\s\S]*?width:16px!important;height:16px!important/);
   const commentEnd = source.indexOf('const giveStar =', commentStart);
   const comments = source.slice(commentStart, commentEnd);
   assert.match(comments, /badge\.style\.cssText = "width:18px;height:18px/);
