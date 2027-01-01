@@ -232,7 +232,7 @@ test('la barra de acciones del post usa solo iconos de estrella, buzón, compart
   assert.match(card, /Compartir publicación/);
   assert.match(card, /actions\.append\(share, postMenu\(post\)\)/);
   assert.match(card, /footer\.append\(actions, time\)/);
-  assert.match(source, /button\("•••"/);
+  assert.match(source, /button\("≡"/);
   const css = readFileSync(new URL('../css/profile.css', import.meta.url), 'utf8');
   assert.match(css, /profile-post-actions[\s\S]*?border:1px solid #8b5cf6aa/);
   assert.match(css, /profile-star-count\{display:none\}/);

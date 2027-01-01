@@ -504,7 +504,7 @@
   }
   function postMenu(post) {
     const wrap = node("div", "profile-post-menu-wrap");
-    const toggle = button("•••", () => {
+    const toggle = button("≡", () => {
       const willOpen = menu.hidden;
       document.querySelectorAll(".profile-post-menu:not([hidden])").forEach(m => { m.hidden = true; });
       document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
