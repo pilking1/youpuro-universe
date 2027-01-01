@@ -467,9 +467,38 @@
     const menu = node("div", "profile-post-menu");
     menu.hidden = true;
     menu.setAttribute("role", "menu");
-    const item = button("Incrustar este post", () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); openEmbed(post); }, "profile-post-menu-item");
+    const closeMenu = () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
+    const item = button("Incrustar este post", () => { closeMenu(); openEmbed(post); }, "profile-post-menu-item");
     item.setAttribute("role", "menuitem");
     menu.append(item);
+    if (owner) {
+      const edit = button("Editar publicación", () => {
+        closeMenu();
+        const text = window.prompt("Editar publicación (máximo 1200 caracteres):", post.body || "");
+        if (text === null) return;
+        act(edit, async () => {
+          const data = await send({ action: "edit-post", post: post.id, text });
+          post.body = data.post.body;
+          renderPosts();
+          say("Publicación actualizada.");
+        });
+      }, "profile-post-menu-item");
+      edit.setAttribute("role", "menuitem");
+      menu.append(edit);
+      const remove = button("Eliminar publicación", () => {
+        closeMenu();
+        if (!confirm("¿Eliminar esta publicación? Esta acción no se puede deshacer.")) return;
+        act(remove, async () => {
+          await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
+          posts = posts.filter(item => item.id !== post.id);
+          total--;
+          renderPosts();
+          say("Publicación eliminada.");
+        });
+      }, "profile-post-menu-item profile-post-menu-danger");
+      remove.setAttribute("role", "menuitem");
+      menu.append(remove);
+    }
     wrap.append(toggle, menu);
     return wrap;
   }
@@ -518,11 +547,6 @@
     if (authorBadge) authorName.append(" ", authorBadge);
     who.append(authorName);
     header.append(photo(profile.avatarUrl), who);
-    if (owner) header.append(button("Eliminar", el => act(el, async () => {
-      if (!confirm("¿Eliminar esta publicación?")) return;
-      await api("/api/profile?id=" + encodeURIComponent(post.id) + (profile?.character && owner ? "&u=" + encodeURIComponent(profile.username) : ""), { method: "DELETE" });
-      posts = posts.filter(item => item.id !== post.id); total--; renderPosts(); say("Publicación eliminada.");
-    }), "profile-remove"));
     // Botón ≡ en la esquina superior derecha del post, fuera del encabezado:
     // así no queda pegado al nombre ni al botón Eliminar.
     article.append(postMenu(post));
