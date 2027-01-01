@@ -350,3 +350,52 @@
 .yu-public-profile .yu-edit-post-footer .yu-edit-post-save,.yu-edit-post-footer .yu-edit-post-save{border-color:#a77aff88;background:#8b5cf6;color:#fff}
 .yu-edit-post-footer button:disabled{opacity:.6}
 @media(max-width:520px){.yu-edit-post-panel{padding:16px}.yu-edit-post-text{min-height:140px}}
+
+
+/* Barra compacta de acciones: solo iconos dentro de un marco violeta. */
+.yu-public-profile .profile-post footer{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.yu-public-profile .profile-post .profile-post-actions{
+  display:flex;align-items:center;justify-content:space-around;gap:0;width:100%;min-height:58px;
+  padding:4px;border:1px solid #8b5cf6aa;border-radius:16px;
+  background:linear-gradient(110deg,#130d20 0%,#09090d 50%,#130d20 100%);
+  box-shadow:inset 0 0 14px #8b5cf61a,0 0 12px #8b5cf61c;
+}
+.yu-public-profile .profile-post .profile-post-actions>button,
+.yu-public-profile .profile-post .profile-post-actions .profile-post-menu-toggle{
+  display:inline-flex;position:relative;flex:1 1 0;align-items:center;justify-content:center;
+  min-width:0;min-height:46px;padding:7px;border:0;border-radius:10px;
+  background:transparent;color:#f5f1ff;box-shadow:none;font-size:0;cursor:pointer;
+}
+.yu-public-profile .profile-post .profile-post-actions>button+button,
+.yu-public-profile .profile-post .profile-post-actions>.profile-post-menu-wrap{
+  border-left:1px solid #8b5cf688;border-radius:0;
+}
+.yu-public-profile .profile-post .profile-post-actions svg{display:block;width:31px;height:31px;overflow:visible}
+.yu-public-profile .profile-post .profile-star-icon{font-size:34px;line-height:1;color:#39ff22;text-shadow:0 0 10px #39ff8866}
+.yu-public-profile .profile-post .profile-star[aria-pressed="true"] .profile-star-icon{color:#39ff22}
+.yu-public-profile .profile-post .profile-star-count{display:none}
+.yu-public-profile .profile-post .profile-comment-action svg{width:34px;height:34px}
+.yu-public-profile .profile-post .profile-share-action svg{width:32px;height:32px}
+.yu-public-profile .profile-post .profile-post-actions button:hover,
+.yu-public-profile .profile-post .profile-post-actions button:focus-visible{
+  color:#39ff88;background:#8b5cf622;outline:2px solid #8b5cf677;outline-offset:-2px
+}
+.yu-public-profile .profile-post .profile-star[aria-pressed="true"]{background:#39ff8810}
+.yu-public-profile .profile-post .profile-post-menu-wrap{
+  position:relative;top:auto;right:auto;display:flex;flex:1 1 0;align-items:center;justify-content:center;min-width:0
+}
+.yu-public-profile .profile-post .profile-post-menu-toggle{
+  width:100%;min-width:0;min-height:46px;border:0;border-radius:0;background:transparent;
+  color:#f5f1ff;font-size:20px;letter-spacing:3px
+}
+.yu-public-profile .profile-post .profile-post-menu{
+  top:calc(100% + 9px);right:0
+}
+.yu-public-profile .profile-post .profile-post-date{align-self:flex-end;margin:0;width:auto;text-align:right}
+@media(max-width:520px){
+  .yu-public-profile .profile-post .profile-post-actions{min-height:54px}
+  .yu-public-profile .profile-post .profile-post-actions>button,
+  .yu-public-profile .profile-post .profile-post-actions .profile-post-menu-toggle{min-height:44px}
+  .yu-public-profile .profile-post .profile-post-actions svg{width:28px;height:28px}
+  .yu-public-profile .profile-post .profile-star-icon{font-size:31px}
+}

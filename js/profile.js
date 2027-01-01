@@ -504,7 +504,7 @@
   }
   function postMenu(post) {
     const wrap = node("div", "profile-post-menu-wrap");
-    const toggle = button("≡", () => {
+    const toggle = button("•••", () => {
       const willOpen = menu.hidden;
       document.querySelectorAll(".profile-post-menu:not([hidden])").forEach(m => { m.hidden = true; });
       document.querySelectorAll(".profile-post-menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
@@ -597,8 +597,7 @@
     header.append(photo(profile.avatarUrl), who);
     // Botón ≡ en la esquina superior derecha del post, fuera del encabezado:
     // así no queda pegado al nombre ni al botón Eliminar.
-    article.append(postMenu(post));
-    const footer = node("footer"), box = node("div", "profile-comments");
+    const footer = node("footer"), actions = node("div", "profile-post-actions"), box = node("div", "profile-comments");
     time.className = "profile-post-date";
     box.hidden = true;
     article.append(header, node("p", "", post.body), footer, box);
@@ -607,7 +606,9 @@
       const icon = node("span", "profile-star-icon"), counter = node("span", "profile-star-count");
       icon.setAttribute("aria-hidden", "true");
       star.append(icon, counter);
-      const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); });
+      const open = button("", () => { box.hidden = !box.hidden; if (!box.hidden) comments(); }, "profile-comment-action");
+      open.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 17.5 11.5 9h25L41 17.5v21H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M7 18h12l3 5h4l3-5h12M17 4h14v13H17zM20 8h8M20 12h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      open.setAttribute("aria-label", "Abrir comentarios" + (post.comments ? " (" + post.comments + ")" : ""));
       const paint = () => {
         const stars = Number(post.stars) || 0, starred = !!post.starred;
         icon.textContent = starred ? "★" : "☆";
@@ -615,7 +616,7 @@
         star.disabled = !!post.starPending;
         star.setAttribute("aria-pressed", String(starred));
         star.setAttribute("aria-label", (starred ? "Quitar estrella" : "Dar estrella") + " (" + stars + ")");
-        open.textContent = "Comentar" + (post.comments ? " · " + post.comments : "");
+        open.setAttribute("aria-label", "Abrir comentarios" + (post.comments ? " (" + post.comments + ")" : ""));
       };
       // El estado vive en el objeto post, así sobrevive si la lista se vuelve a pintar.
       post.paint = paint;
@@ -673,13 +674,19 @@
         else { last = event.timeStamp; lastX = point.x; lastY = point.y; }
       });
       article.addEventListener("keydown", event => { if (event.key === "Enter" && !event.repeat && event.target === article) giveStar(); });
-      paint(); footer.append(star, open);
+      paint(); actions.append(star, open);
     }
-    footer.append(button("Copiar link", async () => {
+    const share = button("", async () => {
       const url = `${location.origin}/perfil/${encodeURIComponent(profile.username)}?post=${encodeURIComponent(post.id)}`;
-      try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); }
-    }));
-    footer.append(time);
+      try {
+        if (navigator.share) await navigator.share({ url });
+        else { await navigator.clipboard.writeText(url); say("Enlace copiado."); }
+      } catch (error) { if (error.name !== "AbortError") { try { await navigator.clipboard.writeText(url); say("Enlace copiado."); } catch { say(url); } } }
+    }, "profile-share-action");
+    share.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m16 24 16-10M16 24l16 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="38" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>';
+    share.setAttribute("aria-label", "Compartir publicación");
+    actions.append(share, postMenu(post));
+    footer.append(actions, time);
     return article;
   }
   function renderPosts() {
