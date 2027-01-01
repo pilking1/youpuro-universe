@@ -133,7 +133,7 @@ test('un personaje conserva su insignia plateada y sin OWNER', async () => {
   assert.equal(res.status, 200);
   assert.match(html, /<span class="yu-character-badge"[^>]*>PERSONAJE<\/span>/);
   assert.doesNotMatch(html, /yu-owner-badge/);
-  assert.doesNotMatch(html, /yu-verified-badge/);
+  assert.match(html, /yu-verified-badge/);
 });
 
 test('el explorador SSR usa insignias gráficas sin dependencias externas', async () => {
