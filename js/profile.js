@@ -94,7 +94,7 @@
       const link = node("a", "account-search-result");
       link.href = "/perfil/" + encodeURIComponent(account.username);
       const name = node("span", "account-search-name", "@" + account.username);
-      const badge = verificationBadge(account.username, !!account.verified, !!account.isCharacter, account.role);
+      const badge = verificationBadge(account.username, account.role === "owner" || !!account.isCharacter, !!account.isCharacter, account.role);
       if (badge) name.append(" ", badge);
       if (account.role === "owner") name.append(" ", node("span", "account-search-owner", "OWNER"));
       else if (account.isCharacter) name.append(" ", node("span", "account-search-character", "PERSONAJE"));
