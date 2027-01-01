@@ -360,14 +360,12 @@
   background:linear-gradient(110deg,#130d20 0%,#09090d 50%,#130d20 100%);
   box-shadow:inset 0 0 14px #8b5cf61a,0 0 12px #8b5cf61c;
 }
-.yu-public-profile .profile-post .profile-post-actions>button,
-.yu-public-profile .profile-post .profile-post-actions .profile-post-menu-toggle{
+.yu-public-profile .profile-post .profile-post-actions>button{
   display:inline-flex;position:relative;flex:1 1 0;align-items:center;justify-content:center;
   min-width:0;min-height:46px;padding:7px;border:0;border-radius:10px;
   background:transparent;color:#f5f1ff;box-shadow:none;font-size:0;cursor:pointer;
 }
-.yu-public-profile .profile-post .profile-post-actions>button+button,
-.yu-public-profile .profile-post .profile-post-actions>.profile-post-menu-wrap{
+.yu-public-profile .profile-post .profile-post-actions>button+button{
   border-left:1px solid #8b5cf688;border-radius:0;
 }
 .yu-public-profile .profile-post .profile-post-actions svg{display:block;width:31px;height:31px;overflow:visible}
@@ -381,21 +379,10 @@
   color:#39ff88;background:#8b5cf622;outline:2px solid #8b5cf677;outline-offset:-2px
 }
 .yu-public-profile .profile-post .profile-star[aria-pressed="true"]{background:#39ff8810}
-.yu-public-profile .profile-post .profile-post-menu-wrap{
-  position:relative;top:auto;right:auto;display:flex;flex:1 1 0;align-items:center;justify-content:center;min-width:0
-}
-.yu-public-profile .profile-post .profile-post-menu-toggle{
-  width:100%;min-width:0;min-height:46px;border:0;border-radius:0;background:transparent;
-  color:#f5f1ff;font-size:20px;letter-spacing:3px
-}
-.yu-public-profile .profile-post .profile-post-menu{
-  top:calc(100% + 9px);right:0
-}
 .yu-public-profile .profile-post .profile-post-date{align-self:flex-end;margin:0;width:auto;text-align:right}
 @media(max-width:520px){
   .yu-public-profile .profile-post .profile-post-actions{min-height:54px}
   .yu-public-profile .profile-post .profile-post-actions>button,
-  .yu-public-profile .profile-post .profile-post-actions .profile-post-menu-toggle{min-height:44px}
   .yu-public-profile .profile-post .profile-post-actions svg{width:28px;height:28px}
   .yu-public-profile .profile-post .profile-star-icon{font-size:31px}
 }
