@@ -44,7 +44,7 @@ export async function onRequestGet({ request, env }) {
     let results;
     try { ({ results } = await db.prepare(sql(true)).bind(post.id, Math.floor(Date.now() / 1000)).all()); }
     catch (error) {
-      if (!/no such table: (main\\.)?reserved_names/i.test(String(error?.message || error))) throw error;
+      if (!/no such table: (main\.)?reserved_names/i.test(String(error?.message || error))) throw error;
       ({ results } = await db.prepare(sql(false)).bind(post.id, Math.floor(Date.now() / 1000)).all());
     }
     return json({ ok: true, comments: results.reverse().map(c => ({
