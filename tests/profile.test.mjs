@@ -218,3 +218,22 @@ test('las insignias de posts y comentarios reciben su tamaño antes de insertars
   const comments = source.slice(commentStart, commentEnd);
   assert.match(comments, /badge\.style\.cssText = "width:18px;height:18px/);
 });
+
+
+test('la barra de acciones del post usa solo iconos de estrella, buzón, compartir y menú dentro del marco', () => {
+  const source = readFileSync(new URL('../js/profile.js', import.meta.url), 'utf8');
+  const start = source.indexOf('function card(post)');
+  const end = source.indexOf('function renderPosts()', start);
+  const card = source.slice(start, end);
+  assert.match(card, /profile-post-actions/);
+  assert.match(card, /profile-comment-action/);
+  assert.match(card, /<svg viewBox="0 0 48 48"/);
+  assert.match(card, /profile-share-action/);
+  assert.match(card, /Compartir publicación/);
+  assert.match(card, /actions\.append\(share, postMenu\(post\)\)/);
+  assert.match(card, /footer\.append\(actions, time\)/);
+  assert.match(source, /button\("•••"/);
+  const css = readFileSync(new URL('../css/profile.css', import.meta.url), 'utf8');
+  assert.match(css, /profile-post-actions[\s\S]*?border:1px solid #8b5cf6aa/);
+  assert.match(css, /profile-star-count\{display:none\}/);
+});
