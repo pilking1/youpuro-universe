@@ -42,8 +42,15 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
   .yu-embed-badge{width:18px;height:18px;margin-left:5px;vertical-align:-3px;object-fit:contain}
   .yu-embed-body{margin:12px 0 4px;font-size:15.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
   .yu-embed-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid ${line};color:${muted};font-size:13px}
-  .yu-embed-foot a{display:inline-flex;align-items:center;min-height:34px;padding:7px 13px;border-radius:999px;border:1px solid ${line};color:${ink};text-decoration:none;font-weight:700;font-size:13px}
-  .yu-embed-foot a:hover{border-color:${accent}}
+  .yu-embed-actions{display:flex;align-items:center;justify-content:space-around;gap:0;width:100%;min-height:54px;padding:4px;border:1px solid #8b5cf6aa;border-radius:15px;background:linear-gradient(110deg,#130d20 0%,#09090d 50%,#130d20 100%);box-shadow:inset 0 0 14px #8b5cf61a,0 0 12px #8b5cf61c}
+  .yu-embed-actions a{display:inline-flex;position:relative;flex:1 1 0;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:7px;border:0;border-radius:10px;background:transparent;color:#f5f1ff;text-decoration:none;font-size:0}
+  .yu-embed-actions a+a{border-left:1px solid #8b5cf688;border-radius:0}
+  .yu-embed-actions a:hover,.yu-embed-actions a:focus-visible{color:#39ff88;background:#8b5cf622;outline:2px solid #8b5cf677;outline-offset:-2px}
+  .yu-embed-actions svg{display:block;width:31px;height:31px;overflow:visible}
+  .yu-embed-actions .yu-embed-star-icon{color:#39ff22;font:34px/1 system-ui,sans-serif;text-shadow:0 0 10px #39ff8866}
+  .yu-embed-actions a[aria-label^="Me gusta"] .yu-embed-star-icon{color:#39ff22}
+  .yu-embed-date{margin-left:auto;color:${muted};font-size:12px;font-weight:600;white-space:nowrap}
+  @media(max-width:520px){.yu-embed-actions{min-height:50px}.yu-embed-actions a,.yu-embed-actions svg{width:28px;height:28px}.yu-embed-actions .yu-embed-star-icon{font-size:31px}}
   .yu-embed-date{margin-left:auto;color:${muted};font-size:12px;font-weight:600;white-space:nowrap}
   .yu-embed-empty{padding:22px;text-align:center;color:${muted}}
   .yu-capture-toolbar{display:flex;justify-content:center;margin:0 0 10px}
@@ -170,9 +177,11 @@ export async function onRequest(context) {
   </header>
   <p class="yu-embed-body">${esc(bodyText)}</p>
   <footer class="yu-embed-foot">
-    <a href="${esc(postUrl)}" target="_top" rel="noopener">★ ${stars}</a>
-    <a href="${esc(postUrl)}" target="_top" rel="noopener">${esc(t.comment)}${comments ? ` · ${comments}` : ''}</a>
-    <a href="${esc(postUrl)}" target="_top" rel="noopener">${esc(t.viewOn)}</a>
+    <nav class="yu-embed-actions" aria-label="${lang === 'en' ? 'Post reactions' : 'Reacciones de la publicación'}">
+      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Like' : 'Me gusta'} (${stars})" title="${lang === 'en' ? 'Like' : 'Me gusta'}"><span class="yu-embed-star-icon" aria-hidden="true">☆</span></a>
+      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Comments' : 'Comentarios'} (${comments})" title="${lang === 'en' ? 'Comentarios' : 'Comentarios'}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 17.5 11.5 9h25L41 17.5v21H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M7 18h12l3 5h4l3-5h12M17 4h14v13H17zM20 8h8M20 12h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Share post' : 'Compartir publicación'}" title="${lang === 'en' ? 'Share post' : 'Compartir publicación'}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m16 24 16-10M16 24l16 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="38" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></a>
+    </nav>
     <time class="yu-embed-date" datetime="${esc(date.toISOString())}">${esc(when)}</time>
   </footer>
 </main></div>`;
