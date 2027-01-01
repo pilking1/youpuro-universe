@@ -332,3 +332,19 @@
 
 .yu-public-profile .profile-post-menu-danger{color:#ffaaaa}
 .yu-public-profile .profile-post-menu-danger:hover,.yu-public-profile .profile-post-menu-danger:focus-visible{background:#ff45451f;color:#ffd0d0}
+
+/* Diálogo compacto para editar publicaciones. */
+.yu-edit-post-dialog{width:min(calc(100% - 28px),520px);max-width:520px;max-height:calc(100dvh - 28px);padding:0;border:1px solid #9b6bff99;border-radius:20px;background:#0d0b13;color:#f5f1ff;box-shadow:0 28px 90px #000d,0 0 32px #8b5cf633}
+.yu-edit-post-dialog::backdrop{background:#030207d9;backdrop-filter:blur(5px)}
+.yu-edit-post-panel{display:grid;gap:14px;padding:20px}
+.yu-edit-post-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.yu-edit-post-head h2{margin:0;color:#fff;font:800 28px/1.1 "Barlow Condensed",sans-serif}
+.yu-public-profile .yu-edit-post-close,.yu-edit-post-close{display:inline-flex;align-items:center;justify-content:center;width:38px;min-width:38px;min-height:38px;padding:0;border:1px solid #ffffff22;border-radius:50%;background:#ffffff0a;color:#fff;font-size:22px;line-height:1}
+.yu-edit-post-text{box-sizing:border-box;width:100%;min-height:150px;max-height:48dvh;resize:vertical;padding:14px;border:1px solid #8b5cf655;border-radius:13px;outline:none;background:#15121d;color:#fff;font:400 15px/1.6 "DM Sans",sans-serif}
+.yu-edit-post-text:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf622}
+.yu-edit-post-count{justify-self:end;color:#9c91ad;font:500 12px "DM Sans",sans-serif}
+.yu-edit-post-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.yu-public-profile .yu-edit-post-footer button,.yu-edit-post-footer button{min-height:42px;padding:0 16px;border:1px solid #ffffff25;border-radius:999px;background:#ffffff0b;color:#e8e1f2;font:700 13px "DM Sans",sans-serif}
+.yu-public-profile .yu-edit-post-footer .yu-edit-post-save,.yu-edit-post-footer .yu-edit-post-save{border-color:#a77aff88;background:#8b5cf6;color:#fff}
+.yu-edit-post-footer button:disabled{opacity:.6}
+@media(max-width:520px){.yu-edit-post-panel{padding:16px}.yu-edit-post-text{min-height:140px}}
