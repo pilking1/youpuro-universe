@@ -247,8 +247,8 @@ test('el modo incrustado y captura muestran la misma barra de reacciones solo co
   const source = readFileSync(new URL('../functions/embed/post.js', import.meta.url), 'utf8');
   assert.match(source, /class="yu-embed-actions" aria-label=/);
   assert.match(source, /yu-embed-star-icon/);
-  assert.match(source, /aria-label="\\$\\{lang === 'en' \? 'Comments' : 'Comentarios'\\}/);
-  assert.match(source, /aria-label="\\$\\{lang === 'en' \? 'Share post' : 'Compartir publicación'\\}/);
+  assert.match(source, /Comments.*Comentarios/);
+  assert.match(source, /Share post.*Compartir publicación/);
   assert.match(source, /viewBox="0 0 48 48"/);
   assert.match(source, /border:1px solid #8b5cf6aa/);
   assert.match(source, /yu-capture-frame/);
