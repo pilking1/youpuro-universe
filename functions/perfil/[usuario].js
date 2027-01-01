@@ -179,7 +179,7 @@ async function renderProfile(context) {
           : '';
         const postUrl = `${canonical}?post=${encodeURIComponent(post.id)}`;
         return `      <article class="profile-post">
-        <header><strong>@${esc(account.username)}</strong></header>
+        <header><strong>@${esc(account.username)}${verified ? verifiedBadge : ""}</strong></header>
         <p>${esc(post.body)}</p>
         <footer><a href="${esc(postUrl)}">Ver publicación</a><time class="profile-post-date" datetime="${esc(date.toISOString())}">${esc(when)}</time></footer>
       </article>`;
