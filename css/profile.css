@@ -329,3 +329,6 @@
   margin:0 0 0 3px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
   object-fit:contain;vertical-align:middle;flex:none;
 }
+
+.yu-public-profile .profile-post-menu-danger{color:#ffaaaa}
+.yu-public-profile .profile-post-menu-danger:hover,.yu-public-profile .profile-post-menu-danger:focus-visible{background:#ff45451f;color:#ffd0d0}

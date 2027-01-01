@@ -173,3 +173,18 @@ test('comentarios y estrellas: pendiente sin 0011, permisos y borrado en cascada
   await onRequestDelete(context(request('/api/profile?id=' + made.post.id, 'DELETE', aliceToken)));
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM yu_profile_comments').get().n, 0);
 });
+
+
+test('el menú de tres rayas conserva incrustar y coloca editar y eliminar al final solo para el propietario', () => {
+  const source = readFileSync(new URL('../js/profile.js', import.meta.url), 'utf8');
+  const menuStart = source.indexOf('function postMenu(post)');
+  const menuEnd = source.indexOf('document.addEventListener("click"', menuStart);
+  const menu = source.slice(menuStart, menuEnd);
+  assert.ok(menu.includes('button("Incrustar este post"'));
+  assert.ok(menu.includes('if (owner)'));
+  assert.ok(menu.includes('button("Editar publicación"'));
+  assert.ok(menu.includes('button("Eliminar publicación"'));
+  assert.ok(menu.indexOf('button("Editar publicación"') < menu.indexOf('button("Eliminar publicación"'));
+  assert.ok(menu.indexOf('button("Eliminar publicación"') < menu.indexOf('wrap.append(toggle, menu)'));
+  assert.doesNotMatch(source, /header\.append\(button\("Eliminar"/);
+});
