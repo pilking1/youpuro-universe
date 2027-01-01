@@ -11,7 +11,7 @@ import { validateUsername, avatarImageUrl, getSessionUser } from '../api/_accoun
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, NOINDEX } from '../_lib/seo.js';
 
-function embedPage({ title, description, body, theme = 'dark', image, lang = 'es', captureMode = false }) {
+function embedPage({ title, description, body, theme = 'dark', image, lang = 'es', captureMode = false, canManage = false, targetUsername = '' }) {
   const dark = theme !== 'light';
   const bg = dark ? '#07080b' : '#f4f2f8';
   const card = dark ? '#131118' : '#ffffff';
@@ -182,6 +182,8 @@ export async function onRequest(context) {
     body,
     theme, lang,
     image: avatarRel ? avatarSrc : undefined,
-    captureMode
+    captureMode,
+    canManage,
+    targetUsername
   }), captureMode);
 }
