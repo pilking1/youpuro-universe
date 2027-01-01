@@ -143,7 +143,7 @@ export async function onRequest(context) {
   } catch {}
   const viewer = captureMode ? await getSessionUser(request, db).catch(() => null) : null;
   const viewerAccess = viewer ? await getAccountAccess(db, viewer.id).catch(() => ({ role: 'user' })) : null;
-  const canManage = !!viewer && (viewer.id === account.id || (viewerAccess?.role === 'owner' && account.managed_by === viewer.id));
+  const canManage = !!viewer && !viewerAccess?.isBanned && (viewer.id === account.id || (viewerAccess?.role === 'owner' && account.managed_by === viewer.id));
   const targetUsername = canManage && viewer.id !== account.id ? account.username : '';
   const avatarRel = avatarImageUrl(account.id, account.avatar_url);
   const avatarSrc = avatarRel ? new URL(avatarRel, origin).href : `${origin}/assets/icons/avatar-default.svg`;
