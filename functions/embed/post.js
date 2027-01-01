@@ -54,7 +54,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
 </style>
 </head>
 <body>
-${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="/js/youpuro-embed-capture.js" defer><\/script>' : ''}
+${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer><\/script><script src="/js/youpuro-embed-capture.js" defer><\/script>' : ''}
 ${body}
 <script>
   function yuEmbedReportHeight(){
@@ -80,7 +80,7 @@ function embedResponse(html) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     // Incrustable en cualquier sitio anfitrión (frame-ancestors *), pero sin
     // scripts de terceros dentro: solo el reportero de alto propio (inline).
-    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-action 'self'",
     'X-Content-Type-Options': 'nosniff',
   };
   return new Response(html, { headers });
@@ -102,8 +102,7 @@ export async function onRequest(context) {
     title: t.unavailableTitle,
     description: t.unavailable,
     theme, lang,
-    body: `<main class="yu-embed-empty">${esc(t.unavailable)}</main>`,
-    captureMode
+    body: `<main class="yu-embed-empty">${esc(t.unavailable)}</main>`
   });
   if (!db) return embedResponse(notFound);
   const validUser = validateUsername(url.searchParams.get('u') || '');
