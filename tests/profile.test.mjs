@@ -204,3 +204,15 @@ test('editar publicación abre un diálogo titulado Editar y guarda desde el for
   assert.ok(dialog.includes('action: "edit-post"'));
   assert.doesNotMatch(source, /window\.prompt\("Editar publicación/);
 });
+
+
+test('las insignias de posts y comentarios reciben su tamaño antes de insertarse', () => {
+  const source = readFileSync(new URL('../js/profile.js', import.meta.url), 'utf8');
+  const postStart = source.indexOf('function card(post)');
+  const commentStart = source.indexOf('const comments = () =>');
+  const post = source.slice(postStart, commentStart);
+  assert.match(post, /authorBadge\.style\.cssText = "width:16px;height:16px/);
+  const commentEnd = source.indexOf('const giveStar =', commentStart);
+  const comments = source.slice(commentStart, commentEnd);
+  assert.match(comments, /badge\.style\.cssText = "width:18px;height:18px/);
+});
