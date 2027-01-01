@@ -79,8 +79,8 @@ function embedResponse(html) {
     'X-Robots-Tag': NOINDEX,
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     // Incrustable en cualquier sitio anfitrión (frame-ancestors *), pero sin
-    // scripts de terceros dentro: solo el reportero de alto propio (inline).
-    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-action 'self'",
+    // scripts propios y el renderizador fijado de html2canvas, solo en modo captura.
+    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-action 'self'",
     'X-Content-Type-Options': 'nosniff',
   };
   return new Response(html, { headers });
