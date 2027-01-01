@@ -7,7 +7,7 @@
 // El alto se ajusta solo: el iframe avisa al padre con postMessage y el
 // script js/youpuro-embed.js (incluido en el código que se copia) lo aplica.
 
-import { validateUsername, avatarImageUrl } from '../api/_account.js';
+import { validateUsername, avatarImageUrl, getSessionUser } from '../api/_account.js';
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, NOINDEX } from '../_lib/seo.js';
 
@@ -50,11 +50,22 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
   .yu-capture-button{appearance:none;border:0;border-radius:999px;padding:11px 18px;background:#39ff88;color:#07110b;font:800 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 18px #0003}
   .yu-capture-button:disabled{opacity:.65;cursor:wait}
   .yu-capture-status{min-height:18px;margin:7px 0 0;text-align:center;color:${muted};font-size:12px}
+  .yu-capture-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .yu-capture-actions button{min-height:38px;padding:8px 13px;border:1px solid #a77aff88;border-radius:12px;background:#171320;color:#f5f1ff;font:700 13px system-ui,sans-serif}
+  .yu-capture-actions .yu-danger{border-color:#ff6b6b88;color:#ffb0b0}
+  .yu-capture-edit{max-width:720px;margin:0 auto 12px;padding:12px;border:1px solid #a77aff66;border-radius:14px;background:${card}}
+  .yu-capture-edit textarea{width:100%;min-height:110px;padding:12px;border:1px solid ${line};border-radius:10px;background:${bg};color:${ink};font:15px/1.6 system-ui,sans-serif;resize:vertical}
+  .yu-capture-actions button[aria-pressed="true"]{outline:2px solid #39ff88;outline-offset:1px}
+  .yu-capture-frame{padding:0;border:0;border-radius:24px}
+  .yu-capture-frame.yu-frame-purple{padding:7px;background:linear-gradient(135deg,#5b21b6,#c084fc,#7c3aed,#2e1065);box-shadow:0 0 0 1px #c4a2ff,0 10px 32px #7c3aed55}
+  .yu-capture-frame.yu-frame-gold{padding:7px;background:linear-gradient(135deg,#8a5a12,#f8df8b,#c28b2c,#fff0b3,#8a5a12);box-shadow:0 0 0 1px #f8df8b,0 10px 32px #b7791f55}
   @media print{.yu-capture-toolbar,.yu-capture-status{display:none}body{padding:0}.yu-embed-post{box-shadow:none}}
 </style>
 </head>
 <body>
-${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer><\/script><script src="/js/youpuro-embed-capture.js" defer><\/script>' : ''}
+ ${captureMode ? '<div class="yu-capture-toolbar"><button class="yu-capture-button" id="yu-capture-button" type="button">' + (lang === 'en' ? 'Save as image' : 'Guardar como imagen') + '</button></div>' +
+  (canManage ? '<div class="yu-capture-actions"><button type="button" data-yu-edit-open>Editar publicación</button><button type="button" class="yu-danger" data-yu-delete>Eliminar publicación</button></div><form class="yu-capture-edit" data-yu-edit-form data-target-username="' + esc(targetUsername) + '" hidden><textarea maxlength="1200" required aria-label="Texto de la publicación"></textarea><div class="yu-capture-actions"><button type="submit">Guardar cambios</button><button type="button" data-yu-edit-cancel>Cancelar</button></div></form>' : '') +
+  '<div class="yu-capture-actions" aria-label="Marco decorativo"><span>Marco:</span><button type="button" data-yu-frame="none" aria-pressed="true">Sin marco</button><button type="button" data-yu-frame="purple" aria-pressed="false">Morado</button><button type="button" data-yu-frame="gold" aria-pressed="false">Dorado</button></div><p class="yu-capture-status" id="yu-capture-status" role="status" aria-live="polite"></p><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer><\\/script><script src="/js/youpuro-embed-capture.js" defer><\\/script>' : ''}
 ${body}
 <script>
   function yuEmbedReportHeight(){
@@ -72,10 +83,10 @@ ${body}
 </html>`;
 }
 
-function embedResponse(html) {
+function embedResponse(html, privateResponse = false) {
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': 'public, max-age=300, s-maxage=300',
+    'Cache-Control': privateResponse ? 'private, no-store' : 'public, max-age=300, s-maxage=300',
     'X-Robots-Tag': NOINDEX,
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     // Incrustable en cualquier sitio anfitrión (frame-ancestors *), pero sin
@@ -104,13 +115,13 @@ export async function onRequest(context) {
     theme, lang,
     body: `<main class="yu-embed-empty">${esc(t.unavailable)}</main>`
   });
-  if (!db) return embedResponse(notFound);
+  if (!db) return embedResponse(notFound, captureMode);
   const validUser = validateUsername(url.searchParams.get('u') || '');
   const postId = String(url.searchParams.get('post') || '');
-  if (!validUser.ok || !postId || postId.length > 80) return embedResponse(notFound);
+  if (!validUser.ok || !postId || postId.length > 80) return embedResponse(notFound, captureMode);
   let account, post, access;
   try {
-    account = await db.prepare('SELECT id, username, avatar_url FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1')
+    account = await db.prepare('SELECT id, username, avatar_url, managed_by FROM yu_accounts WHERE username = ? COLLATE NOCASE LIMIT 1')
       .bind(validUser.username).first();
     if (!account) return embedResponse(notFound);
     access = await getAccountAccess(db, account.id).catch(() => ({ isBanned: false }));
@@ -120,7 +131,7 @@ export async function onRequest(context) {
   } catch {
     return embedResponse(notFound);
   }
-  if (!post) return embedResponse(notFound);
+  if (!post) return embedResponse(notFound, captureMode);
   let stars = 0, comments = 0;
   try {
     const s = await db.prepare('SELECT COUNT(*) AS n FROM yu_profile_stars WHERE post_id = ?').bind(post.id).first();
@@ -130,6 +141,10 @@ export async function onRequest(context) {
     const c = await db.prepare('SELECT COUNT(*) AS n FROM yu_profile_comments WHERE post_id = ?').bind(post.id).first();
     comments = Number(c?.n) || 0;
   } catch {}
+  const viewer = captureMode ? await getSessionUser(request, db).catch(() => null) : null;
+  const viewerAccess = viewer ? await getAccountAccess(db, viewer.id).catch(() => ({ role: 'user' })) : null;
+  const canManage = !!viewer && (viewer.id === account.id || (viewerAccess?.role === 'owner' && account.managed_by === viewer.id));
+  const targetUsername = canManage && viewer.id !== account.id ? account.username : '';
   const avatarRel = avatarImageUrl(account.id, account.avatar_url);
   const avatarSrc = avatarRel ? new URL(avatarRel, origin).href : `${origin}/assets/icons/avatar-default.svg`;
   const date = new Date(Number(post.created_at) * 1000);
@@ -148,7 +163,7 @@ export async function onRequest(context) {
   const badge = badgeUrl ? `<img class="yu-embed-badge" src="${esc(badgeUrl)}" alt="Cuenta verificada" draggable="false">` : '';
   const bodyText = String(post.body || '');
   const description = `@${account.username}: ${bodyText.slice(0, 150)}`;
-  const body = `<main class="yu-embed-post">
+  const body = `<div class="yu-capture-frame yu-frame-none"><main class="yu-embed-post">
   <header class="yu-embed-head">
     <img class="yu-embed-avatar" src="${esc(avatarSrc)}" alt="Foto de perfil de @${esc(account.username)}">
     <div class="yu-embed-who"><strong>@${esc(account.username)}${badge}</strong><small>${esc(t.viewProfile)}</small></div>
@@ -160,7 +175,7 @@ export async function onRequest(context) {
     <a href="${esc(postUrl)}" target="_top" rel="noopener">${esc(t.viewOn)}</a>
     <time class="yu-embed-date" datetime="${esc(date.toISOString())}">${esc(when)}</time>
   </footer>
-</main>`;
+</main></div>`;
   return embedResponse(embedPage({
     title: `@${account.username} | YouPuro Universe`,
     description,
@@ -168,5 +183,5 @@ export async function onRequest(context) {
     theme, lang,
     image: avatarRel ? avatarSrc : undefined,
     captureMode
-  }));
+  }), captureMode);
 }
