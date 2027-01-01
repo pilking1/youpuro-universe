@@ -480,13 +480,14 @@
     if (!verified) return null;
     const key = String(username || "").toLowerCase();
     const badge = node("img", "yu-verified-badge yu-inline-verified-badge");
-    badge.src = key === "youpuro" || role === "owner"
-      ? "/assets/icons/verificacion-oficial.svg"
+    // En posts y comentarios se conservan los tres artes originales de ImageKit.
+    badge.src = key === "weilis"
+      ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
       : key === "pexvell" || key === "pyrapuro"
-        ? "/assets/icons/verificacion-pexvell.svg"
-        : key === "weilis"
-          ? "https://ik.imagekit.io/80uel7cu5/1798231635008.png"
-          : "/assets/icons/verificacion-oficial.svg";
+        ? "https://ik.imagekit.io/80uel7cu5/1798273035369.png"
+        : key === "youpuro" || role === "owner"
+          ? "https://ik.imagekit.io/80uel7cu5/1798273027541.png"
+          : "https://ik.imagekit.io/80uel7cu5/1798273027541.png";
     badge.alt = isCharacter ? "Personaje oficial verificado" : "Cuenta oficial verificada";
     badge.title = badge.alt;
     badge.draggable = false;
