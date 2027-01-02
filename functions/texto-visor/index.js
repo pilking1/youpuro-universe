@@ -9,6 +9,7 @@
 // textos» (sin parpadeo ni texto de carga visible).
 
 import { avatarImageUrl } from '../api/_account.js';
+import { interactionsDb } from '../_lib/interactions.js';
 import { esc, htmlResponse, seoHead, LOGO_URL } from '../_lib/seo.js';
 
 const MAX_POSTS = 12;
@@ -40,7 +41,7 @@ async function starCounts(db, ids) {
   try {
     const placeholders = ids.map(() => '?').join(',');
     const { results } = await db.prepare(
-      `SELECT p.id, (SELECT COUNT(*) FROM yu_text_visor_stars s WHERE s.post_id = p.id) AS stars FROM yu_profile_posts p WHERE p.id IN (${placeholders})`
+      `SELECT post_id AS id, COUNT(*) AS stars FROM yu_text_visor_stars WHERE post_id IN (${placeholders}) GROUP BY post_id`
     ).bind(...ids).all();
     for (const row of results || []) counts[row.id] = Number(row.stars) || 0;
   } catch {}
@@ -81,8 +82,10 @@ async function renderTextoVisor(context) {
   const canonical = `${origin}/texto-visor/`;
   const db = env?.PARATI_DB;
   const posts = db ? await feedPosts(db) : [];
-  const counts = db ? await starCounts(db, posts.map(post => post.id)) : {};
-  const total = db ? await totalStars(db) : 0;
+  let reactions = null;
+  try { reactions = interactionsDb(env); } catch { /* la página se sirve sin contadores */ }
+  const counts = reactions ? await starCounts(reactions, posts.map(post => post.id)) : {};
+  const total = reactions ? await totalStars(reactions) : 0;
   const cards = posts.map(post => cardHtml(post, origin, counts[post.id] || 0)).join('');
   const countText = total ? `${total} estrellas en Texto Visor` : (posts.length ? `${posts.length} textos` : '');
   const emptyHidden = posts.length ? ' hidden' : '';

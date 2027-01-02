@@ -10,6 +10,7 @@
 import { validateUsername, avatarImageUrl, getSessionUser } from '../api/_account.js';
 import { getAccountAccess } from '../api/_permissions.js';
 import { esc, NOINDEX } from '../_lib/seo.js';
+import { interactionsDb } from '../_lib/interactions.js';
 
 function embedPage({ title, description, body, theme = 'dark', image, lang = 'es', captureMode = false, canManage = false, targetUsername = '' }) {
   const dark = theme !== 'light';
@@ -49,6 +50,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
   .yu-embed-actions svg{display:block;width:31px;height:31px;overflow:visible}
   .yu-embed-actions .yu-embed-star-icon{color:#39ff22;font:34px/1 system-ui,sans-serif;text-shadow:0 0 10px #39ff8866}
   .yu-embed-actions a[aria-label^="Me gusta"] .yu-embed-star-icon{color:#39ff22}
+  .yu-embed-actions .yu-embed-count{position:absolute;right:8px;bottom:4px;min-width:18px;padding:1px 5px;border-radius:999px;background:#39ff88;color:#07110b;font:800 11px/1.4 system-ui,sans-serif;text-align:center}
   .yu-embed-date{margin-left:auto;color:${muted};font-size:12px;font-weight:600;white-space:nowrap}
   @media(max-width:520px){.yu-embed-actions{min-height:50px}.yu-embed-actions a,.yu-embed-actions svg{width:28px;height:28px}.yu-embed-actions .yu-embed-star-icon{font-size:31px}}
   .yu-embed-date{margin-left:auto;color:${muted};font-size:12px;font-weight:600;white-space:nowrap}
@@ -93,12 +95,12 @@ ${body}
 function embedResponse(html, privateResponse = false) {
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': privateResponse ? 'private, no-store' : 'public, max-age=300, s-maxage=300',
+    'Cache-Control': privateResponse ? 'private, no-store' : 'public, max-age=60, s-maxage=60',
     'X-Robots-Tag': NOINDEX,
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     // Incrustable en cualquier sitio anfitrión (frame-ancestors *), pero sin
     // scripts propios y el renderizador fijado de html2canvas, solo en modo captura.
-    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https: data:; font-src 'self' data:; frame-ancestors *; base-uri 'self'; form-src 'self'",
     'X-Content-Type-Options': 'nosniff',
   };
   return new Response(html, { headers });
@@ -141,7 +143,9 @@ export async function onRequest(context) {
   if (!post) return embedResponse(notFound, captureMode);
   let stars = 0, comments = 0;
   try {
-    const s = await db.prepare('SELECT COUNT(*) AS n FROM yu_profile_stars WHERE post_id = ?').bind(post.id).first();
+    // Estrellas solo vía el puente de interacciones: Turso en Preview,
+    // D1 en Production. Nunca se lee yu_profile_stars desde PARATI_DB aquí.
+    const s = await interactionsDb(env).prepare('SELECT COUNT(*) AS n FROM yu_profile_stars WHERE post_id = ?').bind(post.id).first();
     stars = Number(s?.n) || 0;
   } catch {}
   try {
@@ -170,6 +174,7 @@ export async function onRequest(context) {
   const badge = badgeUrl ? `<img class="yu-embed-badge" src="${esc(badgeUrl)}" alt="Cuenta verificada" draggable="false">` : '';
   const bodyText = String(post.body || '');
   const description = `@${account.username}: ${bodyText.slice(0, 150)}`;
+  const countBadge = n => Number(n) > 0 ? `<span class="yu-embed-count">${Number(n)}</span>` : '';
   const body = `<div class="yu-capture-frame yu-frame-none"><main class="yu-embed-post">
   <header class="yu-embed-head">
     <img class="yu-embed-avatar" src="${esc(avatarSrc)}" alt="Foto de perfil de @${esc(account.username)}">
@@ -178,8 +183,8 @@ export async function onRequest(context) {
   <p class="yu-embed-body">${esc(bodyText)}</p>
   <footer class="yu-embed-foot">
     <nav class="yu-embed-actions" aria-label="${lang === 'en' ? 'Post reactions' : 'Reacciones de la publicación'}">
-      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Like' : 'Me gusta'} (${stars})" title="${lang === 'en' ? 'Like' : 'Me gusta'}"><span class="yu-embed-star-icon" aria-hidden="true">☆</span></a>
-      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Comments' : 'Comentarios'} (${comments})" title="${lang === 'en' ? 'Comentarios' : 'Comentarios'}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 17.5 11.5 9h25L41 17.5v21H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M7 18h12l3 5h4l3-5h12M17 4h14v13H17zM20 8h8M20 12h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Like' : 'Me gusta'} (${stars})" title="${lang === 'en' ? 'Like' : 'Me gusta'}"><span class="yu-embed-star-icon" aria-hidden="true">☆</span>${countBadge(stars)}</a>
+      <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Comments' : 'Comentarios'} (${comments})" title="${lang === 'en' ? 'Comentarios' : 'Comentarios'}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 17.5 11.5 9h25L41 17.5v21H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M7 18h12l3 5h4l3-5h12M17 4h14v13H17zM20 8h8M20 12h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>${countBadge(comments)}</a>
       <a href="${esc(postUrl)}" target="_top" rel="noopener" aria-label="${lang === 'en' ? 'Share post' : 'Compartir publicación'}" title="${lang === 'en' ? 'Share post' : 'Compartir publicación'}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m16 24 16-10M16 24l16 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="36" cy="38" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></a>
     </nav>
     <time class="yu-embed-date" datetime="${esc(date.toISOString())}">${esc(when)}</time>

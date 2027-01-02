@@ -3,6 +3,7 @@ import {
   json, fail, getSessionUser, validateUsername, checkOrigin, consumeRateLimit,
   avatarImageUrl, readJson
 } from './_account.js';
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from '../_lib/interactions.js';
 import { getAccountAccess } from './_permissions.js';
 
 const MAX_BIO = 240;
@@ -117,7 +118,12 @@ export async function onRequestGet({ request, env }) {
     });
     const rows = posts.results || [];
     const viewer = await getSessionUser(request, db);
-    const social = storageReady ? await socialFor(db, rows.slice(0, MAX_POSTS).map(r => r.id), viewer?.id) : null;
+    let social = null;
+    if (storageReady) {
+      // Si la base de interacciones falla, el perfil se muestra sin contadores.
+      try { social = await socialFor(db, rows.slice(0, MAX_POSTS).map(r => r.id), viewer?.id, interactionsDb(env)); }
+      catch (error) { console.error('profile_social_unavailable', error?.message); }
+    }
     return json({
       ok: true,
       social: !!social,
@@ -211,6 +217,21 @@ export async function onRequestPost({ request, env }) {
   return fail(400, 'invalid_action', 'Acción no válida.');
 }
 
+// Con D1 los borra ON DELETE CASCADE; en Turso hay que hacerlo aquí.
+async function deletePostReactions(env, db, postId) {
+  try {
+    const reactions = interactionsDb(env);
+    if (reactions === db) return;
+    await reactions.batch([
+      reactions.prepare('DELETE FROM yu_profile_stars WHERE post_id = ?').bind(postId),
+      reactions.prepare('DELETE FROM yu_text_visor_stars WHERE post_id = ?').bind(postId)
+    ]);
+  } catch (error) {
+    // La publicación ya se borró. Queda detectable con el informe de huérfanos.
+    console.error('orphan_reactions', postId, error?.message);
+  }
+}
+
 export async function onRequestDelete({ request, env }) {
   const db = env?.PARATI_DB;
   if (!db) return fail(503, 'err_config', 'Servicio de perfiles no configurado.');
@@ -232,10 +253,13 @@ export async function onRequestDelete({ request, env }) {
     } catch { return fail(500, 'character_lookup_failed', 'No se pudo comprobar el personaje.'); }
   }
   if (!id || id.length > 64) return fail(400, 'invalid_post', 'Publicación no válida.');
+  // Borrar durante la copia dejaría estrellas sueltas en Turso.
+  if (interactionsFrozen(env)) return fail(503, FROZEN_CODE, FROZEN_MESSAGE);
   try {
     const result = await db.prepare('DELETE FROM yu_profile_posts WHERE id = ? AND user_id = ?')
       .bind(id, targetId).run();
     if (!result.meta?.changes) return fail(404, 'post_not_found', 'No se encontró esa publicación.');
+    await deletePostReactions(env, db, id);
     return json({ ok: true });
   } catch (error) { if (isMissingProfileTable(error)) return pendingStorage(); return fail(500, 'post_delete_failed', 'No se pudo eliminar la publicación.'); }
 }

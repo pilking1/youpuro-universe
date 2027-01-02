@@ -1,5 +1,6 @@
 // Datos de cuenta: guardados, Me gusta, historial y preferencias.
 import { json, readJson, getSessionUser, accountActorHash, validImageId } from "../_account.js";
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from "../../_lib/interactions.js";
 import { getAccountAccess } from "../_permissions.js";
 
 function cleanIds(value, max = 1000) {
@@ -7,11 +8,11 @@ function cleanIds(value, max = 1000) {
   return [...new Set(value)];
 }
 
-async function getAccountData(db, user) {
+async function getAccountData(db, reactions, user) {
   const actor = await accountActorHash(user.id);
   const [saved, starred, history, preferences] = await Promise.all([
-    db.prepare("SELECT image_id FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'save' ORDER BY created_at DESC").bind(actor).all(),
-    db.prepare("SELECT image_id FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'star' ORDER BY created_at DESC").bind(actor).all(),
+    reactions.prepare("SELECT image_id FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'save' ORDER BY created_at DESC").bind(actor).all(),
+    reactions.prepare("SELECT image_id FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'star' ORDER BY created_at DESC").bind(actor).all(),
     db.prepare("SELECT image_id, viewed_at FROM yu_history WHERE user_id = ? ORDER BY viewed_at DESC LIMIT 100").bind(user.id).all(),
     db.prepare("SELECT preferences_json FROM yu_preferences WHERE user_id = ? LIMIT 1").bind(user.id).first()
   ]);
@@ -48,7 +49,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const result = await activeUser(request, db);
     if (result.error) return result.error;
-    return json({ data: await getAccountData(db, result.user) });
+    return json({ data: await getAccountData(db, interactionsDb(env), result.user) });
   } catch { return json({ error: "No se pudieron cargar los datos de la cuenta." }, 500); }
 }
 
@@ -61,6 +62,8 @@ export async function onRequestPost({ request, env }) {
   try { result = await activeUser(request, db); }
   catch { return json({ error: "No se pudo verificar el estado de la cuenta." }, 500); }
   if (result.error) return result.error;
+
+  if (interactionsFrozen(env)) return json({ error: FROZEN_MESSAGE, code: FROZEN_CODE }, 503);
 
   const body = await readJson(request);
   if (!body) return json({ error: "Datos no válidos." }, 400);
@@ -77,13 +80,18 @@ export async function onRequestPost({ request, env }) {
     const user = result.user;
     const actor = await accountActorHash(user.id);
     const now = Math.floor(Date.now() / 1000);
+    const reactions = interactionsDb(env);
+    // Se borra solo lo que ya no está en la lista y se inserta lo que falta:
+    // las reacciones que se conservan mantienen su created_at original.
     const reactionStatements = (ids, reaction) => {
-      const statements = [];
+      const statements = [reactions.prepare(
+        "DELETE FROM parati_reactions WHERE visitor_hash = ? AND reaction = ? AND image_id NOT IN (SELECT value FROM json_each(?))"
+      ).bind(actor, reaction, JSON.stringify(ids))];
       for (let i = 0; i < ids.length; i += 30) {
         const chunk = ids.slice(i, i + 30);
         const values = chunk.map(() => "(?, ?, ?, CURRENT_TIMESTAMP)").join(", ");
         const params = chunk.flatMap(id => [id, reaction, actor]);
-        statements.push(db.prepare(
+        statements.push(reactions.prepare(
           `INSERT INTO parati_reactions (image_id, reaction, visitor_hash, created_at)
            VALUES ${values}
            ON CONFLICT(image_id, reaction, visitor_hash) DO NOTHING`
@@ -103,16 +111,22 @@ export async function onRequestPost({ request, env }) {
       ).bind(...params));
     }
     const statements = [
-      db.prepare("DELETE FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'save'").bind(actor),
-      db.prepare("DELETE FROM parati_reactions WHERE visitor_hash = ? AND reaction = 'star'").bind(actor),
-      ...reactionStatements(favorites, "save"),
-      ...reactionStatements(stars, "star"),
       ...historyStatements,
       db.prepare("DELETE FROM yu_history WHERE user_id = ? AND image_id NOT IN (SELECT image_id FROM yu_history WHERE user_id = ? ORDER BY viewed_at DESC LIMIT 100)").bind(user.id, user.id),
       db.prepare("INSERT INTO yu_preferences (user_id, preferences_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET preferences_json = excluded.preferences_json, updated_at = excluded.updated_at")
         .bind(user.id, JSON.stringify(preferences), now)
     ];
-    await db.batch(statements);
+    const synced = [...reactionStatements(favorites, "save"), ...reactionStatements(stars, "star")];
+    if (reactions === db) {
+      await db.batch([...synced, ...statements]);
+    } else {
+      // Mantén primero historial/preferencias en D1; una pausa/solo-lectura de
+      // reacciones no debe impedir guardar esas categorías independientes.
+      await db.batch(statements);
+      // Dos bases: los lotes son atómicos e idempotentes; repetir corrige
+      // cualquier fallo parcial entre D1 y el almacén de reacciones.
+      await reactions.batch(synced);
+    }
     return json({ ok: true });
   } catch { return json({ error: "No se pudieron sincronizar los datos." }, 500); }
 }

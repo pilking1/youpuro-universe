@@ -5,6 +5,7 @@ on:
     branches:
       - sistema-permisos-owner
       - beta-avatar
+      - integration/turso-selective-b2
   pull_request:
     branches:
       - main
@@ -25,9 +26,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Run account tests
-        run: node --test tests/*.test.mjs
+        run: npm test

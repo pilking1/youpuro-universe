@@ -1,5 +1,9 @@
 import { json, fail, getSessionUser, checkOrigin, consumeRateLimit } from './_account.js';
 import { getAccountAccess } from './_permissions.js';
+import {
+  VIDEO_MAX_BYTES, VIDEO_TYPES, videoB2Config, presignVideoUrl, newVideoKey,
+  isValidVideoKey, b2VideoRequest
+} from './_b2-video.js';
 
 const VERIFIED_CREATORS = new Set(['youpuro', 'weilis', 'pexvell', 'pyrapuro']);
 
@@ -13,35 +17,117 @@ async function creator(request, env) {
   return { user };
 }
 
-function toHex(bytes) {
-  return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-}
-
+// Autoriza la subida directa a Backblaze B2 privado mediante URL prefirmada
+// de corta duración (10 minutos). El navegador nunca recibe credenciales B2.
+// La clave de objeto es aleatoria; la extensión se deriva del tipo declarado
+// y se vuelve a comprobar al publicar (HEAD contra B2).
 export async function onRequestPost({ request, env }) {
-  if (!env?.PARATI_DB || !env.IMAGEKIT_PRIVATE_KEY || !env.IMAGEKIT_PUBLIC_KEY)
-    return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de ImageKit.');
+  if (!env?.PARATI_DB || !videoB2Config(env))
+    return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de almacenamiento de vídeos.');
   if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
   try {
     const { response, user } = await creator(request, env);
     if (response) return response;
+
+    let body = {};
+    try { body = await request.json(); } catch { body = {}; }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+
+    const ext = typeof body.extension === 'string' ? body.extension.toLowerCase().replace(/^\./, '') : '';
+    const contentType = VIDEO_TYPES[ext];
+    if (!contentType) return fail(400, 'invalid_video_type', 'Elige un MP4, WebM o MOV.');
+    const declaredSize = Number(body.sizeBytes);
+    if (!Number.isFinite(declaredSize) || declaredSize < 1 || declaredSize > VIDEO_MAX_BYTES)
+      return fail(400, 'invalid_video_size', 'El vídeo debe pesar entre 1 byte y 50 MB.');
+
     if (await consumeRateLimit(env.PARATI_DB, 'video-upload-auth:' + user.id, 10, 3600))
       return fail(429, 'rate_limited', 'Has solicitado demasiadas subidas. Inténtalo más tarde.');
-    const tokenBytes = crypto.getRandomValues(new Uint8Array(16));
-    const token = toHex(tokenBytes);
-    const expire = Math.floor(Date.now() / 1000) + 30 * 60;
-    const key = await crypto.subtle.importKey(
-      'raw', new TextEncoder().encode(env.IMAGEKIT_PRIVATE_KEY),
-      { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
-    );
-    const signature = toHex(await crypto.subtle.sign(
-      'HMAC', key, new TextEncoder().encode(token + expire)
-    ));
+
+    const { prefix, random } = newVideoKey(user.id);
+    const objectKey = `${prefix}${random}.${ext}`;
+    // La URL del navegador es la Pages Function proxy, no B2. Así el límite
+    // de bytes se aplica mientras se transmite el cuerpo, incluso si el
+    // cliente omite Content-Length o intenta falsearlo.
+    const uploadUrl = new URL(request.url);
+    uploadUrl.search = '';
+    uploadUrl.searchParams.set('objectKey', objectKey);
+
     return json({
-      ok: true, token, expire, signature,
-      publicKey: env.IMAGEKIT_PUBLIC_KEY,
-      folder: '/YouPuro Universe/Videos'
+      ok: true,
+      uploadUrl,
+      objectKey,
+      contentType,
+      expiresInSeconds: 600,
+      maxBytes: VIDEO_MAX_BYTES
     });
   } catch {
     return fail(500, 'video_upload_auth_failed', 'No se pudo autorizar la subida.');
+  }
+}
+
+function limitedBody(body, limit) {
+  if (!body) return null;
+  const reader = body.getReader();
+  let total = 0;
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) { controller.close(); return; }
+        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+        total += chunk.byteLength;
+        if (total > limit) {
+          await reader.cancel('video_size_limit');
+          controller.error(new Error('video_size_limit'));
+          return;
+        }
+        controller.enqueue(chunk);
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+    async cancel(reason) { await reader.cancel(reason); }
+  });
+}
+
+// Recibe el cuerpo en Pages Functions y lo reenvía a B2 solo hasta 50 MB.
+// El objeto se elimina si el stream excede el límite o B2 rechaza la carga.
+export async function onRequestPut({ request, env }) {
+  if (!env?.PARATI_DB || !videoB2Config(env))
+    return fail(503, 'video_upload_config', 'Vídeo Visor necesita la configuración de almacenamiento de vídeos.');
+  if (!checkOrigin(request)) return fail(403, 'origin_forbidden', 'Solicitud no permitida.');
+  let objectKey;
+  try {
+    const { response: authResponse } = await creator(request, env);
+    if (authResponse) return authResponse;
+    objectKey = new URL(request.url).searchParams.get('objectKey');
+    if (!isValidVideoKey(objectKey) || !objectKey.startsWith(`videos/${(await getSessionUser(request, env.PARATI_DB)).id}/`))
+      return fail(400, 'invalid_video', 'La clave del vídeo no es válida.');
+    const ext = objectKey.slice(objectKey.lastIndexOf('.') + 1);
+    const expectedType = VIDEO_TYPES[ext];
+    const contentType = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!expectedType || contentType !== expectedType)
+      return fail(400, 'invalid_video_type', 'El tipo de vídeo no coincide con la extensión.');
+    const declaredLength = request.headers.get('content-length');
+    if (declaredLength !== null) {
+      const size = Number(declaredLength);
+      if (!Number.isSafeInteger(size) || size < 1 || size > VIDEO_MAX_BYTES)
+        return fail(413, 'invalid_video_size', 'El vídeo debe pesar entre 1 byte y 50 MB.');
+    }
+    const b2Url = await presignVideoUrl(env, 'PUT', objectKey, { expiresSeconds: 600, contentType });
+    const response = await fetch(b2Url, {
+      method: 'PUT',
+      headers: { 'Content-Type': expectedType },
+      body: limitedBody(request.body, VIDEO_MAX_BYTES)
+    });
+    if (!response.ok) throw new Error('b2_upload_http_' + response.status);
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    if (objectKey && isValidVideoKey(objectKey)) {
+      try { await b2VideoRequest(env, 'DELETE', objectKey); } catch { /* limpieza best effort */ }
+    }
+    if (String(error?.message || error).includes('video_size_limit'))
+      return fail(413, 'invalid_video_size', 'El vídeo supera el límite de 50 MB.');
+    return fail(502, 'video_upload_failed', 'No se pudo completar la subida del vídeo.');
   }
 }

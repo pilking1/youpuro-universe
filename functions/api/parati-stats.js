@@ -1,5 +1,6 @@
 import { getSession, accountActorHash, hashHex, checkOrigin } from "./_account.js";
 import { getAccountAccess } from "./_permissions.js";
+import { interactionsDb, interactionsFrozen, FROZEN_CODE, FROZEN_MESSAGE } from "../_lib/interactions.js";
 import { normalizeView, recordView, getViewCounts } from "../_lib/views.js";
 
 const JSON_HEADERS = {
@@ -66,9 +67,13 @@ async function readCounts(db,imageIds,visitorHash) {
   return items;
 }
 
+function openInteractions(env) {
+  try { return interactionsDb(env); } catch { return null; }
+}
+
 export async function onRequestGet(context) {
-  const db=context.env.PARATI_DB;
-  if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
+  const db=openInteractions(context.env);
+  if(!db)return json({error:"La base de datos de interacciones no está configurada."},503);
   try {
     const suspended = await suspendedAccountResponse(context);
     if (suspended) return suspended;
@@ -87,8 +92,8 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
-  const db=context.env.PARATI_DB;
-  if(!db)return json({error:"Falta configurar la base de datos PARATI_DB en Cloudflare."},503);
+  const db=openInteractions(context.env);
+  if(!db)return json({error:"La base de datos de interacciones no está configurada."},503);
   if(!checkOrigin(context.request))return json({error:"Solicitud no permitida."},403);
   try {
     const suspended = await suspendedAccountResponse(context);
@@ -96,6 +101,7 @@ export async function onRequestPost(context) {
   } catch {
     return json({error:"No se pudo verificar el estado de la cuenta."},500);
   }
+  if(interactionsFrozen(context.env))return json({error:FROZEN_MESSAGE,code:FROZEN_CODE},503);
   let body;
   try{body=await context.request.json()}catch{return json({error:"El cuerpo JSON no es válido."},400)}
   if(body?.action==="view"){
