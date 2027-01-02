@@ -1,5 +1,10 @@
 import { interactionsDb } from "../_lib/interactions.js";
 
+async function fingerprint(value) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+}
+
 // Sonda temporal de diagnóstico SOLO Preview (rama integration).
 // Devuelve únicamente código de error y metadatos no sensibles.
 // NUNCA devuelve el token ni la URL completa.
@@ -13,6 +18,7 @@ export async function onRequestGet(context) {
     tokenLength: token.length,
     tokenHasWhitespace: /\s/.test(token),
     tokenTrimmedLength: token.trim().length,
+    tokenFingerprint: token ? await fingerprint(token) : null,
     urlHost: url.replace(/^libsql:\/\//i, "").replace(/^https:\/\//i, "").split("/")[0],
   };
   try {
