@@ -6,6 +6,7 @@ on:
       - sistema-permisos-owner
       - beta-avatar
       - integration/turso-selective-b2
+      - promo/turso-merge-preview
   pull_request:
     branches:
       - main

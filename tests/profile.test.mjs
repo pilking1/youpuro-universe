@@ -270,7 +270,13 @@ test('embed y captura fusionados: estrellas vía interacciones (Turso/D1) sin du
   assert.match(profileJs, /Abrir modo captura/);
   assert.match(profileJs, /searchParams\.set\("capture", "1"\)/);
   const embed = await import('../functions/embed/post.js');
-  const made = await (await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'post embed' })))).json();
+  sqlite.exec('DELETE FROM yu_account_bans');
+  // El embed de main selecciona yu_accounts.managed_by (migración 0012), que
+  // el setup de este archivo no aplica; se añade aquí sin tocar el before().
+  try { sqlite.exec(readFileSync(new URL('../migrations/0012_managed_character_accounts.sql', import.meta.url), 'utf8')); } catch {}
+  const madeRes = await onRequestPost(context(request('/api/profile', 'POST', aliceToken, { action:'post', text:'post embed' })));
+  assert.equal(madeRes.status, 201);
+  const made = await madeRes.json();
   const social = await import('../functions/api/account/profile-social.js');
   const send = body => social.onRequestPost(context(request('/api/account/profile-social', 'POST', bobToken, { post: made.post.id, ...body })));
   await send({ action: 'like' }); await send({ action: 'like' });
